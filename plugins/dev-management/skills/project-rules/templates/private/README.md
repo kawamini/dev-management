@@ -16,7 +16,7 @@ dev-management-private/
 
 ## PC 間の共有
 
-GitHub の非公開リポジトリで共有する（作り方は公開側 `dev-management` の README「dev-management-private を作る」）。事例集と辞書は、どの PC のエージェントも同じものを読む必要があるため（自律レビューの読み手にも渡す）。
+GitHub の非公開リポジトリで共有する（作り方は公開側 `dev-management` の README「dev-management-private を作る」）。事例集と辞書は、どの PC のエージェントも同じものを読む必要があるため。
 
 - **push してよいのは、ユーザーが許可した PC だけ**。会社の PC など、企業の情報が漏れる恐れのある PC からは push しない。push しない PC では pull して使う
 - 許可したかどうかはユーザーの判断で、システムには定義されていない。だから**エージェントはこのリポジトリを自分からは push しない**。push はユーザーが指示したときだけ行う

@@ -8,7 +8,7 @@
     {
       "name": "dev-management",
       "source": "./plugins/dev-management",
-      "description": "管理ルール（project-rules）、解説文書の Skill（explainer 系・research 系）、実装担当サブエージェント"
+      "description": "管理ルール（project-rules）、解説文書の Skill（research 系）、実装担当サブエージェント"
     }
   ]
 }

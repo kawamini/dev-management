@@ -80,7 +80,7 @@ trials/
 └── T004-lora-rank-32/              ← T<3桁の通し番号>-<内容を表す英小文字とハイフン>
     ├── T004-lora-rank-32.md        ← ノード本体。ファイル名はフォルダ名と同じにする
     ├── instructions.md             ← 実装・実行を別の担当に任せるときの指示書（任意）
-    ├── report.md                   ← ユーザー向けの解説レポート（explainer 系 Skill に従って書く）
+    ├── report.md                   ← ユーザー向けの解説レポート（research-explainer-style に従って書く）
     └── outputs/                    ← 成果物。Git に入れない
 ```
 
@@ -207,7 +207,7 @@ runs:
 ### 結果が出たら
 
 1. 結果と知見の節を書き、status を更新する
-2. ユーザー向けの `report.md` を explainer 系 Skill に従って書く
+2. ユーザー向けの `report.md` を research-explainer-style に従って書く
 3. `trials/INDEX.md` を更新する
 4. ノードの記録を `exp` 種別でコミットする。1回の依頼でまとめて処理したノードは、1つのコミットにまとめる（まとめて取り消せるようにするため）
 5. `AGENTS.md` の目的に「（仮）」が付いていれば、目的を見直すかをユーザーに1回だけ尋ねる（7.2）
