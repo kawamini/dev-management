@@ -51,30 +51,27 @@ Skill は `/dev-management:project-rules` のように、プラグイン名を�
 
 Copilot と Codex はプラグインの目録を使わず、Skill を個人用フォルダから読む。`~/.agents/skills/` は両方が読む場所なので、ここに置けば1か所で済む。Copilot の中で GPT や Claude などモデルを切り替えても、Skill と `AGENTS.md` を読み込むのは Copilot なので、同じように届く。
 
-リポジトリを clone し、各 Skill のフォルダへのリンク（Linux・macOS はシンボリックリンク、Windows はジャンクション）を `~/.agents/skills/` に置く。コピーではなくリンクにするのは、`git pull` だけで更新が届くようにするためである。
+Copilot が個人用の Skill を探すのは、決まった場所だけである。そのため、Skill のフォルダは `~/.agents/skills/` から見えるように置く。リポジトリそのものは、開発用のフォルダの下など、どこに clone してもよい。clone したリポジトリの各 Skill のフォルダへのリンク（Linux・macOS はシンボリックリンク、Windows はジャンクション）を、`~/.agents/skills/` に置く。コピーではなくリンクにするのは、pull するだけで更新が届くようにするためである。
+
+リンクは、同期スクリプト（下の「更新を各 PC に届ける」）が作る。スクリプトは `~/.agents/skills/` があるときだけリンクを作るので、最初にこのフォルダを作ってからスクリプトを実行する。下の `<置き場所>` は clone 先のフォルダ（例：`~/dev/dev-management`）。
 
 Linux / macOS:
 
 ```bash
-git clone https://github.com/kawamini/dev-management.git ~/dev-management
+git clone https://github.com/kawamini/dev-management.git <置き場所>
 mkdir -p ~/.agents/skills
-for d in ~/dev-management/plugins/dev-management/skills/*/; do
-  ln -sfn "${d%/}" ~/.agents/skills/"$(basename "$d")"
-done
+bash <置き場所>/scripts/sync.sh
 ```
 
 Windows（PowerShell。ジャンクションは管理者権限なしで作れる）:
 
 ```powershell
-git clone https://github.com/kawamini/dev-management.git $HOME\dev-management
+git clone https://github.com/kawamini/dev-management.git <置き場所>
 New-Item -ItemType Directory -Force $HOME\.agents\skills | Out-Null
-Get-ChildItem -Directory $HOME\dev-management\plugins\dev-management\skills | ForEach-Object {
-  $link = Join-Path $HOME\.agents\skills $_.Name
-  if (-not (Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target $_.FullName | Out-Null }
-}
+powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1
 ```
 
-更新は、下の「更新を各 PC に届ける」の同期スクリプトで行う。スクリプトは pull のあと、Skill を足したときのリンクの作成と、消したときの切れたリンクの削除も行う。リンクのままで Skill が読み込まれない場合は、リンクの代わりに各フォルダをコピーする（その場合、更新のたびにコピーし直す）。
+`~/.agents/skills/` に、リンクではなくコピーしたフォルダが同じ名前で置いてある場合、スクリプトはそれを書き換えずに知らせる。リンクにしてよければ、そのフォルダを消してからスクリプトを実行し直す。
 
 Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラグインと併用しても Skill は二重にならない。
 
@@ -158,7 +155,7 @@ dev-management と dev-management-private は、自分の PC で編集して Git
 - `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
 - Copilot の個人設定に書き足した `device-instructions.md` の写し（③）
 
-`scripts/sync.sh`（Linux / macOS）は、この3つをまとめて最新にする。スクリプトがすることは次の4つである。
+同期スクリプトは、この3つをまとめて最新にする。Linux・macOS では `scripts/sync.sh`、Windows では `scripts/sync.ps1` を使う。dev-management の場所はスクリプト自身の置き場所から割り出すので、どこに clone してもよい。dev-management-private だけは `~/dev-management-private` に置く（Skill と `device-instructions.md` がこの場所を参照するため）。スクリプトがすることは次の4つである。
 
 1. 両方のリポジトリを fast-forward でだけ更新する。追跡中のファイルに未コミットの変更があるときと、手元と GitHub の両方に別のコミットがあるときは、何も書き換えずに知らせる
 2. `~/.agents/skills/` があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
@@ -189,6 +186,31 @@ dev-management と dev-management-private は、自分の PC で編集して Git
 ```
 
 参考: [Claude Code: Hooks](https://code.claude.com/docs/en/hooks)
+
+**会社の PC など（読むだけの PC）**：Copilot を使い始める前などに、自分でスクリプトを実行する。
+
+```bash
+bash <置き場所>/scripts/sync.sh                                         # Linux
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # Windows
+```
+
+**今の状態を確かめる**：`sync.sh --status`（Windows は `sync.ps1 -Status`）を実行すると、何も変えずに、次のことを一覧で出す。
+
+- 両方のリポジトリの場所・版・GitHub との差
+- 読むだけの印（`.read-only`）があるか
+- `~/.agents/skills/` の中身とリンク先
+- Copilot と Claude Code の個人設定に device-instructions が入っているか
+
+リモートの URL にトークンが埋め込まれていても、伏せて表示する。Skill が読まれないときは、まずこれを実行して、出力をエージェントに見せる。
+
+**トークンの期限が切れたとき**：dev-management-private の取得には、期限付きの fine-grained トークンを使っている。期限が切れると、スクリプトは「GitHub から取得できませんでした」と知らせて、手元の版のまま終わる。認証の入力は求めない（途中で止まらないようにするため）。次の手順で直す。
+
+1. GitHub の Settings → Developer settings → Fine-grained tokens で、そのトークンを作り直す（Regenerate）
+2. `git -C ~/dev-management-private fetch` を手で実行し、認証を求められたら新しいトークンを入れる。ユーザー名とパスワードを聞かれた場合は、パスワードの欄にトークンを入れる。Windows で Git Credential Manager のサインイン画面が開いた場合は、トークンで入る方を選ぶ（⚠️ 未検証：この画面の選択肢は会社 PC で確かめる）。入れたトークンは Git Credential Manager が覚えておく
+3. `--status` の「リモート」に「<認証情報を伏せた>」と出る場合は、トークンが URL に埋め込まれている。このときは聞かれないので、`git -C ~/dev-management-private remote set-url origin https://github.com/kawamini/dev-management-private.git` で URL から外してから 2 を行う
 
 ## 新しいプロジェクトを始める
 

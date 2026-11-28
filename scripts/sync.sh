@@ -1,26 +1,36 @@
 #!/usr/bin/env bash
 # dev-management と dev-management-private を GitHub の最新にする（Linux / macOS）。
 #
-# - 両方のリポジトリを fast-forward でだけ更新する。未コミットの変更があるとき、
-#   push していないコミットがあって fast-forward できないときは、書き換えずに知らせる
-# - ~/.agents/skills/ があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
-# - ~/.copilot/copilot-instructions.md に目印があるときだけ、目印の間を
-#   最新の device-instructions.md で作り直す
-# - push はしない
+#   bash sync.sh            更新する
+#   bash sync.sh --status   何も変えずに、今の状態を一覧で出す
 #
-# 何も問題が無いときは何も出力しない。Claude Code の SessionStart の hook から
-# 呼ぶと、出力はエージェントに渡り、エージェントがユーザーに伝える。
+# - dev-management の場所は、このスクリプトの置き場所から割り出す（どのフォルダに clone してもよい）
+# - dev-management-private は ~/dev-management-private に固定（Skill と device-instructions.md がこの場所を参照するため）
+# - 両方のリポジトリを fast-forward でだけ更新する。追跡中のファイルに未コミットの変更があるとき、
+#   手元と GitHub の両方に別のコミットがあるときは、書き換えずに知らせる
+# - ~/.agents/skills/ があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
+# - ~/.copilot/copilot-instructions.md に目印があるときだけ、目印の間を最新の device-instructions.md で作り直す
+# - push はしない。認証の入力も求めない（求められる状況なら、知らせて終わる）
+#
+# 更新するときは、何も問題が無ければ何も出力しない。
 
 set -u
 
-PUB="$HOME/dev-management"
+PUB="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PRI="$HOME/dev-management-private"
 SKILLS_LINK_DIR="$HOME/.agents/skills"
 COPILOT_FILE="$HOME/.copilot/copilot-instructions.md"
 START='<!-- dev-management-private:start -->'
 END='<!-- dev-management-private:end -->'
 
+export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
+
 say() { echo "[dev-management sync] $*"; }
+
+# リモートの URL を、埋め込まれた認証情報を伏せて返す
+remote_url() {
+  git -C "$1" remote get-url origin 2>/dev/null | sed -E 's#(https?://)[^/@]+@#\1<認証情報を伏せた>@#'
+}
 
 pull() {
   local repo="$1" name
@@ -29,8 +39,8 @@ pull() {
     say "$name: $repo がありません（README の「導入」を参照）"
     return
   fi
-  if ! timeout 20 git -C "$repo" fetch -q 2>/dev/null; then
-    say "$name: GitHub から取得できませんでした（ネットワークか認証）。手元の版のまま使います"
+  if ! timeout 30 git -C "$repo" fetch -q 2>/dev/null; then
+    say "$name: GitHub から取得できませんでした。ネットワークか、認証（トークンの期限切れなど）が原因です。手元の版のまま使います"
     return
   fi
   if ! git -C "$repo" rev-parse -q --verify '@{u}' >/dev/null; then
@@ -57,9 +67,15 @@ pull() {
 
 relink() {
   [ -d "$SKILLS_LINK_DIR" ] || return
-  local d l
+  local d l name
   for d in "$PUB"/plugins/dev-management/skills/*/; do
-    ln -sfn "${d%/}" "$SKILLS_LINK_DIR/$(basename "$d")"
+    name="$(basename "$d")"
+    l="$SKILLS_LINK_DIR/$name"
+    if [ -e "$l" ] && [ ! -L "$l" ]; then
+      say "$name: $SKILLS_LINK_DIR にリンクではなくフォルダ（コピー）があるので、更新していません"
+      continue
+    fi
+    ln -sfn "${d%/}" "$l"
   done
   for l in "$SKILLS_LINK_DIR"/*; do
     if [ -L "$l" ] && [ ! -e "$l" ]; then
@@ -89,6 +105,67 @@ refresh_copilot() {
   fi
   rm -f "$tmp"
 }
+
+repo_status() {
+  local repo="$1"
+  echo "## $(basename "$repo")"
+  if [ ! -d "$repo/.git" ]; then
+    echo "- 場所: $repo（ありません）"
+    return
+  fi
+  echo "- 場所: $repo"
+  echo "- リモート: $(remote_url "$repo")"
+  echo "- 手元のコミット: $(git -C "$repo" log -1 --format='%h %ci %s' 2>/dev/null)"
+  if timeout 30 git -C "$repo" fetch -q 2>/dev/null; then
+    echo "- GitHub との差: 手元だけ $(git -C "$repo" rev-list --count '@{u}..HEAD' 2>/dev/null) 件、GitHub だけ $(git -C "$repo" rev-list --count 'HEAD..@{u}' 2>/dev/null) 件"
+  else
+    echo "- GitHub との差: 取得できませんでした（ネットワークか、認証の期限切れ）"
+  fi
+  local dirty
+  dirty=$(git -C "$repo" status --porcelain --untracked-files=no | wc -l)
+  echo "- 未コミットの変更: $dirty ファイル"
+}
+
+status() {
+  echo "# dev-management の状態（$(uname -s)）"
+  repo_status "$PUB"
+  [ -f "$PUB/plugins/dev-management/.claude-plugin/plugin.json" ] &&
+    echo "- 版: $(grep -o '"version": *"[^"]*"' "$PUB/plugins/dev-management/.claude-plugin/plugin.json" | sed 's/.*"\([^"]*\)"$/\1/')"
+  repo_status "$PRI"
+  [ -e "$PRI/.read-only" ] && echo "- 読むだけの印（.read-only）: あり" || echo "- 読むだけの印（.read-only）: なし"
+  echo "## Skill の置き場所（$SKILLS_LINK_DIR）"
+  if [ -d "$SKILLS_LINK_DIR" ]; then
+    local e
+    for e in "$SKILLS_LINK_DIR"/*; do
+      [ -e "$e" ] || [ -L "$e" ] || continue
+      if [ -L "$e" ]; then
+        if [ -e "$e" ]; then echo "- $(basename "$e") → $(readlink "$e")"
+        else echo "- $(basename "$e") → $(readlink "$e")（リンク先がありません）"; fi
+      else
+        echo "- $(basename "$e")（リンクではなくフォルダ）"
+      fi
+    done
+  else
+    echo "- フォルダがありません"
+  fi
+  echo "## Copilot の個人設定（$COPILOT_FILE）"
+  if [ -f "$COPILOT_FILE" ]; then
+    grep -qF "$START" "$COPILOT_FILE" && echo "- device-instructions の目印: あり" || echo "- device-instructions の目印: なし"
+  else
+    echo "- ファイルがありません"
+  fi
+  echo "## Claude Code の個人設定（~/.claude/CLAUDE.md）"
+  if grep -qF 'dev-management-private/device-instructions.md' "$HOME/.claude/CLAUDE.md" 2>/dev/null; then
+    echo "- device-instructions の読み込み: あり"
+  else
+    echo "- device-instructions の読み込み: なし"
+  fi
+}
+
+if [ "${1:-}" = "--status" ]; then
+  status
+  exit 0
+fi
 
 pull "$PUB"
 pull "$PRI"
