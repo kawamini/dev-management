@@ -28,6 +28,14 @@ export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
 
 say() { echo "[dev-management sync] $*"; }
 
+# 30 秒で打ち切って取得する。macOS には timeout が標準で無いので、あれば gtimeout を使い、どちらも無ければそのまま実行する
+# （GIT_TERMINAL_PROMPT=0 なので、認証の入力待ちで止まることはない）
+fetch_repo() {
+  if command -v timeout >/dev/null 2>&1; then timeout 30 git -C "$1" fetch -q 2>/dev/null
+  elif command -v gtimeout >/dev/null 2>&1; then gtimeout 30 git -C "$1" fetch -q 2>/dev/null
+  else git -C "$1" fetch -q 2>/dev/null; fi
+}
+
 # リモートの URL を、埋め込まれた認証情報を伏せて返す
 remote_url() {
   git -C "$1" remote get-url origin 2>/dev/null | sed -E 's#(https?://)[^/@]+@#\1<認証情報を伏せた>@#'
@@ -40,7 +48,7 @@ pull() {
     say "$name: $repo がありません（README の「導入」を参照）"
     return
   fi
-  if ! timeout 30 git -C "$repo" fetch -q 2>/dev/null; then
+  if ! fetch_repo "$repo"; then
     say "$name: GitHub から取得できませんでした。ネットワークか、認証（トークンの期限切れなど）が原因です。手元の版のまま使います"
     return
   fi
@@ -144,13 +152,13 @@ repo_status() {
   echo "- 場所: $repo"
   echo "- リモート: $(remote_url "$repo")"
   echo "- 手元のコミット: $(git -C "$repo" log -1 --format='%h %ci %s' 2>/dev/null)"
-  if timeout 30 git -C "$repo" fetch -q 2>/dev/null; then
+  if fetch_repo "$repo"; then
     echo "- GitHub との差: 手元だけ $(git -C "$repo" rev-list --count '@{u}..HEAD' 2>/dev/null) 件、GitHub だけ $(git -C "$repo" rev-list --count 'HEAD..@{u}' 2>/dev/null) 件"
   else
     echo "- GitHub との差: 取得できませんでした（ネットワークか、認証の期限切れ）"
   fi
   local dirty
-  dirty=$(git -C "$repo" status --porcelain --untracked-files=no | wc -l)
+  dirty=$(git -C "$repo" status --porcelain --untracked-files=no | wc -l | tr -d ' ')
   echo "- 未コミットの変更: $dirty ファイル"
 }
 
