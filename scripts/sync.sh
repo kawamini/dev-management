@@ -146,7 +146,7 @@ repo_status() {
   local repo="$1"
   echo "## $(basename "$repo")"
   if [ ! -d "$repo/.git" ]; then
-    echo "- 場所: $repo（ありません）"
+    echo "- 場所: ${repo}（ありません）"
     return
   fi
   echo "- 場所: $repo"
@@ -169,7 +169,7 @@ status() {
     echo "- 版: $(grep -o '"version": *"[^"]*"' "$PUB/plugins/dev-management/.claude-plugin/plugin.json" | sed 's/.*"\([^"]*\)"$/\1/')"
   repo_status "$PRI"
   [ -e "$PRI/.read-only" ] && echo "- 読むだけの印（.read-only）: あり" || echo "- 読むだけの印（.read-only）: なし"
-  echo "## Skill の置き場所（$SKILLS_LINK_DIR）"
+  echo "## Skill の置き場所（${SKILLS_LINK_DIR}）"
   if [ -d "$SKILLS_LINK_DIR" ]; then
     local e
     for e in "$SKILLS_LINK_DIR"/*; do
@@ -184,7 +184,7 @@ status() {
   else
     echo "- フォルダがありません"
   fi
-  echo "## Copilot の個人設定（$COPILOT_FILE）"
+  echo "## Copilot の個人設定（${COPILOT_FILE}）"
   if [ -f "$COPILOT_FILE" ]; then
     grep -qF "$START" "$COPILOT_FILE" && echo "- device-instructions の目印: あり" || echo "- device-instructions の目印: なし"
   else

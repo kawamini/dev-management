@@ -158,7 +158,7 @@ if (-not ((Test-Path $f) -and (Select-String -Path $f -SimpleMatch 'dev-manageme
 
 dev-management と dev-management-private は、自分の PC で編集して GitHub に push し、ほかの PC は GitHub から取り込む。Claude Code が使うプラグインは、上の「claude.ai・Claude Desktop・Cowork」の「更新するとき」の手順（デスクトップアプリで更新し、`/reload-plugins`）で入れる。それとは別に、次の3つは取り込む操作をしないと古いまま残る。
 
-- `~/dev-management` の clone（編集元。Copilot・Codex はリンク経由でここを読む）
+- dev-management の clone（編集元。Copilot・Codex はリンク経由でここを読む）
 - `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
 - Copilot の個人設定に書き足した `device-instructions.md` の写し（③）
 
@@ -172,7 +172,7 @@ dev-management と dev-management-private は、自分の PC で編集して Git
 
 何も問題が無いときは、何も出力しない。
 
-**自分の PC（Claude Code）**：Claude Code を起動するたびに走らせる。`~/.claude/settings.json` に次の hook を足す（既存の設定は残したまま、`hooks` だけを足す）。スクリプトの出力はエージェントに渡り、取り込んだコミットの件数や、更新を止めた理由をエージェントがユーザーに伝える。
+**自分の PC（Claude Code）**：Claude Code を起動するたびに走らせる。`~/.claude/settings.json` に次の hook を足す（既存の設定は残したまま、`hooks` だけを足す）。`f=` の右は、その PC の clone 先の `scripts/sync.sh` に書き換える（例は `~/dev/dev-management` に clone した場合）。スクリプトの出力はエージェントに渡り、取り込んだコミットの件数や、更新を止めた理由をエージェントがユーザーに伝える。
 
 ```json
 {
@@ -182,7 +182,7 @@ dev-management と dev-management-private は、自分の PC で編集して Git
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f ~/dev-management/scripts/sync.sh ] && bash ~/dev-management/scripts/sync.sh 2>/dev/null || true",
+            "command": "f=\"$HOME/dev/dev-management/scripts/sync.sh\"; [ -f \"$f\" ] && bash \"$f\" 2>/dev/null || true",
             "timeout": 60,
             "statusMessage": "dev-management を GitHub の最新にしています"
           }
