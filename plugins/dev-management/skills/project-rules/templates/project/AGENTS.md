@@ -8,7 +8,11 @@
 ## 管理ルール
 
 このプロジェクトは `project-rules` Skill（dev-management）に従う。
-Skill が使えない環境では、https://github.com/kawamini/dev-management の `plugins/dev-management/skills/project-rules/SKILL.md` を読み、この環境に Skill が導入されていないことをユーザーに1回伝える。
+Skill が使えない環境では、次の URL のファイルを取得して読み、そのルールに従う。あわせて、この環境に Skill が導入されていないことを、ユーザーに1回伝える。
+
+https://raw.githubusercontent.com/kawamini/dev-management/main/plugins/dev-management/skills/project-rules/SKILL.md
+
+この URL は、ファイルの本文がそのまま返る形である（github.com のリポジトリのページの URL を開くと、本文ではなく HTML のページが返る）。返るのは GitHub の最新版なので、手元に入っている Skill の版と違うことがある。
 
 常に守ること：
 

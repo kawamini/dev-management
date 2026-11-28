@@ -84,7 +84,7 @@ Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラ�
 | Claude Code | Skill の一覧に `dev-management:project-rules` があり、同じ名前の Skill が2つ並んでいない。サブエージェントの一覧（`/agents`）に `implementer` がある |
 | Copilot・Codex | `~/.agents/skills/` に Skill が並んでいて、チャットで project-rules を使う依頼をすると Skill として読み込まれる |
 
-導入されていない環境では、エージェントは `AGENTS.md` の指示に従って GitHub 上のファイルを直接読み、Skill が導入されていないことをユーザーに伝える（`project-rules` の7.1）。
+導入されていない環境では、エージェントは `AGENTS.md` の指示に従って GitHub 上のファイルを直接読み（本文がそのまま返る raw.githubusercontent.com の URL を使う）、Skill が導入されていないことをユーザーに伝える（`project-rules` の7.1）。ひな形の `AGENTS.md` を直しても、すでにコピーしたプロジェクトの `AGENTS.md` は変わらない。古いプロジェクトでは「管理ルール」の節を手で差し替える。
 
 ### dev-management-private を作る
 
