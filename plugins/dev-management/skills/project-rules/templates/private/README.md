@@ -8,6 +8,7 @@
 dev-management-private/
 ├── device-instructions.md   このデバイスで常に守ること（エージェントの個人設定から読み込む）
 ├── samples/                 各プロジェクトで採った構造と、標準のルールから変えた点・その理由
+├── knowledge/               ツールの共通の知見（ツールごとに1ファイル。プロジェクトを越えて使うもの）
 ├── writing-loop/            文章改善ループ（教訓 lessons.md・事例集 records/・表現の辞書 expressions.md）
 └── dictionary/              概念の辞書（読み手が理解した言葉での説明）
 ```
@@ -38,5 +39,9 @@ push しない PC は、**読むだけ**にする。事例集・表現の辞書�
 |---|---|
 | Claude Code | `~/.claude/CLAUDE.md` に `@~/dev-management-private/device-instructions.md` の1行を書く（[Claude Code: Memory](https://code.claude.com/docs/en/memory)。個人設定からのホームディレクトリの読み込みは、確認なしで読まれる） |
 | Copilot・Codex | 個人設定の置き場所を、使い始めるときに公式ドキュメントで確かめて書き足す |
+
+## 共通の知見（knowledge/）
+
+シミュレータの起動の注意やライブラリの版の組み合わせのように、プロジェクトを越えて使うツールの知見を、ツールごとに1ファイルで置く。各プロジェクトは、`AGENTS.md` の「参照する共通の知見」に書いた文書を読む（project-rules 7.2・9節）。書き足すのは push できる PC だけで、読むだけの PC で得た知見は、そのプロジェクトのリポジトリの `knowledge/` に書く。書き方は `knowledge/README.md`。
 
 会社のプロジェクトに関する内容をここに置いてよいかは、会社の規程に従う。置く場合も、コードや固有名は書かず、構造と判断の理由にとどめる。

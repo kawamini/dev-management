@@ -9,6 +9,7 @@ AI エージェントと一緒に進める開発・研究（シミュレータ�
 ```
 dev-management/
 ├── .claude-plugin/marketplace.json     Claude 用の目録（このリポジトリにあるプラグインの一覧）
+├── decisions/                          このリポジトリのルールを方針から変えたときの理由
 └── plugins/dev-management/             プラグイン本体
     ├── .claude-plugin/plugin.json      プラグインの名前・版・説明
     ├── skills/
@@ -228,6 +229,7 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 
 - Skill やルールを変えたら、`plugins/dev-management/.claude-plugin/plugin.json` の `version` を上げる（どの版がどの環境に入っているかを追えるようにするため）
 - コミットメッセージには種別を付ける（`feat` / `fix` / `refactor` / `docs`）
+- ルールを方針から変えたときは、理由を `decisions/` に書く（書き方は `decisions/README.md`）
 - Skill の内容の見直しは、非公開リポジトリの文章改善ループで議論して決める
 
 ## ライセンス

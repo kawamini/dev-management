@@ -4,7 +4,7 @@ status: running          # running / valid / invalid / abandoned
 code_commit:             # 実行前に git rev-parse --short HEAD の値を書く
 config:                  # 例：configs/lora_r32.yaml
 seed:
-env:                     # 例："uv.lock @ <コミット ID>, Isaac Lab の版, GPU ドライバの版"
+env:                     # 例："uv.lock @ <コミット ID>, <外のリポジトリ> @ <コミット ID>, シミュレータの版, GPU ドライバの版"
 created: YYYY-MM-DD
 # runs:                  # 既存ノードの実行を再利用するときだけ書く
 #   - {condition: <条件名>, from: <ノード ID>, commit: <コミット ID>}
@@ -24,11 +24,9 @@ created: YYYY-MM-DD
 
 <!-- 何をどう変え、どう測ったか。親ノードの設定・手順を使うならリンクする -->
 
-再現：
+再現：`code/run.sh`
 
-```bash
-
-```
+この試行のために変えたコード：<!-- プロジェクトの直下や外のリポジトリで変えたファイルとコミット。無ければ「なし」 -->
 
 ## 結果
 
