@@ -155,12 +155,13 @@ dev-management と dev-management-private は、自分の PC で編集して Git
 - `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
 - Copilot の個人設定に書き足した `device-instructions.md` の写し（③）
 
-同期スクリプトは、この3つをまとめて最新にする。Linux・macOS では `scripts/sync.sh`、Windows では `scripts/sync.ps1` を使う。dev-management の場所はスクリプト自身の置き場所から割り出すので、どこに clone してもよい。dev-management-private だけは `~/dev-management-private` に置く（Skill と `device-instructions.md` がこの場所を参照するため）。スクリプトがすることは次の4つである。
+同期スクリプトは、この3つをまとめて最新にする。Linux・macOS では `scripts/sync.sh`、Windows では `scripts/sync.ps1` を使う。dev-management の場所はスクリプト自身の置き場所から割り出すので、どこに clone してもよい。dev-management-private だけは `~/dev-management-private` に置く（Skill と `device-instructions.md` がこの場所を参照するため）。スクリプトがすることは次の5つである。
 
 1. 両方のリポジトリを fast-forward でだけ更新する。追跡中のファイルに未コミットの変更があるときと、手元と GitHub の両方に別のコミットがあるときは、何も書き換えずに知らせる
 2. `~/.agents/skills/` があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
 3. Copilot の個人設定に目印があるときだけ、目印の間を最新の `device-instructions.md` で作り直す
-4. push はしない
+4. 概念の辞書の索引 `dictionary/INDEX.md`（見出しと `不要` の印の表）を作り直す。エージェントは説明を書く前にこれを読む。Git には入れず、PC ごとに作る。辞書に項目を足した直後は、`--index`（Windows は `-Index`）を付けて実行すると、索引だけを作り直せる
+5. push はしない
 
 何も問題が無いときは、何も出力しない。
 

@@ -2,6 +2,7 @@
 #
 #   powershell -ExecutionPolicy Bypass -File <dev-management>\scripts\sync.ps1           更新する
 #   powershell -ExecutionPolicy Bypass -File <dev-management>\scripts\sync.ps1 -Status   何も変えずに、今の状態を一覧で出す
+#   powershell -ExecutionPolicy Bypass -File <dev-management>\scripts\sync.ps1 -Index    取り込みはせず、概念の辞書の索引（dictionary\INDEX.md）だけを作り直す
 #
 # - dev-management の場所は、このスクリプトの置き場所から割り出す（どのフォルダに clone してもよい）
 # - dev-management-private は $HOME\dev-management-private に固定（Skill と device-instructions.md がこの場所を参照するため）
@@ -13,7 +14,7 @@
 #
 # このファイルは BOM 付きの UTF-8 で保存する（Windows PowerShell 5.1 が日本語を正しく読むため）。
 
-param([switch]$Status)
+param([switch]$Status, [switch]$Index)
 
 $Pub = Split-Path -Parent $PSScriptRoot
 $Pri = Join-Path $HOME 'dev-management-private'
@@ -134,6 +135,35 @@ function Update-Copilot {
   }
 }
 
+# 概念の辞書の見出しと「不要」の印を、dictionary\INDEX.md の表にまとめる。
+# INDEX.md は Git に入れない（.gitignore 済み）。中身が変わったときだけ書き直す
+function Update-DictIndex {
+  $dir = Join-Path $Pri 'dictionary'
+  if (-not (Test-Path $dir)) { return }
+  $rows = New-Object System.Collections.Generic.List[string]
+  $rows.Add('# 概念の辞書の索引')
+  $rows.Add('')
+  $rows.Add('同期スクリプト（dev-management の scripts/sync.sh・sync.ps1）が作る。手で直さない。Git には入れない。')
+  $rows.Add('説明を書く前にこの表で語を探し、項目があればそのファイルを開いて、説明の言い回しを使う。「不要」の語には括弧の説明を付けない。')
+  $rows.Add('')
+  $rows.Add('| 見出し | 解説の要否 | ファイル |')
+  $rows.Add('|---|---|---|')
+  foreach ($f in Get-ChildItem -File (Join-Path $dir '*.md') | Sort-Object Name) {
+    if (@('README.md', '_template.md', 'INDEX.md') -contains $f.Name) { continue }
+    $lines = [System.IO.File]::ReadAllLines($f.FullName, [System.Text.Encoding]::UTF8)
+    $head = ($lines | Where-Object { $_ -like '# *' } | Select-Object -First 1) -replace '^# ', ''
+    $need = ($lines | Where-Object { $_ -like '- 解説の要否：*' } | Select-Object -First 1) -replace '^- 解説の要否：', ''
+    if (-not $need) { $need = '（説明が要る）' }
+    $rows.Add("| $head | $need | $($f.Name) |")
+  }
+  $new = ($rows -join "`n") + "`n"
+  $path = Join-Path $dir 'INDEX.md'
+  $old = if (Test-Path $path) { [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) } else { '' }
+  if ($old -ne $new) {
+    [System.IO.File]::WriteAllText($path, $new, (New-Object System.Text.UTF8Encoding($false)))
+  }
+}
+
 function Show-RepoStatus([string]$repo) {
   Write-Output "## $(Split-Path -Leaf $repo)"
   if (-not (Test-Path (Join-Path $repo '.git'))) { Write-Output "- 場所: $repo（ありません）"; return }
@@ -184,9 +214,11 @@ function Show-Status {
 }
 
 if ($Status) { Show-Status; exit 0 }
+if ($Index) { Update-DictIndex; exit 0 }
 
 Update-Repo $Pub
 Update-Repo $Pri
 Update-Links
 Update-Copilot
+Update-DictIndex
 exit 0

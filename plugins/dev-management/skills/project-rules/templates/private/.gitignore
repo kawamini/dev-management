@@ -1,2 +1,5 @@
 # PC ごとの印。共有しない（README「PC 間の共有」）
 .read-only
+
+# 概念の辞書の索引。同期スクリプトが PC ごとに作る（dictionary/README.md）
+dictionary/INDEX.md

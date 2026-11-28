@@ -3,6 +3,7 @@
 #
 #   bash sync.sh            更新する
 #   bash sync.sh --status   何も変えずに、今の状態を一覧で出す
+#   bash sync.sh --index    取り込みはせず、概念の辞書の索引（dictionary/INDEX.md）だけを作り直す
 #
 # - dev-management の場所は、このスクリプトの置き場所から割り出す（どのフォルダに clone してもよい）
 # - dev-management-private は ~/dev-management-private に固定（Skill と device-instructions.md がこの場所を参照するため）
@@ -106,6 +107,33 @@ refresh_copilot() {
   rm -f "$tmp"
 }
 
+# 概念の辞書の見出しと「不要」の印を、dictionary/INDEX.md の表にまとめる。
+# INDEX.md は Git に入れない（.gitignore 済み）。中身が変わったときだけ書き直す
+build_dict_index() {
+  local dir="$PRI/dictionary" f head need tmp
+  [ -d "$dir" ] || return
+  tmp="$(mktemp)"
+  {
+    echo "# 概念の辞書の索引"
+    echo
+    echo "同期スクリプト（dev-management の scripts/sync.sh・sync.ps1）が作る。手で直さない。Git には入れない。"
+    echo "説明を書く前にこの表で語を探し、項目があればそのファイルを開いて、説明の言い回しを使う。「不要」の語には括弧の説明を付けない。"
+    echo
+    echo "| 見出し | 解説の要否 | ファイル |"
+    echo "|---|---|---|"
+    for f in "$dir"/*.md; do
+      case "$(basename "$f")" in README.md|_template.md|INDEX.md) continue ;; esac
+      head=$(grep -m1 '^# ' "$f" | sed 's/^# //')
+      need=$(grep -m1 '^- 解説の要否：' "$f" | sed 's/^- 解説の要否：//')
+      echo "| $head | ${need:-（説明が要る）} | $(basename "$f") |"
+    done
+  } > "$tmp"
+  if ! cmp -s "$tmp" "$dir/INDEX.md"; then
+    cat "$tmp" > "$dir/INDEX.md"
+  fi
+  rm -f "$tmp"
+}
+
 repo_status() {
   local repo="$1"
   echo "## $(basename "$repo")"
@@ -162,13 +190,14 @@ status() {
   fi
 }
 
-if [ "${1:-}" = "--status" ]; then
-  status
-  exit 0
-fi
+case "${1:-}" in
+  --status) status; exit 0 ;;
+  --index) build_dict_index; exit 0 ;;
+esac
 
 pull "$PUB"
 pull "$PRI"
 relink
 refresh_copilot
+build_dict_index
 exit 0
