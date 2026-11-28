@@ -32,6 +32,13 @@ dev-management/
 
 追加したプラグインはアカウントに保存され、同じアカウントでサインインした Claude Code でも使える。
 
+**更新するとき**：dev-management を push したあと、新しい版を各 PC の Claude Code に入れるには、次の2つを行う。
+
+1. Claude のデスクトップアプリで、プラグインを更新する
+2. 起動中の Claude Code で `/reload-plugins` を実行する（または Claude Code を起動し直す）
+
+入ったかどうかは、`/plugin` で dev-management の版（`plugin.json` の `version`）を見て確かめる。
+
 以前に explainer 系・research 系の Skill を1つずつアップロードしていた場合は、プラグインの Skill（`dev-management:research-explainer-style` など）が一覧に出たことを確かめてから、アップロードした方をオフにする（削除ではなく、Skill の一覧の切り替えで無効にする）。両方が有効だと同じ Skill が2つ並び、どちらが読み込まれるか決まらないうえ、アップロードした方はプラグインを更新しても古いまま残る。先にオフにすると、プラグインが入るまでの間は Skill が1つも効かなくなる。
 
 参考: [Plugins（claude.ai / Cowork）](https://claude.com/docs/plugins/overview)
@@ -149,7 +156,7 @@ if (-not ((Test-Path $f) -and (Select-String -Path $f -SimpleMatch 'dev-manageme
 
 ### 更新を各 PC に届ける
 
-dev-management と dev-management-private は、自分の PC で編集して GitHub に push し、ほかの PC は GitHub から取り込む。claude.ai のプラグインは自動で更新されるが、次の3つは取り込む操作をしないと古いまま残る。
+dev-management と dev-management-private は、自分の PC で編集して GitHub に push し、ほかの PC は GitHub から取り込む。Claude Code が使うプラグインは、上の「claude.ai・Claude Desktop・Cowork」の「更新するとき」の手順（デスクトップアプリで更新し、`/reload-plugins`）で入れる。それとは別に、次の3つは取り込む操作をしないと古いまま残る。
 
 - `~/dev-management` の clone（編集元。Copilot・Codex はリンク経由でここを読む）
 - `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
