@@ -1,5 +1,5 @@
 <!--
-trials/<ID>/00_report/01_plan.md のひな形（project-rules の 3.9 と 5節「新しいノードを始めるとき」から使う）
+trials/<ID>/report/01_plan.md のひな形（project-rules の 3.9 と 5節「新しいノードを始めるとき」から使う）
 
 試行の前の議論で決めたことと、その理由を書く。instructions.md を書くのと同じときに書く。埋め終えたら注意書きは消す。
 

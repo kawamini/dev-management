@@ -21,5 +21,5 @@ https://raw.githubusercontent.com/kawamini/dev-management/main/plugins/dev-manag
 - 実験を実行する前に、プロジェクトと、実行が使う外のリポジトリ（`third_party/` など）のそれぞれで `git status --porcelain` が空であることを確かめ、コミット ID をノードの `code_commit`・`env` に書く
 - `trials/` のノードのフォルダは移動・削除しない。誤りは `status: invalid` で表す
 - `trials/*/outputs/` は Git に入れない
-- ユーザーが見るものは `trials/<ID>/00_report/` にまとめ、入口の `00_summary.md` を最新に保つ
+- ユーザーが見るものは `trials/<ID>/report/` にまとめ、入口の `00_summary.md` を最新に保つ
 - 実装変更と記録の更新は別のコミットにする

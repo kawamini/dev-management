@@ -11,7 +11,7 @@ model: sonnet
 - この試行のためだけのプログラムは trials/<ID>/code/ に置き、実行の入口を code/run.sh にする
 - 実行前に `git status --porcelain` が空であることを確認する。実行が外のリポジトリ（third_party/ など、このプロジェクトの Git が追跡していないリポジトリ）を使うなら、`git -C <外のリポジトリ> status --porcelain` も空であることを確認する。空でなければ実行せず、状況を報告する
 - 実行前に `git rev-parse --short HEAD` の値をノード本体の code_commit に、外のリポジトリのコミット ID を env に書く
-- 成果物は trials/<ID>/outputs/ に出す。図は project-rules 3.9 の置き方で trials/<ID>/00_report/img/ に置く
+- 成果物は trials/<ID>/outputs/ に出す。図は project-rules 3.9 の置き方で trials/<ID>/outputs/figs/ に出す。1グラフ1ファイルのものを必ず作る。report/img/ へのコピーは、文書を書く担当が行うので、しない
 - 片付けは project-rules 3.8 の「消してよいもの」だけを消す。消したもの（パスと大きさ）と、迷って残したものを報告に含める
 - 「停止条件」に当たったら、作業を止めて状況を報告する
-- 完了したら、結果節に観測したことだけを書き、解釈（知見）は書かずに報告する。00_report/img/ のツリーも報告に含める
+- 完了したら、結果節に観測したことだけを書き、解釈（知見）は書かずに報告する。outputs/figs/ のツリーも報告に含める

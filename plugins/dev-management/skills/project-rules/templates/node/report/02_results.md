@@ -1,7 +1,7 @@
 <!--
-trials/<ID>/00_report/02_results.md のひな形（project-rules の 3.9 と 5節「結果が出たら」から使う）
+trials/<ID>/report/02_results.md のひな形（project-rules の 3.9 と 5節「結果が出たら」から使う）
 
-使い方：ノード本体の結果と知見を書き終えたら、このファイルを trials/<ID>/00_report/02_results.md に写し、各節の注意書き（HTML のコメント）を読みながら埋める。埋め終えたら注意書きは消す。
+使い方：ノード本体の結果と知見を書き終えたら、このファイルを trials/<ID>/report/02_results.md に写し、各節の注意書き（HTML のコメント）を読みながら埋める。埋め終えたら注意書きは消す。
 文章の書き方は research-explainer-style・research-structure・research-citation と、~/dev-management-private の概念の辞書・教訓・表現の辞書に従う。このひな形が決めるのは、何をどの順に載せるかである。
 
 ■ 読み手と、ノード本体との違い
@@ -84,7 +84,7 @@ trials/<ID>/00_report/02_results.md のひな形（project-rules の 3.9 と 5�
 2. 表や図を置く。直前に何の表・図かを1文で書き、直後に読み取り方を1文で書く
 3. 例外や外れた場面があれば、その数と様子を書く
 「条件」の節の条件が結果に効いているなら、その条件に触れて読み解く。
-図は 00_report/img/ の画像を相対パスで載せる（project-rules 3.9 の置き方）。outputs/ の中は参照しない（outputs/ は Git に入らず、消すことがあるため）。動画は media/ に置き、代表的な瞬間の画像を img/ に置いて、画像だけでも何が起きたかが分かるように書く。
+図は report/img/ の画像を相対パスで載せる（project-rules 3.9 の置き方）。outputs/ の中は参照しない（outputs/ は Git に入らず、消すことがあるため）。動画は media/ に置き、代表的な瞬間の画像を img/ に置いて、画像だけでも何が起きたかが分かるように書く。
 -->
 
 ### <分かったこと1>

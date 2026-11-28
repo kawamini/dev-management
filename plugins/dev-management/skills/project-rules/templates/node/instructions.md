@@ -11,7 +11,7 @@ trials/<ID>/outputs/instructions.md に写して使う（project-rules の 3.8 �
 
 ## 読むもの
 
-<!-- ノード本体、00_report/01_plan.md、その試行で使うツールの共通の知見（~/dev-management-private/knowledge/ の文書、プロジェクトの knowledge/）など -->
+<!-- ノード本体、report/01_plan.md（あれば）、その試行で使うツールの共通の知見（~/dev-management-private/knowledge/ の文書、プロジェクトの knowledge/）など -->
 
 ## 完了条件
 
@@ -19,7 +19,7 @@ trials/<ID>/outputs/instructions.md に写して使う（project-rules の 3.8 �
 
 -
 - 実行の入口を `code/run.sh` にし、これ1本で実行から図と片付けまで終わる（project-rules 3.10）
-- `run.sh` の最後に、図を出して `00_report/img/` に置くスクリプトと、片付けのスクリプトを呼ぶ。図の置き方と描き方は project-rules 3.9 に従う
+- `run.sh` の最後に、図を出して `outputs/figs/` に置くスクリプトと、片付けのスクリプトを呼ぶ。図の置き方と描き方は project-rules 3.9 に従う（1グラフ1ファイルのものを必ず作る）
 - 片付けは project-rules 3.8 の「消してよいもの」だけを消し、消したもの（パスと大きさ）と迷って残したものを一覧にして報告する
 - ノード本体の結果節に、観測したことだけを書く
 
