@@ -74,7 +74,7 @@ Get-ChildItem -Directory $HOME\dev-management\plugins\dev-management\skills | Fo
 }
 ```
 
-更新は `git -C ~/dev-management pull` だけでよい。Skill を新しく足したときは、上のリンクの作成をもう一度実行する。Skill を消したときは、`~/.agents/skills/` に残ったリンクも消す（0.9.0 で explainer-style・explainer-citation・explainer-structure・explainer-review を消した）。リンクのままで Skill が読み込まれない場合は、リンクの代わりに各フォルダをコピーする（その場合、更新のたびにコピーし直す）。
+更新は、下の「更新を各 PC に届ける」の同期スクリプトで行う。スクリプトは pull のあと、Skill を足したときのリンクの作成と、消したときの切れたリンクの削除も行う。リンクのままで Skill が読み込まれない場合は、リンクの代わりに各フォルダをコピーする（その場合、更新のたびにコピーし直す）。
 
 Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラグインと併用しても Skill は二重にならない。
 
@@ -149,6 +149,46 @@ if (-not ((Test-Path $f) -and (Select-String -Path $f -SimpleMatch 'dev-manageme
 - Codex の個人設定は、使い始めるときに確かめて書き足す
 - ひな形は、公開側を `pull` しても、作った後の `dev-management-private` には反映されない。ひな形が変わったときは、差分を見て手で取り込む
 - 会社の PC など push しない PC は、**読むだけ**にする（事例集・辞書に足さない）。①の clone には、このリポジトリだけを読める fine-grained トークン（GitHub の Settings → Developer settings → Fine-grained tokens。Repository access はこのリポジトリだけ、Permissions は Contents の Read-only）を使う。アカウント全体の権限を置かずに済み、push も仕組みとして失敗する。clone のあと `touch ~/dev-management-private/.read-only` で印を置く。エージェントはこの印の有無で、事例集・辞書に足すかを判断する。個人アカウントのトークンを会社の PC に置いてよいかは、会社の規程に従う
+
+### 更新を各 PC に届ける
+
+dev-management と dev-management-private は、自分の PC で編集して GitHub に push し、ほかの PC は GitHub から取り込む。claude.ai のプラグインは自動で更新されるが、次の3つは取り込む操作をしないと古いまま残る。
+
+- `~/dev-management` の clone（編集元。Copilot・Codex はリンク経由でここを読む）
+- `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
+- Copilot の個人設定に書き足した `device-instructions.md` の写し（③）
+
+`scripts/sync.sh`（Linux / macOS）は、この3つをまとめて最新にする。スクリプトがすることは次の4つである。
+
+1. 両方のリポジトリを fast-forward でだけ更新する。追跡中のファイルに未コミットの変更があるときと、手元と GitHub の両方に別のコミットがあるときは、何も書き換えずに知らせる
+2. `~/.agents/skills/` があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
+3. Copilot の個人設定に目印があるときだけ、目印の間を最新の `device-instructions.md` で作り直す
+4. push はしない
+
+何も問題が無いときは、何も出力しない。
+
+**自分の PC（Claude Code）**：Claude Code を起動するたびに走らせる。`~/.claude/settings.json` に次の hook を足す（既存の設定は残したまま、`hooks` だけを足す）。スクリプトの出力はエージェントに渡り、取り込んだコミットの件数や、更新を止めた理由をエージェントがユーザーに伝える。
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f ~/dev-management/scripts/sync.sh ] && bash ~/dev-management/scripts/sync.sh 2>/dev/null || true",
+            "timeout": 60,
+            "statusMessage": "dev-management を GitHub の最新にしています"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+参考: [Claude Code: Hooks](https://code.claude.com/docs/en/hooks)
 
 ## 新しいプロジェクトを始める
 
