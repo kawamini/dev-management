@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 8 腕の制御の強さ（stiffness）と手先の位置のずれ</title>
+<!-- 形 8（結論と，それを支える前提の並び）．出どころは，あるプロジェクトの2つの試行の記録 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+
+<section class="slide">
+  <div class="band">腕の制御の強さ（stiffness）：手先の位置のずれは，目指す 1 mm に届かない</div>
+  <div class="body3 lay-lr">
+    <div class="panel">
+      <div class="phead"><span class="ptag">位置のずれ</span><span class="h">目指す 1 mm に対して，stiffness 20000 でも 3.47 mm で，届いていない．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 460 240" font-family="Noto Sans CJK JP, sans-serif"><text x="20" y="30" font-size="18" fill="#626a74">結果：stiffness 20000 の中央値</text><text x="20" y="84" font-size="52" font-weight="700" fill="#d55e00">3.47 mm</text><line x1="30" y1="196" x2="420" y2="196" stroke="#9aa1a8" stroke-width="2"/><line x1="30" y1="196" x2="30" y2="203" stroke="#9aa1a8" stroke-width="2"/><line x1="108" y1="196" x2="108" y2="203" stroke="#9aa1a8" stroke-width="2"/><line x1="186" y1="196" x2="186" y2="203" stroke="#9aa1a8" stroke-width="2"/><line x1="264" y1="196" x2="264" y2="203" stroke="#9aa1a8" stroke-width="2"/><line x1="342" y1="196" x2="342" y2="203" stroke="#9aa1a8" stroke-width="2"/><line x1="420" y1="196" x2="420" y2="203" stroke="#9aa1a8" stroke-width="2"/><text x="30" y="228" font-size="18" text-anchor="middle" fill="#626a74">0 mm</text><text x="108" y="228" font-size="18" text-anchor="middle" fill="#626a74">2 mm</text><text x="186" y="228" font-size="18" text-anchor="middle" fill="#626a74">4 mm</text><text x="264" y="228" font-size="18" text-anchor="middle" fill="#626a74">6 mm</text><text x="342" y="228" font-size="18" text-anchor="middle" fill="#626a74">8 mm</text><text x="420" y="228" font-size="18" text-anchor="middle" fill="#626a74">10 mm</text><line x1="69" y1="126" x2="69" y2="196" stroke="#0072b2" stroke-width="2.5" stroke-dasharray="7 6"/><text x="69" y="118" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">目指す 1 mm</text><circle cx="165" cy="196" r="9" fill="#d55e00"/><text x="165" y="152" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">結果</text><text x="165" y="174" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">3.47 mm</text><circle cx="394" cy="196" r="9" fill="#0072b2"/><text x="394" y="152" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">いまの値</text><text x="394" y="174" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">9.34 mm</text></svg></div>
+      <div class="rows">
+        <span class="lb">目指す値</span><span>1 mm 以内（青の線）．0 mm に近いほど良い．</span>
+        <span class="lb">比べる相手</span><span>いまの値 9.34 mm（青の点，stiffness 1500）．</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">中央値の求め方</span><span class="h">目指す 1 mm 以内なら，届いたと読む．</span></div>
+      <div class="rows">
+        <span class="lb">変えた値</span><span>腕の制御の強さ（stiffness）．PD（比例・微分）制御で，目標の角度とのずれに掛ける係数．</span>
+        <span class="lb">方法</span><span>方法 ③．動かす前に IK（逆運動学）を解ききり，得た関節の角度を PD 制御の目標にする．</span>
+        <span class="lb">対象</span><span>届くことが分かっている目標 400 個（左右 200 個ずつ）．</span>
+        <span class="lb">何の値か</span><span>400 個の目標それぞれで，目標の位置と，指令から 5 秒後の手先の位置との距離を求め，小さい順に並べた真ん中の値（中央値）．</span>
+        <span class="lb">単位と範囲</span><span>mm．0 に近いほど良い．</span>
+      </div>
+      <div class="note">出どころ：試行 B の記録の「結果」の S1 の表（方法 ③）．要約は試行の要約．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 8：結論と，それを支える前提の並び　双腕ロボットの腕の制御（試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">腕の制御の強さ（stiffness）：3.47 mm は，stiffness 20000 の条件で得た値</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">条件の並び</span><span class="h">stiffness を変えて，同じ 400 個の目標を動かした．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 170" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><rect x="0" y="0" width="200" height="96" rx="12" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="100" y="34" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">目標 400 個</text><text x="100" y="60" font-size="17" text-anchor="middle" fill="#2b3038">手先の目標</text><text x="100" y="80" font-size="17" text-anchor="middle" fill="#2b3038">（位置と向き）</text><line x1="200" y1="48" x2="232" y2="48" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><rect x="233" y="0" width="400" height="96" rx="12" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="433" y="26" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">関節の角度の出し方</text><text x="250" y="48" font-size="17" fill="#2b3038">① 毎刻み IK の角度（一般的な作り方）</text><text x="250" y="68" font-size="17" fill="#2b3038">② 正解の関節角度（IK を使わない）</text><text x="250" y="88" font-size="17" font-weight="700" fill="#d55e00">③ 先に IK を解ききった角度</text><line x1="634" y1="48" x2="666" y2="48" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><rect x="667" y="0" width="200" height="96" rx="12" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="767" y="34" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">PD 制御</text><text x="767" y="60" font-size="17" text-anchor="middle" fill="#2b3038">目標の角度を受け取り</text><text x="767" y="80" font-size="17" text-anchor="middle" fill="#2b3038">トルクを出す</text><line x1="867" y1="48" x2="899" y2="48" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><rect x="900" y="0" width="200" height="96" rx="12" fill="url(#bx2)" stroke="#d55e00" stroke-width="3" filter="url(#sh2)"/><text x="1000" y="34" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">5 秒後に測る</text><text x="1000" y="60" font-size="17" text-anchor="middle" fill="#2b3038">位置と向きのずれ</text><text x="1000" y="80" font-size="17" text-anchor="middle" fill="#2b3038">の中央値を出す</text><text x="0" y="116" font-size="17" fill="#626a74">stiffness の並び．橙は 3.47 mm の条件，青はいまの値（比べる相手）．</text><rect x="0" y="124" width="200" height="44" rx="10" fill="url(#bx2)" stroke="#b9c0c7" stroke-width="1.5"/><text x="100" y="152" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">100</text><rect x="225" y="124" width="200" height="44" rx="10" fill="url(#bx2)" stroke="#b9c0c7" stroke-width="1.5"/><text x="325" y="152" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">400</text><rect x="450" y="124" width="200" height="44" rx="10" fill="url(#bx2)" stroke="#0072b2" stroke-width="2.5"/><text x="550" y="152" font-size="19" font-weight="700" text-anchor="middle" fill="#0072b2">1500（いまの値）</text><rect x="675" y="124" width="200" height="44" rx="10" fill="url(#bx2)" stroke="#b9c0c7" stroke-width="1.5"/><text x="775" y="152" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">6000</text><rect x="900" y="124" width="200" height="44" rx="10" fill="url(#bx2)" stroke="#d55e00" stroke-width="3"/><text x="1000" y="152" font-size="19" font-weight="700" text-anchor="middle" fill="#d55e00">20000（結果）</text></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">データ</span><span class="h">同じ目標を，stiffness を変えて動かした比べである．</span></div>
+      <div class="rows">
+        <span class="lb">変えた値</span><span>stiffness．減衰（damping）は stiffness に合わせて変えた．</span>
+        <span class="lb">変えていない値</span><span>重力あり．方法 ③．5 秒後．ほかは試行 A のまま．</span>
+        <span class="lb">目標</span><span>届くことが分かっている目標 400 個（左右 200 個ずつ）．記録での呼び名は S1．</span>
+        <span class="lb">数の出し方</span><span>平均ではなく，400 個のずれの真ん中の値（中央値）．条件ごとに 1 回の実行．</span>
+      </div>
+      <div class="note">出どころ：試行 B の記録の「結果」の S1 の表．要約は試行の要約．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 8：結論と，それを支える前提の並び　双腕ロボットの腕の制御（試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">腕の制御の強さ（stiffness）：1500 以上では向きが満たすべき値に入り，位置は届かない</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">1500 以上で</span><span class="h">向きは満たすべき値（0.05 rad 以内）に入るが，位置は目指す 1 mm に届かない．</span></div>
+      <div class="vs">
+        <div class="card"><h4>向き（満たすべき値 0.05 rad）</h4>1500 以上で，向きのずれが 0.05 rad 以内に入った割合は 0.965〜0.995．<br><b>向きは満たす．</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4>位置（目指す値 1 mm）</h4>stiffness 20000 でも，位置のずれの中央値は 3.47 mm．<br><b>重力があると，1 mm に届かない．</b></div>
+      </div>
+      <div class="rows">
+        <span class="lb">全件では言えない</span><span>中央値だけでは，全件の精度は言えない．最大は 886 mm（20000）．</span>
+        <span class="lb">補償では言えない</span><span>重力補償の制御で 1 mm に届くかは，この数字からは言えない．</span>
+        <span class="lb">成り立つ範囲</span><span>静止した目標，接触なし，物を持たない条件．</span>
+        <span class="lb">使われる場所</span><span>試行 C で，stiffness 100 のままかを最初に確かめる設定の誤りとして扱った．</span>
+      </div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何の数字か</span>位置は中央値（mm）．向きは満たした割合．</div>
+        <div><span class="lb">どこから出たか</span>stiffness を変えた比べ（方法 ③）．</div>
+        <div><span class="lb">何が言えて何が言えないか</span>1500 以上で向きは満たす．位置は届かない．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 8：結論と，それを支える前提の並び　双腕ロボットの腕の制御（試行 B）</span><span class="pg"></span></div>
+</section>
+
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

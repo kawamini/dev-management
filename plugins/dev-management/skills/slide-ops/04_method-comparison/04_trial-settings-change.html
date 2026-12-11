@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 4 試行 A と試行 B の設定の比べ</title>
+<!-- 形 4（従来の手法と提案手法の違い）．出どころは，あるプロジェクトの2つの試行の記録 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+
+<section class="slide">
+  <div class="band">手先を指定した姿勢へ持っていく：試行 A の設定と，試行 B で変えた設定</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">課題</span><span class="h">別の PC では，初期姿勢に動かすとグリッパが前後に 3.9°（0.068 rad）傾き，判定で止まる．</span></div>
+      <div class="svgfig fig-sub"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 100" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><rect x="0" y="4" width="430" height="92" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="18" y="36" font-size="19" font-weight="700" fill="#2b3038">入口：目標の手先の姿勢</text><text x="18" y="64" font-size="17" fill="#2b3038">IK に与える位置と向き</text><circle cx="350" cy="50" r="4" fill="#3e5468"/><line x1="350" y1="50" x2="384" y2="50" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="350" y1="50" x2="350" y2="16" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="446" y1="50" x2="654" y2="50" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><text x="550" y="40" font-size="16" text-anchor="middle" fill="#2b3038">IK と PD 制御で</text><text x="550" y="66" font-size="16" text-anchor="middle" fill="#2b3038">関節を動かす</text><rect x="670" y="4" width="430" height="92" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="688" y="36" font-size="18" font-weight="700" fill="#2b3038">出口：実際の手先の姿勢と，そのずれ</text><text x="688" y="64" font-size="17" fill="#2b3038">判定：向きのずれ 0.05 rad 以内</text><circle cx="1060" cy="50" r="4" fill="#3e5468"/><line x1="1060" y1="50" x2="1060" y2="16" stroke="#9aa1a8" stroke-width="2" stroke-dasharray="4 3"/><line x1="1060" y1="50" x2="1090.3" y2="20.2" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><path d="M1060,36 A14,14 0 0 1 1064.8,36.8" fill="none" stroke="#d55e00" stroke-width="2.5"/></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">設定</span><span class="h">試行 B では，IK の解き方，関節の目標の作り方，PD 制御，重力の条件を変えた．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 250" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><text x="0" y="46" font-size="20" font-weight="700" fill="#3e5468">試行 A</text><text x="0" y="68" font-size="16" fill="#3e5468">従来</text><text x="0" y="164" font-size="20" font-weight="700" fill="#0072b2">試行 B</text><text x="0" y="186" font-size="16" fill="#0072b2">提案</text><g><rect x="84" y="0" width="112" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="140" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">目標姿勢</text><text x="140" y="48" font-size="16" text-anchor="middle" fill="#2b3038">位置と向き</text><rect x="230" y="0" width="136" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="298" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">IK</text><text x="298" y="48" font-size="16" text-anchor="middle" fill="#2b3038">微分 IK</text><text x="298" y="67" font-size="16" text-anchor="middle" fill="#2b3038">毎刻み</text><rect x="400" y="0" width="118" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="459" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">関節の目標</text><text x="459" y="48" font-size="16" text-anchor="middle" fill="#2b3038">IK の結果</text><rect x="552" y="0" width="200" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="652" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">PD 制御</text><text x="652" y="48" font-size="16" text-anchor="middle" fill="#2b3038">stiffness 1500</text><text x="652" y="67" font-size="16" text-anchor="middle" fill="#2b3038">damping 80</text><text x="652" y="86" font-size="16" text-anchor="middle" fill="#2b3038">トルク 60/30/10 N·m</text><rect x="786" y="0" width="150" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="861" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">シミュレーション</text><text x="861" y="48" font-size="16" text-anchor="middle" fill="#2b3038">重力あり</text><rect x="970" y="0" width="130" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="1035" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">手先の姿勢</text><text x="1035" y="48" font-size="16" text-anchor="middle" fill="#2b3038">実際の姿勢</text><text x="1035" y="67" font-size="16" text-anchor="middle" fill="#2b3038">ずれを測る</text><line x1="201" y1="53" x2="225" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="371" y1="53" x2="395" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="523" y1="53" x2="547" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="757" y1="53" x2="781" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="941" y1="53" x2="965" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/></g><g transform="translate(0,118)"><rect x="84" y="0" width="112" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="140" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">目標姿勢</text><text x="140" y="48" font-size="16" text-anchor="middle" fill="#2b3038">位置と向き</text><rect x="230" y="0" width="136" height="106" rx="10" fill="url(#bx)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh)"/><text x="298" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">IK</text><text x="298" y="48" font-size="16" text-anchor="middle" fill="#2b3038">① 毎刻み</text><text x="298" y="67" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">③ 先に解ききる</text><rect x="400" y="0" width="118" height="106" rx="10" fill="url(#bx)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh)"/><text x="459" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">関節の目標</text><text x="459" y="48" font-size="16" text-anchor="middle" fill="#2b3038">IK の結果</text><text x="459" y="67" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">③ 2 秒で補間</text><rect x="552" y="0" width="200" height="106" rx="10" fill="url(#bx)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh)"/><text x="652" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">PD 制御</text><text x="652" y="48" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">stiffness 100〜20000</text><text x="652" y="67" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">トルク 7 N·m も試す</text><rect x="786" y="0" width="150" height="106" rx="10" fill="url(#bx)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh)"/><text x="861" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">シミュレーション</text><text x="861" y="48" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">重力：あり／</text><text x="861" y="67" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">全体で切る／</text><text x="861" y="86" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">腕だけ切る</text><rect x="970" y="0" width="130" height="106" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="1035" y="26" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">手先の姿勢</text><text x="1035" y="48" font-size="16" text-anchor="middle" fill="#2b3038">実際の姿勢</text><text x="1035" y="67" font-size="16" text-anchor="middle" fill="#2b3038">ずれを測る</text><line x1="201" y1="53" x2="225" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="371" y1="53" x2="395" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="523" y1="53" x2="547" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="757" y1="53" x2="781" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="941" y1="53" x2="965" y2="53" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/></g></svg></div>
+      <div class="note">stiffness は位置制御の強さ，damping は減衰．トルク上限 60/30/10 N·m は試行 A で直した値（公式 URDF は 7 N·m）．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　双腕ロボットの姿勢（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">手先を指定した姿勢へ持っていく：変えた理由と想定</div>
+  <div class="body3 lay-lr">
+    <div class="panel">
+      <div class="phead"><span class="ptag">想定</span><span class="h">手首の制御が弱いと，手と指の重さで手首が垂れる，と考えた．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 440 258" font-family="Noto Sans CJK JP, sans-serif"><defs><marker id="ahk2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d55e00"/></marker></defs><g><text x="105" y="20" font-size="18" font-weight="700" text-anchor="middle" fill="#3e5468">stiffness 1500</text><text x="105" y="40" font-size="16" text-anchor="middle" fill="#3e5468">試行 A と同じ値</text><rect x="87" y="54" width="36" height="70" rx="6" fill="#eef1f4" stroke="#3e5468" stroke-width="2"/><text x="105" y="96" font-size="16" text-anchor="middle" fill="#2b3038">腕</text><text x="40" y="116" font-size="16" text-anchor="middle" fill="#2b3038">手首の制御</text><text x="40" y="136" font-size="16" text-anchor="middle" fill="#2b3038">強い</text><polyline points="84,124 91,114 98,134 105,114 112,134 119,124" fill="none" stroke="#3e5468" stroke-width="2.5"/><g transform="rotate(-1.3 105 124)"><rect x="90" y="124" width="30" height="54" rx="6" fill="#fafaf8" stroke="#3e5468" stroke-width="2"/><rect x="85" y="178" width="40" height="34" rx="9" fill="#fafaf8" stroke="#3e5468" stroke-width="2"/></g><line x1="105" y1="120" x2="105" y2="228" stroke="#626a74" stroke-width="2" stroke-dasharray="6 4"/><path d="M105,184 A60,60 0 0 0 106.4,183.98" fill="none" stroke="#3e5468" stroke-width="2"/><line x1="146" y1="136" x2="146" y2="186" stroke="#d55e00" stroke-width="3" marker-end="url(#ahk2)"/><text x="154" y="166" font-size="16" font-weight="700" fill="#d55e00">重力</text><text x="154" y="202" font-size="16" fill="#2b3038">手と指</text><text x="105" y="248" font-size="17" font-weight="700" text-anchor="middle" fill="#3e5468">傾きは小さい</text></g><g transform="translate(230 0)"><text x="105" y="20" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">stiffness 100</text><text x="105" y="40" font-size="16" text-anchor="middle" fill="#0072b2">URDF の既定値</text><rect x="87" y="54" width="36" height="70" rx="6" fill="#eef1f4" stroke="#3e5468" stroke-width="2"/><text x="105" y="96" font-size="16" text-anchor="middle" fill="#2b3038">腕</text><text x="40" y="116" font-size="16" text-anchor="middle" fill="#2b3038">手首の制御</text><text x="40" y="136" font-size="16" font-weight="700" text-anchor="middle" fill="#0072b2">弱い</text><polyline points="84,124 91,114 98,134 105,114 112,134 119,124" fill="none" stroke="#0072b2" stroke-width="2.5"/><g transform="rotate(-15 105 124)"><rect x="90" y="124" width="30" height="54" rx="6" fill="#fafaf8" stroke="#3e5468" stroke-width="2"/><rect x="85" y="178" width="40" height="34" rx="9" fill="#fafaf8" stroke="#3e5468" stroke-width="2"/></g><line x1="105" y1="120" x2="105" y2="228" stroke="#626a74" stroke-width="2" stroke-dasharray="6 4"/><path d="M105,184 A60,60 0 0 0 120.5,181.96" fill="none" stroke="#3e5468" stroke-width="2"/><line x1="146" y1="136" x2="146" y2="186" stroke="#d55e00" stroke-width="3" marker-end="url(#ahk2)"/><text x="154" y="166" font-size="16" font-weight="700" fill="#d55e00">重力</text><text x="154" y="202" font-size="16" fill="#2b3038">手と指</text><text x="105" y="248" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">傾きが大きい</text></g></svg></div>
+      <div class="rows"><span class="lb">腕</span><span>重力を切る（手と指は残す）</span><span class="lb k1">重力</span><span>橙の矢印．手と指にかかる重さ</span><span class="lb">点線</span><span>目標の向き</span></div>
+      <div class="note">傾きは 5 倍に拡大して描いた．前後の向きは図の例．</div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">変えた条件</span><span class="h">3.9° の傾きの原因を切り分け，指定した姿勢へ正確に持っていく方法を探すため，条件を変えた．</span></div>
+      <div class="rows">
+        <span class="lb k2">重力</span><span>背景：別の PC は腕の重力を切っていた．</span>
+        <span class="lb"></span><span>値：腕のリンクだけ切る（手と指は残す）．</span>
+        <span class="lb"></span><span>想定：手と指の重さで手首が垂れる．</span>
+        <span class="lb k2">stiffness</span><span>背景：別の PC は作り方を指定していない．</span>
+        <span class="lb"></span><span>値：100〜20000（100 は既定）．</span>
+        <span class="lb"></span><span>想定：弱いほど垂れが大きい．</span>
+        <span class="lb k2">トルク上限</span><span>背景：公式 URDF の上限は全部 7 N·m．</span>
+        <span class="lb"></span><span>値：7 N·m を試す．</span>
+        <span class="lb"></span><span>想定：小さな力で押し負ける．</span>
+        <span class="lb k2">方法 ③</span><span>背景：微分 IK は可動範囲を見ない．</span>
+        <span class="lb"></span><span>値：先に IK を解ききる．</span>
+        <span class="lb"></span><span>想定：作れない姿勢を先に判定できる．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　双腕ロボットの姿勢（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">手先を指定した姿勢へ持っていく：同じ例で比べる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">例</span><span class="h">コンテナの側板をつまむ 4 段階の目標を，毎刻み微分 IK で 5 秒間動かし，向きのずれを比べる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 184" font-family="Noto Sans CJK JP, sans-serif"><text x="0" y="50" font-size="17" fill="#2b3038">試行 A の設定：重力あり，1500・80</text><text x="470" y="50" font-size="17" font-weight="700" text-anchor="end" fill="#3e5468">0.0113〜0.0124</text><rect x="571.9" y="34" width="8.0" height="20" fill="#3e5468"/><text x="0" y="82" font-size="17" fill="#2b3038">腕だけ切る：1500・80</text><text x="470" y="82" font-size="17" font-weight="700" text-anchor="end" fill="#0072b2">約 0.0045</text><circle cx="522.6" cy="76" r="6" fill="#0072b2"/><text x="0" y="114" font-size="17" fill="#2b3038">腕だけ切る＋stiffness 400</text><text x="470" y="114" font-size="17" font-weight="700" text-anchor="end" fill="#0072b2">0.0143〜0.0156</text><rect x="593.7" y="98" width="9.4" height="20" fill="#0072b2"/><text x="0" y="146" font-size="17" fill="#2b3038">腕だけ切る＋stiffness 100（damping 1.0）</text><text x="470" y="146" font-size="17" font-weight="700" text-anchor="end" fill="#0072b2">0.0503〜0.0545</text><rect x="854.7" y="130" width="30.5" height="20" fill="#0072b2"/><line x1="852.5" y1="22" x2="852.5" y2="156" stroke="#d55e00" stroke-width="2.5"/><line x1="983.0" y1="22" x2="983.0" y2="156" stroke="#626a74" stroke-width="2" stroke-dasharray="6 5"/><text x="852.5" y="14" font-size="16" font-weight="700" text-anchor="middle" fill="#d55e00">判定 0.05</text><text x="983.0" y="14" font-size="16" text-anchor="middle" fill="#626a74">別の PC 0.068</text><line x1="490" y1="156" x2="1070" y2="156" stroke="#3e5468" stroke-width="1.5"/><line x1="490.0" y1="156" x2="490.0" y2="162" stroke="#3e5468" stroke-width="1.5"/><text x="490.0" y="182" font-size="16" text-anchor="middle" fill="#626a74">0</text><line x1="635.0" y1="156" x2="635.0" y2="162" stroke="#3e5468" stroke-width="1.5"/><text x="635.0" y="182" font-size="16" text-anchor="middle" fill="#626a74">0.02</text><line x1="780.0" y1="156" x2="780.0" y2="162" stroke="#3e5468" stroke-width="1.5"/><text x="780.0" y="182" font-size="16" text-anchor="middle" fill="#626a74">0.04</text><line x1="925.0" y1="156" x2="925.0" y2="162" stroke="#3e5468" stroke-width="1.5"/><text x="925.0" y="182" font-size="16" text-anchor="middle" fill="#626a74">0.06</text><line x1="1070.0" y1="156" x2="1070.0" y2="162" stroke="#3e5468" stroke-width="1.5"/><text x="1070.0" y="182" font-size="16" text-anchor="middle" fill="#626a74">0.08</text><text x="0" y="182" font-size="16" fill="#626a74">向きのずれ（rad，5 秒後）</text></svg></div>
+      <div class="note">腕だけ切る：腕のリンクだけ重力を切り，手と指の重力は残した条件．</div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">分かれ目</span><span class="h">stiffness 100 では，手と指の重さを手首が支えきれず，傾きが 0.05 rad を超える．</span></div>
+      <ol class="chain">
+        <li>腕だけ重力を切ると，ずれは約 0.0045 rad に下がるが，手と指の重さは手首にかかる．</li>
+        <li>stiffness 100 では，手首が支えきれず，左右方向の軸まわりに前後へ傾く（その成分は 0.0565 rad）．</li>
+        <li>傾きは stiffness にほぼ反比例し，stiffness 400 では 0.0154 rad．</li>
+      </ol>
+      <div class="note">別の PC で同じ原因かは，まだ確かめていない．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　双腕ロボットの姿勢（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">手先を指定した姿勢へ持っていく：違いで変わることと，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">変わること</span><span class="h">IK を動かす前に解くかどうかで，作れない姿勢の扱いと，向きの正確さが変わる．</span></div>
+      <div class="vs">
+        <div class="card"><h4>試行 A の作り方（方法 ①）</h4>解き方：毎刻み，微分 IK で解く<br>作れない姿勢：判定しない<br>0.05 rad 以内の割合：<b>0.877</b><br>払うもの：—</div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k2">試行 B で選んだ作り方（方法 ③＋補間）</h4>解き方：動かす前に IK を解ききる<br>作れない姿勢：動かす前に判定<br>0.05 rad 以内の割合：<b class="k2">1.000</b>（補間，stiffness 1500）<br>払うもの：動かす前に IK を解く計算（400 反復，初期値 16 個）</div>
+      </div>
+      <div class="note">割合は，届くと分かっている目標 400 個（関節の角度から作った姿勢）で数えた．右の補間は，関節の目標を 2 秒かけて動かす処理．</div>
+      <div class="rows"><span class="lb">使われる場所</span><span>別の PC で，重力を切った対象（手と指が入っているか）と，腕の stiffness・damping の値を見る．</span></div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">どちらも何を解くか</span>手先を指定した姿勢へ，向きのずれ 0.05 rad 以内で持っていく．</div>
+        <div><span class="lb">どこが違うか</span>毎刻みの微分 IK か，動かす前に IK を解ききるか．</div>
+        <div><span class="lb">違いで何が変わり，どこで使われるか</span>作れない姿勢を事前に判定でき，別の PC の傾きの切り分けに使う．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　双腕ロボットの姿勢（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

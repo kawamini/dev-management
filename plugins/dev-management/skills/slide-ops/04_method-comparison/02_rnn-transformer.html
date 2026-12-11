@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 4 RNN と Transformer</title>
+<!-- 形 4（従来の手法と提案手法の違い） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">ほかの語の情報を含むベクトルを作る：2つのやり方</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">課題</span><span class="h">RNN（recurrent neural network）と Transformer は，どちらも，トークンの列を入れて，位置ごとのベクトルを出す．</span></div>
+      <div class="svgfig fig-sub"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 96" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<rect x="0" y="0" width="380" height="96" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="190" y="30" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">入口</text>
+<rect x="80" y="40" width="40" height="26" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="100" y="58" font-size="16" text-anchor="middle" fill="#2b3038">x1</text>
+<rect x="140" y="40" width="40" height="26" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="160" y="58" font-size="16" text-anchor="middle" fill="#2b3038">x2</text>
+<rect x="200" y="40" width="40" height="26" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="220" y="58" font-size="16" text-anchor="middle" fill="#2b3038">x3</text>
+<rect x="260" y="40" width="40" height="26" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="280" y="58" font-size="16" text-anchor="middle" fill="#2b3038">x4</text>
+<text x="190" y="86" font-size="18" text-anchor="middle" fill="#2b3038">トークンの列</text>
+<line x1="395" y1="52" x2="455" y2="52" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="425" y="42" font-size="18" text-anchor="middle" fill="#2b3038">処理</text>
+<rect x="470" y="0" width="630" height="96" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="785" y="26" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">出口：位置ごとのベクトル</text>
+<rect x="606" y="42" width="28" height="34" fill="#a6b9c9"/>
+<rect x="716" y="42" width="28" height="34" fill="#a6b9c9"/>
+<rect x="826" y="42" width="28" height="34" fill="#a6b9c9"/>
+<rect x="936" y="42" width="28" height="34" fill="#a6b9c9"/>
+<line x1="590" y1="76" x2="970" y2="76" stroke="#3e5468" stroke-width="1.5"/>
+<text x="620" y="92" font-size="16" text-anchor="middle" fill="#2b3038">h1</text>
+<text x="730" y="92" font-size="16" text-anchor="middle" fill="#2b3038">h2</text>
+<text x="840" y="92" font-size="16" text-anchor="middle" fill="#2b3038">h3</text>
+<text x="950" y="92" font-size="16" text-anchor="middle" fill="#2b3038">h4</text>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">2つのやり方</span><span class="h">違いは計算の順である．RNN は前から1語ずつ，Transformer は全部の位置を一度に見る．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 250" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<!-- 従来：RNN（上の段） -->
+<text x="75" y="44" font-size="22" font-weight="700" text-anchor="middle" fill="#3e5468">従来</text>
+<text x="75" y="70" font-size="20" font-weight="700" text-anchor="middle" fill="#3e5468">RNN</text>
+<rect x="170" y="20" width="130" height="80" rx="10" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+<text x="235" y="54" font-size="18" text-anchor="middle" fill="#2b3038">トークン</text>
+<text x="235" y="78" font-size="18" text-anchor="middle" fill="#2b3038">の列</text>
+<line x1="305" y1="60" x2="335" y2="60" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="340" y="0" width="480" height="120" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="3" filter="url(#sh)"/>
+<text x="580" y="22" font-size="17" text-anchor="middle" fill="#2b3038">前から1語ずつ処理する</text>
+<rect x="364" y="36" width="84" height="46" rx="8" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="406" y="65" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">h1</text>
+<rect x="484" y="36" width="84" height="46" rx="8" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="526" y="65" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">h2</text>
+<rect x="604" y="36" width="84" height="46" rx="8" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="646" y="65" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">h3</text>
+<rect x="724" y="36" width="84" height="46" rx="8" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="766" y="65" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">h4</text>
+<line x1="448" y1="59" x2="484" y2="59" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="568" y1="59" x2="604" y2="59" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="688" y1="59" x2="724" y2="59" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<text x="580" y="108" font-size="16" text-anchor="middle" fill="#2b3038">前の情報を隠れ状態（hidden state）にまとめる</text>
+<line x1="826" y1="60" x2="856" y2="60" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="860" y="20" width="240" height="80" rx="10" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+<text x="980" y="54" font-size="18" text-anchor="middle" fill="#2b3038">各位置の</text>
+<text x="980" y="78" font-size="18" text-anchor="middle" fill="#2b3038">ベクトル</text>
+<!-- 提案：Transformer（下の段） -->
+<text x="75" y="180" font-size="22" font-weight="700" text-anchor="middle" fill="#0072b2">提案</text>
+<text x="75" y="206" font-size="19" font-weight="700" text-anchor="middle" fill="#0072b2">Transformer</text>
+<rect x="170" y="150" width="130" height="80" rx="10" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+<text x="235" y="184" font-size="18" text-anchor="middle" fill="#2b3038">トークン</text>
+<text x="235" y="208" font-size="18" text-anchor="middle" fill="#2b3038">の列</text>
+<line x1="305" y1="190" x2="335" y2="190" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="340" y="136" width="480" height="108" rx="12" fill="url(#bx)" stroke="#0072b2" stroke-width="3" filter="url(#sh)"/>
+<text x="580" y="156" font-size="16" text-anchor="middle" fill="#2b3038">self-attention：全部の位置に重みを付けて集める</text>
+<g stroke="#3e5468" stroke-width="1" opacity=".35">
+  <line x1="406" y1="212" x2="406" y2="190"/><line x1="406" y1="212" x2="526" y2="190"/><line x1="406" y1="212" x2="646" y2="190"/><line x1="406" y1="212" x2="766" y2="190"/>
+  <line x1="526" y1="212" x2="406" y2="190"/><line x1="526" y1="212" x2="526" y2="190"/><line x1="526" y1="212" x2="646" y2="190"/><line x1="526" y1="212" x2="766" y2="190"/>
+  <line x1="646" y1="212" x2="406" y2="190"/><line x1="646" y1="212" x2="526" y2="190"/><line x1="646" y1="212" x2="646" y2="190"/><line x1="646" y1="212" x2="766" y2="190"/>
+  <line x1="766" y1="212" x2="406" y2="190"/><line x1="766" y1="212" x2="526" y2="190"/><line x1="766" y1="212" x2="646" y2="190"/><line x1="766" y1="212" x2="766" y2="190"/>
+</g>
+<rect x="364" y="166" width="84" height="24" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="406" y="184" font-size="17" text-anchor="middle" fill="#2b3038">h1</text>
+<rect x="484" y="166" width="84" height="24" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="526" y="184" font-size="17" text-anchor="middle" fill="#2b3038">h2</text>
+<rect x="604" y="166" width="84" height="24" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="646" y="184" font-size="17" text-anchor="middle" fill="#2b3038">h3</text>
+<rect x="724" y="166" width="84" height="24" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="766" y="184" font-size="17" text-anchor="middle" fill="#2b3038">h4</text>
+<rect x="364" y="212" width="84" height="24" rx="6" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<text x="406" y="230" font-size="17" text-anchor="middle" fill="#2b3038">x1</text>
+<rect x="484" y="212" width="84" height="24" rx="6" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<text x="526" y="230" font-size="17" text-anchor="middle" fill="#2b3038">x2</text>
+<rect x="604" y="212" width="84" height="24" rx="6" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<text x="646" y="230" font-size="17" text-anchor="middle" fill="#2b3038">x3</text>
+<rect x="724" y="212" width="84" height="24" rx="6" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<text x="766" y="230" font-size="17" text-anchor="middle" fill="#2b3038">x4</text>
+<line x1="826" y1="190" x2="856" y2="190" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="860" y="150" width="240" height="80" rx="10" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+<text x="980" y="184" font-size="18" text-anchor="middle" fill="#2b3038">各位置の</text>
+<text x="980" y="208" font-size="18" text-anchor="middle" fill="#2b3038">ベクトル</text>
+</svg></div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　RNN と Transformer</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">ほかの語の情報を含むベクトルを作る：同じ例で比べる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">例</span><span class="h">英語の文 I like cats . を，両方に同じ順で通す</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 230" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<text x="20" y="22" font-size="20" font-weight="700" fill="#3e5468">従来：RNN</text>
+<text x="570" y="22" font-size="20" font-weight="700" fill="#0072b2">提案：Transformer</text>
+<text x="570" y="52" font-size="16" font-weight="700" fill="#2b3038">計算は1回で全部</text>
+<line x1="550" y1="8" x2="550" y2="222" stroke="#b9c0c7" stroke-width="1.5" stroke-dasharray="5 5"/>
+<!-- 従来：RNN（左）。時刻ごとに1語ずつ読み，隠れ状態を次の時刻へ渡す -->
+<text x="85" y="52" font-size="16" text-anchor="middle" fill="#2b3038">時刻 1</text>
+<text x="215" y="52" font-size="16" text-anchor="middle" fill="#2b3038">時刻 2</text>
+<text x="345" y="52" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">時刻 3</text>
+<text x="475" y="52" font-size="16" text-anchor="middle" fill="#2b3038">時刻 4</text>
+<rect x="35" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="85" y="86" font-size="18" text-anchor="middle" fill="#2b3038">I</text>
+<rect x="165" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="215" y="86" font-size="18" text-anchor="middle" fill="#2b3038">like</text>
+<rect x="295" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="345" y="86" font-size="18" text-anchor="middle" fill="#2b3038">cats</text>
+<rect x="425" y="64" width="100" height="32" rx="6" fill="none" stroke="#8a9099" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="475" y="86" font-size="18" text-anchor="middle" fill="#8a9099">.</text>
+<text x="475" y="122" font-size="16" text-anchor="middle" fill="#2b3038">まだ読んでいない</text>
+<line x1="85" y1="96" x2="85" y2="150" stroke="#3e5468" stroke-width="2" marker-end="url(#ah2)"/>
+<line x1="215" y1="96" x2="215" y2="150" stroke="#3e5468" stroke-width="2" marker-end="url(#ah2)"/>
+<line x1="345" y1="96" x2="345" y2="150" stroke="#3e5468" stroke-width="2" marker-end="url(#ah2)"/>
+<line x1="135" y1="166" x2="165" y2="166" stroke="#3e5468" stroke-width="4" marker-end="url(#ah2)"/>
+<line x1="265" y1="166" x2="295" y2="166" stroke="#3e5468" stroke-width="4" marker-end="url(#ah2)"/>
+<rect x="35" y="150" width="100" height="32" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="85" y="172" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">h1</text>
+<rect x="165" y="150" width="100" height="32" rx="6" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="215" y="172" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">h2</text>
+<rect x="295" y="150" width="100" height="32" rx="6" fill="#ffffff" stroke="#d55e00" stroke-width="3"/>
+<text x="345" y="172" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">h3</text>
+<text x="85" y="204" font-size="16" text-anchor="middle" fill="#2b3038">I</text>
+<text x="215" y="204" font-size="16" text-anchor="middle" fill="#2b3038">I と like</text>
+<text x="345" y="204" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">cats のベクトル</text>
+<!-- 提案：Transformer（右）。4語を一度に読み，cats のベクトルへ4語すべてから線を引く。線の太さが重み -->
+<g stroke="#0072b2" fill="none">
+  <line x1="860" y1="180" x2="620" y2="96" stroke-width="1.2"/>
+  <line x1="860" y1="180" x2="740" y2="96" stroke-width="3.6"/>
+  <line x1="860" y1="180" x2="860" y2="96" stroke-width="6"/>
+  <line x1="860" y1="180" x2="980" y2="96" stroke-width="1.2"/>
+</g>
+<rect x="570" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#0072b2" stroke-width="1.5"/>
+<text x="620" y="86" font-size="18" text-anchor="middle" fill="#2b3038">I</text>
+<rect x="690" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#0072b2" stroke-width="1.5"/>
+<text x="740" y="86" font-size="18" text-anchor="middle" fill="#2b3038">like</text>
+<rect x="810" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#0072b2" stroke-width="2.5"/>
+<text x="860" y="86" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">cats</text>
+<rect x="930" y="64" width="100" height="32" rx="6" fill="#ffffff" stroke="#0072b2" stroke-width="1.5"/>
+<text x="980" y="86" font-size="18" text-anchor="middle" fill="#2b3038">.</text>
+<rect x="663" y="110" width="52" height="20" fill="#ffffff"/>
+<text x="689" y="125" font-size="16" text-anchor="middle" fill="#2b3038">I 0.1</text>
+<rect x="736" y="110" width="76" height="20" fill="#ffffff"/>
+<text x="774" y="125" font-size="16" text-anchor="middle" fill="#2b3038">like 0.3</text>
+<rect x="818" y="110" width="84" height="20" fill="#ffffff"/>
+<text x="860" y="125" font-size="16" text-anchor="middle" fill="#2b3038">cats 0.5</text>
+<rect x="923" y="110" width="46" height="20" fill="#ffffff"/>
+<text x="946" y="125" font-size="16" text-anchor="middle" fill="#2b3038">. 0.1</text>
+<rect x="765" y="180" width="190" height="32" rx="6" fill="#ffffff" stroke="#d55e00" stroke-width="3"/>
+<text x="860" y="202" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">cats のベクトル</text>
+</svg></div>
+      <div class="note">重みは例として決めた値．入力の列を読むときの Transformer を描いている．</div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">分かれ目</span><span class="h">cats のベクトルを作る順と，使う語が違う．</span></div>
+      <ol class="chain">
+        <li>従来の RNN は，時刻 3 で，like までの処理が終わってから cats を処理する．cats のベクトルに入るのは，前の語 I と like の情報，および cats 自身の情報である．</li>
+        <li><span class="k2">提案の Transformer</span> は，後ろの . も含む4語すべてに重みを付けて，1回で作る．</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　RNN と Transformer　例：I like cats .</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">ほかの語の情報を含むベクトルを作る：違いで変わることと，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">変わること</span><span class="h">Transformer は全部の位置を一度に見られる代わりに，位置の情報を別に入れる必要がある．</span></div>
+      <div class="vs">
+        <div class="card"><h4>従来：RNN</h4>計算の順：前から1語ずつ<br>逐次の演算の数：$O(n)$<br><b>1層の計算量：$O(n \cdot d^2)$</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k2">提案：Transformer</h4>計算の順：全部の位置を一度に<br>逐次の演算の数：$O(1)$<br><b>1層の計算量：$O(n^2 d)$</b></div>
+      </div>
+      <div class="note">$n$：系列の長さ（トークンの数），$d$：表現の次元．数値の出どころは Vaswani ほか（2017）の Table 1（第4節）．</div>
+      <div class="rows"><span class="lb">使われる場所</span><span>読み手が読んでいる VLM や VLA の論文では，モデルの本体が Transformer である．</span></div>
+      <div class="keybox">生成するときは，Transformer でも1トークンずつ出す．入力の列は一度に計算できる．</div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり．各1〜2行</span></div>
+      <div class="sum3">
+        <div><span class="lb">何を解くか</span>語の列から，ほかの語の情報を含むベクトルを作る．</div>
+        <div><span class="lb">どこが違うか</span>RNN は前から1語ずつ，Transformer は一度に見る．</div>
+        <div><span class="lb">何が変わり，どこで</span>逐次の演算が一定になり，VLM や VLA で使われる．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　RNN と Transformer</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

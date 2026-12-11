@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 4 CNF の学習：最尤学習と flow matching</title>
+<!-- 形 4（従来の手法と提案手法の違い）．骨組みは 00_skeleton.html -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">CNF（連続正規化フロー）の学習：2つのやり方</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">課題</span><span class="h">CNF は，ベクトル場で点を運んで分布を変えるモデルであり，学習では，そのベクトル場を決める．</span></div>
+      <div class="svgfig fig-sub"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1000 130" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<rect x="10" y="8" width="290" height="114" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="22" y="40" font-size="20" font-weight="700" fill="#2b3038">簡単な</text>
+<text x="22" y="66" font-size="20" font-weight="700" fill="#2b3038">分布の点</text>
+<text x="22" y="94" font-size="16" fill="#626a74">（ガウス分布）</text>
+<line x1="160" y1="68" x2="290" y2="68" stroke="#9aa1a8" stroke-width="1.5"/>
+<line x1="226" y1="118" x2="226" y2="16" stroke="#9aa1a8" stroke-width="1.5"/>
+<text x="284" y="84" font-size="15" fill="#626a74">x</text>
+<text x="232" y="26" font-size="15" fill="#626a74">y</text>
+<circle cx="204" cy="58" r="4" fill="#8a97a4"/><circle cx="212" cy="74" r="4" fill="#8a97a4"/><circle cx="222" cy="54" r="4" fill="#8a97a4"/><circle cx="232" cy="78" r="4" fill="#8a97a4"/><circle cx="238" cy="64" r="4" fill="#8a97a4"/><circle cx="246" cy="76" r="4" fill="#8a97a4"/><circle cx="200" cy="72" r="4" fill="#8a97a4"/><circle cx="228" cy="42" r="4" fill="#8a97a4"/><circle cx="218" cy="90" r="4" fill="#8a97a4"/><circle cx="250" cy="50" r="4" fill="#8a97a4"/><circle cx="224" cy="68" r="4" fill="#8a97a4"/><circle cx="240" cy="90" r="4" fill="#8a97a4"/><circle cx="210" cy="46" r="4" fill="#8a97a4"/>
+<line x1="304" y1="65" x2="696" y2="65" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="500" y="52" font-size="20" text-anchor="middle" fill="#2b3038">ベクトル場 vθ(x, t) で運ぶ</text>
+<text x="500" y="94" font-size="18" text-anchor="middle" fill="#626a74">ODE を時刻 0 から 1 まで解く</text>
+<rect x="700" y="8" width="290" height="114" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="712" y="40" font-size="20" font-weight="700" fill="#2b3038">データの</text>
+<text x="712" y="66" font-size="20" font-weight="700" fill="#2b3038">分布の点</text>
+<text x="712" y="94" font-size="16" fill="#626a74">（学習データ）</text>
+<line x1="860" y1="68" x2="988" y2="68" stroke="#9aa1a8" stroke-width="1.5"/>
+<line x1="925" y1="118" x2="925" y2="16" stroke="#9aa1a8" stroke-width="1.5"/>
+<text x="980" y="84" font-size="15" fill="#626a74">x</text>
+<text x="932" y="26" font-size="15" fill="#626a74">y</text>
+<circle cx="957" cy="68" r="5.5" fill="#2b3038"/><circle cx="893" cy="68" r="5.5" fill="#2b3038"/>
+<text x="957" y="52" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">A</text>
+<text x="893" y="52" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">B</text>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">2つのやり方</span><span class="h">違うのは学習の1段だけであり，生成は，どちらも ODE を解いて行う．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1000 258" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<text x="65" y="46" font-size="26" font-weight="700" text-anchor="middle" fill="#3e5468">従来</text>
+<text x="65" y="74" font-size="18" text-anchor="middle" fill="#3e5468">CNF の</text>
+<text x="65" y="98" font-size="18" text-anchor="middle" fill="#3e5468">最尤学習</text>
+<text x="65" y="176" font-size="26" font-weight="700" text-anchor="middle" fill="#0072b2">提案</text>
+<text x="65" y="202" font-size="17" text-anchor="middle" fill="#0072b2">flow matching</text>
+
+<rect x="140" y="6" width="140" height="118" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="210" y="26" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">簡単な</text>
+<text x="210" y="47" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">分布の点</text>
+<line x1="150" y1="90" x2="272" y2="90" stroke="#9aa1a8" stroke-width="1.5"/>
+<line x1="210" y1="118" x2="210" y2="58" stroke="#9aa1a8" stroke-width="1.5"/>
+<text x="266" y="108" font-size="15" fill="#626a74">x</text>
+<text x="202" y="62" font-size="15" text-anchor="end" fill="#626a74">y</text>
+<circle cx="191" cy="81" r="3.5" fill="#8a97a4"/><circle cx="198" cy="95" r="3.5" fill="#8a97a4"/><circle cx="207" cy="78" r="3.5" fill="#8a97a4"/><circle cx="215" cy="99" r="3.5" fill="#8a97a4"/><circle cx="220" cy="87" r="3.5" fill="#8a97a4"/><circle cx="227" cy="97" r="3.5" fill="#8a97a4"/><circle cx="187" cy="93" r="3.5" fill="#8a97a4"/><circle cx="212" cy="67" r="3.5" fill="#8a97a4"/><circle cx="203" cy="109" r="3.5" fill="#8a97a4"/><circle cx="231" cy="74" r="3.5" fill="#8a97a4"/><circle cx="208" cy="90" r="3.5" fill="#8a97a4"/><circle cx="222" cy="107" r="3.5" fill="#8a97a4"/>
+<line x1="282" y1="65" x2="318" y2="65" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="320" y="6" width="320" height="118" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="3" filter="url(#sh)"/>
+<text x="340" y="34" font-size="22" font-weight="700" fill="#3e5468">学習</text>
+<text x="340" y="60" font-size="19" fill="#2b3038">点ごとに ODE を解き，</text>
+<text x="340" y="84" font-size="19" fill="#2b3038">対数の密度（尤度）を求めて，</text>
+<text x="340" y="108" font-size="19" fill="#2b3038">それを大きくするように θ を直す</text>
+<line x1="642" y1="65" x2="678" y2="65" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="680" y="6" width="140" height="118" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="750" y="40" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">生成</text>
+<text x="750" y="66" font-size="18" text-anchor="middle" fill="#2b3038">ODE を解く</text>
+<text x="750" y="92" font-size="16" text-anchor="middle" fill="#626a74">（両方同じ）</text>
+<line x1="822" y1="65" x2="858" y2="65" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="860" y="6" width="140" height="118" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="930" y="26" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">データの</text>
+<text x="930" y="47" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">分布の点</text>
+<line x1="872" y1="90" x2="990" y2="90" stroke="#9aa1a8" stroke-width="1.5"/>
+<line x1="930" y1="118" x2="930" y2="58" stroke="#9aa1a8" stroke-width="1.5"/>
+<text x="986" y="108" font-size="15" fill="#626a74">x</text>
+<text x="936" y="66" font-size="15" fill="#626a74">y</text>
+<circle cx="958" cy="90" r="5" fill="#2b3038"/><circle cx="902" cy="90" r="5" fill="#2b3038"/>
+<text x="958" y="80" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">A</text>
+<text x="902" y="80" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">B</text>
+
+<rect x="140" y="136" width="140" height="118" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="210" y="156" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">簡単な</text>
+<text x="210" y="177" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">分布の点</text>
+<line x1="150" y1="220" x2="272" y2="220" stroke="#9aa1a8" stroke-width="1.5"/>
+<line x1="210" y1="248" x2="210" y2="188" stroke="#9aa1a8" stroke-width="1.5"/>
+<text x="266" y="238" font-size="15" fill="#626a74">x</text>
+<text x="202" y="192" font-size="15" text-anchor="end" fill="#626a74">y</text>
+<circle cx="191" cy="211" r="3.5" fill="#8a97a4"/><circle cx="198" cy="225" r="3.5" fill="#8a97a4"/><circle cx="207" cy="208" r="3.5" fill="#8a97a4"/><circle cx="215" cy="229" r="3.5" fill="#8a97a4"/><circle cx="220" cy="217" r="3.5" fill="#8a97a4"/><circle cx="227" cy="227" r="3.5" fill="#8a97a4"/><circle cx="187" cy="223" r="3.5" fill="#8a97a4"/><circle cx="212" cy="197" r="3.5" fill="#8a97a4"/><circle cx="203" cy="239" r="3.5" fill="#8a97a4"/><circle cx="231" cy="204" r="3.5" fill="#8a97a4"/><circle cx="208" cy="220" r="3.5" fill="#8a97a4"/><circle cx="222" cy="237" r="3.5" fill="#8a97a4"/>
+<line x1="282" y1="195" x2="318" y2="195" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="320" y="136" width="320" height="118" rx="12" fill="url(#bx)" stroke="#0072b2" stroke-width="3" filter="url(#sh)"/>
+<text x="340" y="164" font-size="22" font-weight="700" fill="#0072b2">学習</text>
+<text x="340" y="190" font-size="19" fill="#2b3038">ODE を解かず，</text>
+<text x="340" y="214" font-size="19" fill="#2b3038">点ごとの目標の速度に，</text>
+<text x="340" y="238" font-size="19" fill="#2b3038">出力を二乗誤差で合わせる</text>
+<line x1="642" y1="195" x2="678" y2="195" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="680" y="136" width="140" height="118" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="750" y="170" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">生成</text>
+<text x="750" y="196" font-size="18" text-anchor="middle" fill="#2b3038">ODE を解く</text>
+<text x="750" y="222" font-size="16" text-anchor="middle" fill="#626a74">（両方同じ）</text>
+<line x1="822" y1="195" x2="858" y2="195" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="860" y="136" width="140" height="118" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="930" y="156" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">データの</text>
+<text x="930" y="177" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">分布の点</text>
+<line x1="872" y1="220" x2="990" y2="220" stroke="#9aa1a8" stroke-width="1.5"/>
+<line x1="930" y1="248" x2="930" y2="188" stroke="#9aa1a8" stroke-width="1.5"/>
+<text x="986" y="238" font-size="15" fill="#626a74">x</text>
+<text x="936" y="196" font-size="15" fill="#626a74">y</text>
+<circle cx="958" cy="220" r="5" fill="#2b3038"/><circle cx="902" cy="220" r="5" fill="#2b3038"/>
+<text x="958" y="210" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">A</text>
+<text x="902" y="210" font-size="16" font-weight="700" text-anchor="middle" fill="#2b3038">B</text>
+</svg></div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　CNF の学習（最尤学習と flow matching）　出典：従来は Chen ほか（2018），提案は Lipman ほか（2022）</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">CNF（連続正規化フロー）の学習：同じ例で比べる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">例</span><span class="h">データの点 $A = (2, 0)$ を入力にした，1回の学習</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMid meet" viewBox="-150 40 2000 460" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+  <marker id="ahb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0072b2"/></marker>
+</defs>
+<text x="20" y="80" font-size="36" font-weight="700" fill="#3e5468">従来：CNF の最尤学習</text>
+<line x1="150" y1="330" x2="580" y2="330" stroke="#9aa1a8" stroke-width="2"/>
+<line x1="260" y1="130" x2="260" y2="450" stroke="#9aa1a8" stroke-width="2"/>
+<text x="588" y="340" font-size="30" fill="#626a74">x</text>
+<text x="270" y="145" font-size="30" fill="#626a74">y</text>
+<path d="M480,330 C490,170 260,140 205,220" fill="none" stroke="#3e5468" stroke-width="4" marker-end="url(#ah2)"/>
+<circle cx="449" cy="234" r="6" fill="#3e5468"/><circle cx="367" cy="185" r="6" fill="#3e5468"/><circle cx="273" cy="181" r="6" fill="#3e5468"/>
+<circle cx="367" cy="185" r="20" fill="none" stroke="#d55e00" stroke-width="4"/>
+<text x="400" y="140" font-size="34" font-weight="700" fill="#d55e00" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">ODE を刻みごとに解く</text>
+<circle cx="480" cy="330" r="9" fill="#2b3038"/>
+<text x="490" y="372" font-size="34" fill="#2b3038" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">A = (2, 0)</text>
+<circle cx="205" cy="220" r="8" fill="#3e5468"/>
+<text x="20" y="400" font-size="34" font-weight="700" fill="#3e5468" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">時刻 0 の点</text>
+<text x="20" y="442" font-size="34" fill="#3e5468" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">ここで密度を求める</text>
+<line x1="150" y1="390" x2="200" y2="232" stroke="#3e5468" stroke-width="2" stroke-dasharray="4 4"/>
+<line x1="760" y1="90" x2="760" y2="470" stroke="#d6d9dc" stroke-width="2" stroke-dasharray="8 8"/>
+<text x="880" y="80" font-size="36" font-weight="700" fill="#0072b2">提案：flow matching</text>
+<line x1="900" y1="330" x2="1300" y2="330" stroke="#9aa1a8" stroke-width="2"/>
+<line x1="980" y1="130" x2="980" y2="480" stroke="#9aa1a8" stroke-width="2"/>
+<text x="1306" y="340" font-size="30" fill="#626a74">x</text>
+<text x="990" y="145" font-size="30" fill="#626a74">y</text>
+<line x1="1045" y1="460" x2="1240" y2="330" stroke="#9aa1a8" stroke-width="3" stroke-dasharray="10 7"/>
+<path d="M1142.5,395 L1182.5,320" fill="none" stroke="#0072b2" stroke-width="3.5" stroke-dasharray="9 6" marker-end="url(#ahb2)"/>
+<path d="M1142.5,395 L1215.5,346" fill="none" stroke="#0072b2" stroke-width="5" marker-end="url(#ahb2)"/>
+<line x1="1182.5" y1="320" x2="1215.5" y2="346" stroke="#2b3038" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="1199" y1="333" x2="1300" y2="225" stroke="#2b3038" stroke-width="2"/>
+<text x="1180" y="215" font-size="34" font-weight="700" fill="#2b3038" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">この差の二乗を小さくする</text>
+<circle cx="1142.5" cy="395" r="20" fill="none" stroke="#d55e00" stroke-width="4"/>
+<text x="1115" y="405" font-size="34" font-weight="700" text-anchor="end" fill="#d55e00" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">この1点で合わせる</text>
+<circle cx="1142.5" cy="395" r="7" fill="#0072b2"/>
+<text x="1170" y="428" font-size="32" fill="#0072b2" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">x<tspan font-size="22" dy="6">t</tspan><tspan dy="-6"> = (1.25, −0.5)</tspan></text>
+<circle cx="1045" cy="460" r="7" fill="#2b3038"/>
+<text x="1062" y="485" font-size="32" fill="#2b3038" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">ε = (0.5, −1.0)</text>
+<circle cx="1240" cy="330" r="9" fill="#2b3038"/>
+<text x="1250" y="305" font-size="32" fill="#2b3038" stroke="#fbfbf9" stroke-width="7" paint-order="stroke">A = (2, 0)</text>
+<line x1="1480" y1="420" x2="1520" y2="420" stroke="#0072b2" stroke-width="5"/>
+<text x="1530" y="431" font-size="30" fill="#0072b2">目標 u</text>
+<line x1="1480" y1="460" x2="1520" y2="460" stroke="#0072b2" stroke-width="3.5" stroke-dasharray="9 6"/>
+<text x="1530" y="471" font-size="30" fill="#0072b2">出力 v_θ</text>
+<line x1="1480" y1="380" x2="1520" y2="380" stroke="#9aa1a8" stroke-width="3" stroke-dasharray="10 7"/>
+<text x="1530" y="391" font-size="30" fill="#626a74">OT の経路</text>
+</svg></div>
+      <div class="note">$x_t = (1-t)\varepsilon + tA$，$u = A - \varepsilon = (1.5, 1.0)$．$\varepsilon$ と $t$ は例の値．$u$ の矢印は短く，$v_\theta$ の向きは例として描いた．</div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">分かれ目</span><span class="h">同じ点 A でも，学習で計算するものが違う．</span></div>
+      <ol class="chain">
+        <li>従来は，ODE を時刻 1 → 0 へ解いて $A$ の対数の密度 $\log p(A)$ を求め，それが大きくなるよう $\theta$ を直す．</li>
+        <li>提案は，ODE を解かず，途中の点 $x_t$ での出力 $v_\theta$ が目標の速度 $u$ に近づくよう $\theta$ を直す．</li>
+      </ol>
+      
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　CNF の学習（最尤学習と flow matching）　例：A = (2, 0)</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">CNF（連続正規化フロー）の学習：違いで変わることと，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">変わること</span><span class="h">学習で ODE を解かないので，学習の計算が軽い．代わりに経路を選ぶ．</span></div>
+      <div class="vs">
+        <div class="card"><h4>従来：CNF の最尤学習</h4><b>学習1回の計算：点ごとに ODE を解くので重い．</b><br>学習の目標：対数の密度を大きくする．<br>途中の経路：指定せず，学習の結果で決まる．</div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k2">提案：flow matching</h4><b>学習1回の計算：ODE を解かないので軽い．</b><br>学習の目標：目標の速度との二乗誤差を小さくする．<br>途中の経路：前もって決める（ある試行では OT の経路）．</div>
+      </div>
+      <div class="rows"><span class="lb">使われる場所</span><span>ある試行で使う．2点（$A = (2, 0)$，$B = (-2, 0)$）の分布を，条件付きの flow matching（conditional flow matching）で学習する．</span></div>
+      <div class="keybox">ODE を解かないのは学習の段だけである．学習後の尤度は，flow matching でも ODE で求める．</div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何を解くか</span>どちらも，簡単な分布の点をデータの分布へ運ぶベクトル場を学ぶ．</div>
+        <div><span class="lb">どこが違うか</span>従来は ODE を解いて密度を求め，提案は解かずに速度に合わせる．</div>
+        <div><span class="lb">何が変わり，どこで使われるか</span>学習が軽くなる代わりに経路を選ぶ．ある試行で使う．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 4：従来の手法と提案手法の違い　CNF の学習（最尤学習と flow matching）</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

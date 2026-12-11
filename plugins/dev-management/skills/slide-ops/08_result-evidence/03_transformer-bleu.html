@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 8 Transformer の英語→ドイツ語の BLEU 28.4</title>
+<!-- 形 8（結論と，それを支える前提の並び）．出どころは Read_thesis の 07_results.md と 98_sources.md -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">英語→ドイツ語の翻訳で，Transformer（big）は，それまでの最高より BLEU が高い</div>
+  <div class="body3 lay-lr">
+    <div class="panel">
+      <div class="phead"><span class="ptag">比べ</span><span class="h">BLEU は大きいほど良く，28.4 は，それまでの最高 26.36 より 2.04 高い．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 520 320" font-family="Noto Sans CJK JP, sans-serif">
+        <text x="20" y="34" font-size="22" font-weight="700" fill="#d55e00">Transformer（big）</text>
+        <rect x="20" y="48" width="480" height="60" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+        <rect x="20" y="48" width="136.3" height="60" fill="#d55e00"/>
+        <text x="30" y="88" font-size="26" font-weight="700" fill="#ffffff">28.4</text>
+        <text x="164" y="86" font-size="20" font-weight="700" fill="#0072b2">差 2.04</text>
+        <line x1="146.5" y1="44" x2="146.5" y2="236" stroke="#0072b2" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="20" y="144" font-size="22" font-weight="700" fill="#0072b2">ConvS2S Ensemble</text>
+        <rect x="20" y="158" width="480" height="60" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+        <rect x="20" y="158" width="126.5" height="60" fill="#0072b2"/>
+        <text x="30" y="198" font-size="26" font-weight="700" fill="#ffffff">26.36</text>
+        <line x1="20" y1="250" x2="500" y2="250" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="20" y1="250" x2="20" y2="256" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="116" y1="250" x2="116" y2="256" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="212" y1="250" x2="212" y2="256" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="308" y1="250" x2="308" y2="256" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="404" y1="250" x2="404" y2="256" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="500" y1="250" x2="500" y2="256" stroke="#3e5468" stroke-width="1.5"/>
+        <text x="20" y="282" font-size="20" text-anchor="middle" fill="#2b3038">0</text>
+        <text x="116" y="282" font-size="20" text-anchor="middle" fill="#2b3038">20</text>
+        <text x="212" y="282" font-size="20" text-anchor="middle" fill="#2b3038">40</text>
+        <text x="308" y="282" font-size="20" text-anchor="middle" fill="#2b3038">60</text>
+        <text x="404" y="282" font-size="20" text-anchor="middle" fill="#2b3038">80</text>
+        <text x="500" y="282" font-size="20" text-anchor="middle" fill="#2b3038">100</text>
+        <text x="260" y="314" font-size="20" text-anchor="middle" fill="#2b3038">BLEU（0〜100，大きいほど良い）</text>
+      </svg></div>
+      <div class="rows"><span class="lb">差</span><span>28.4 − 26.36 = 2.04（計算した値）．差の大きさを決める物差しは，出どころに無い．論文は「2.0 BLEU 以上」と書く．</span></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">BLEU</span><span class="h">BLEU の値は，訳文が参照訳にどれだけ近いかを表す点数である．</span></div>
+      <div class="rows">
+        <span class="lb">何の値か</span><span>訳文の連続する1〜数語の並び（n-gram）が，人が付けた参照訳（正解の訳）の中にどれだけあるかで点を付けた値．</span>
+        <span class="lb">単位と範囲</span><span>点数．0〜100 で，大きいほど参照訳に近い．</span>
+        <span class="lb">何と比べた値か</span><span>論文の表（Table 2）にある，それまでの最高の値．畳み込みを使う翻訳モデル（ConvS2S）を複数組み合わせた（ensemble）ときの 26.36．組み合わせると一般に性能は上がる．</span>
+        <span class="lb">目指す値</span><span>出どころに無い．</span>
+      </div>
+      <div class="note">論文に BLEU の定義は書かれていない．ここでの説明は一般的な定義によるもので，要検証である．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 8：結論と，それを支える前提の並び　Transformer（big）の英語→ドイツ語の翻訳</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">数字は，学習の後の訳文を，テスト用データで比べて出た</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">流れ</span><span class="h">学習の後に訳文を作り，その訳文を参照訳と比べた流れで出た．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 170" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+        <rect x="35" y="16" width="220" height="138" rx="12" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/>
+        <text x="145" y="68" font-size="24" font-weight="700" text-anchor="middle" fill="#2b3038">学習</text>
+        <text x="145" y="106" font-size="20" text-anchor="middle" fill="#2b3038">8 GPU で 3.5 日</text>
+        <line x1="255" y1="85" x2="305" y2="85" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <rect x="305" y="16" width="220" height="138" rx="12" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/>
+        <text x="415" y="68" font-size="24" font-weight="700" text-anchor="middle" fill="#2b3038">チェックポイント</text>
+        <text x="415" y="106" font-size="20" text-anchor="middle" fill="#2b3038">1つのモデルに平均</text>
+        <line x1="525" y1="85" x2="575" y2="85" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <rect x="575" y="16" width="220" height="138" rx="12" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/>
+        <text x="685" y="68" font-size="24" font-weight="700" text-anchor="middle" fill="#2b3038">ビームサーチ</text>
+        <text x="685" y="106" font-size="20" text-anchor="middle" fill="#2b3038">候補から訳文を選ぶ</text>
+        <line x1="795" y1="85" x2="845" y2="85" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <rect x="845" y="16" width="220" height="138" rx="12" fill="url(#bx2)" stroke="#d55e00" stroke-width="3" filter="url(#sh2)"/>
+        <text x="955" y="68" font-size="24" font-weight="700" text-anchor="middle" fill="#d55e00">BLEU の計算</text>
+        <text x="955" y="106" font-size="20" text-anchor="middle" fill="#2b3038">参照訳と比べる</text>
+      </svg></div>
+      <div class="rows">
+        <span class="lb">ビームサーチ（beam search）</span><span>確率の高い途中の訳を複数残しながら進め，最後に最も良い訳を選ぶ．論文に説明は無く，ここでは一般的な説明である（要検証）．</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">元の条件</span><span class="h">この数字は，平均した1つのモデルの訳文を，テスト用のデータで評価した値である．</span></div>
+      <div class="rows">
+        <span class="lb">どのデータ</span><span>評価は newstest2014（テスト用）．学習は WMT 2014 の英語→ドイツ語（約450万文対）．</span>
+        <span class="lb">どの条件</span><span>チェックポイントを平均したモデルの訳文を，ビームサーチで取り出す．</span>
+        <span class="lb">何回の平均か</span><span>論文の 6.1 節には書かれていない．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 8：結論と，それを支える前提の並び　Transformer（big）の英語→ドイツ語の翻訳</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">数字の比べは，同じ評価データの中でだけ言える</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">比べられる範囲</span><span class="h">同じ評価データの中の比べは言える．ほかの表の数字や，別の言語の組とは直接比べられない．</span></div>
+      <div class="vs">
+        <div class="card"><h4 class="k2">言えること</h4>同じ評価データで，単一モデルの 28.4 が，最高の 26.36 を 2.04 上回る．<br><b>この比べは，論文の表（Table 2）の中のものである．</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k1">言えないこと</h4>Table 3（開発用，平均なし）の数字とは直接比べられない．base は，Table 2 で 27.3，Table 3 で 25.8．<br>英語→フランス語では，同じことは言えない（base は最高ではない）．<br><b>1回の値か平均かが書かれておらず，学習をやり直したときの変わり方は言えない．</b></div>
+      </div>
+      <div class="rows"><span class="lb">使われる場所</span><span>この論文の閲読ガイドの結果の章で，Table 2 の数字を読むときに使う．</span></div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">持ち帰ること</span><span class="h sub">スライドを閉じた後に思い出す手がかり．各1〜2行</span></div>
+      <div class="sum3">
+        <div><span class="lb">何の数字か</span>英語→ドイツ語の BLEU（0〜100）．参照訳との一致を数える．</div>
+        <div><span class="lb">どこから出たか</span>newstest2014 で評価した，平均したモデルの訳文．</div>
+        <div><span class="lb">何が言えるか</span>同じ評価データで最高を上回る．Table&nbsp;3 や別の言語とは比べない．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 8：結論と，それを支える前提の並び　Transformer（big）の英語→ドイツ語の翻訳</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

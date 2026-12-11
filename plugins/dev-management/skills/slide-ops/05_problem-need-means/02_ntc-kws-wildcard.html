@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 5 NTC-KWS（雑音に強いキーワード検出）</title>
+<!-- 形 5（問題 → 何が要るか → 何をするか）．見方は ../README.md -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">NTC-KWS（雑音に強いキーワード検出）：雑音で音素が崩れると，キーワードを聞き逃す</div>
+  <div class="body3 lay-lr even">
+    <div class="panel">
+      <div class="phead"><span class="ptag">雑音で起きること</span><span class="h">雑音が音素を覆ったり，音素の間に入ったりすると，聞き逃しやすい</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 30 600 156" font-family="Noto Sans CJK JP, sans-serif">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+          <marker id="ahO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d55e00"/></marker>
+        </defs>
+        <text x="20" y="50" font-size="19" font-weight="700" fill="#2b3038">従来の道（Hey Snips の音素を先頭から順に読む）</text>
+        <line x1="45" y1="112" x2="92" y2="112" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah)"/>
+        <line x1="122" y1="112" x2="169" y2="112" stroke="#d55e00" stroke-width="2.6" marker-end="url(#ahO)"/>
+        <line x1="199" y1="112" x2="246" y2="112" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah)"/>
+        <line x1="276" y1="112" x2="323" y2="112" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah)"/>
+        <line x1="353" y1="112" x2="400" y2="112" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah)"/>
+        <line x1="430" y1="112" x2="477" y2="112" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah)"/>
+        <line x1="507" y1="112" x2="554" y2="112" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah)"/>
+        <circle cx="30" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="107" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="184" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="261" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="338" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="415" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="492" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="569" cy="112" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="569" cy="112" r="8" fill="none" stroke="#3e5468" stroke-width="1.8"/>
+        <text x="68.5" y="92" font-size="19" text-anchor="middle" fill="#2b3038">HH</text>
+        <text x="145.5" y="92" font-size="19" font-weight="700" text-anchor="middle" fill="#d55e00">EY1</text>
+        <text x="222.5" y="92" font-size="19" text-anchor="middle" fill="#2b3038">S</text>
+        <text x="299.5" y="92" font-size="19" text-anchor="middle" fill="#2b3038">N</text>
+        <text x="376.5" y="92" font-size="19" text-anchor="middle" fill="#2b3038">IH1</text>
+        <text x="453.5" y="92" font-size="19" text-anchor="middle" fill="#2b3038">P</text>
+        <text x="530.5" y="92" font-size="19" text-anchor="middle" fill="#2b3038">S</text>
+        <text x="30" y="140" font-size="17" text-anchor="middle" fill="#626a74">始まり</text>
+        <text x="569" y="140" font-size="17" text-anchor="middle" fill="#626a74">終わり</text>
+        <text x="145.5" y="140" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">EY1 の確率が低い</text>
+        <text x="8" y="174" font-size="17" fill="#2b3038">聞こえた音（例）</text>
+        <rect x="152" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="177" y="174" font-size="17" text-anchor="middle" fill="#2b3038">HH</text>
+        <rect x="207" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#d55e00" stroke-width="2.4"/>
+        <text x="232" y="174" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">雑音</text>
+        <rect x="262" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="287" y="174" font-size="17" text-anchor="middle" fill="#2b3038">S</text>
+        <rect x="317" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#0072b2" stroke-width="2.4"/>
+        <text x="342" y="174" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">雑音</text>
+        <rect x="372" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="397" y="174" font-size="17" text-anchor="middle" fill="#2b3038">N</text>
+        <rect x="427" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="452" y="174" font-size="17" text-anchor="middle" fill="#2b3038">IH1</text>
+        <rect x="482" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="507" y="174" font-size="17" text-anchor="middle" fill="#2b3038">P</text>
+        <rect x="537" y="154" width="50" height="30" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="562" y="174" font-size="17" text-anchor="middle" fill="#2b3038">S</text>
+      </svg></div>
+      <ol class="chain">
+        <li>Hey Snips の EY1 が雑音に覆われ，聞こえなくなる（<span class="k1">橙の箱</span>）．</li>
+        <li>従来の道は，キーワードの音素を先頭から1つ残らず読めたときだけ終わりに着く．そのため，EY1 の弧を通るしかない．</li>
+        <li>EY1 を飛ばせず，その確率が低いので得点が大きく下がる．S と N の間の雑音は，S か空白の弧で読むしかない．</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">通るのに要る動き</span><span class="h">雑音で崩れた箇所を通るには，次の2つの動きが要る</span></div>
+      <div class="rows">
+        <span class="lb k1">飛ばす</span><span>覆われた音素（例の EY1，橙の箱）を読まずに，次の音素へ進めること．</span>
+        <span class="lb k2">読み流す</span><span>音素の間に入った雑音（例の S と N の間，青の箱）を，キーワードの位置を進めずに読み流せること．</span>
+      </div>
+      <div class="note">EY1 の崩れは覆い隠し，S と N の間の雑音は挿入（insertion）に当たる．</div>
+      <div class="note">左の図は，WFST（重み付き有限状態トランスデューサ）の文法のグラフである．丸が状態，矢印が弧で，弧に書いた音素を順にたどる．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　NTC-KWS　例：Hey Snips（論文 Figure 1 から，覆い隠しと挿入を取った）</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">NTC-KWS（雑音に強いキーワード検出）：2種類の弧で，音素を飛ばし，雑音を読み流す</div>
+  <div class="body3 lay-lr even">
+    <div class="panel">
+      <div class="phead"><span class="ptag">足す2種類の弧</span><span class="h">文法のグラフに，ワイルドカード（wildcard）の弧を2種類足す</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 -24 600 262" font-family="Noto Sans CJK JP, sans-serif">
+        <defs>
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+          <marker id="ahO2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d55e00"/></marker>
+          <marker id="ahB2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0072b2"/></marker>
+        </defs>
+        <text x="20" y="18" font-size="19" font-weight="700" fill="#2b3038">足した後の文法のグラフ（左が始まり，右が終わり）</text>
+        <path d="M24,106 C2,22 46,22 36,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <path d="M101,106 C79,22 123,22 113,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <path d="M178,106 C156,22 200,22 190,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <path d="M255,106 C233,22 277,22 267,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <path d="M332,106 C310,22 354,22 344,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <path d="M409,106 C387,22 431,22 421,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <path d="M486,106 C464,22 508,22 498,106" fill="none" stroke="#0072b2" stroke-width="2.2" marker-end="url(#ahB2)"/>
+        <text x="30" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <text x="107" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <text x="184" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <text x="261" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <text x="338" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <text x="415" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <text x="492" y="38" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">@</text>
+        <line x1="45" y1="120" x2="92" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <line x1="122" y1="120" x2="169" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <line x1="199" y1="120" x2="246" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <line x1="276" y1="120" x2="323" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <line x1="353" y1="120" x2="400" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <line x1="430" y1="120" x2="477" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <line x1="507" y1="120" x2="554" y2="120" stroke="#3e5468" stroke-width="2.2" marker-end="url(#ah2)"/>
+        <path d="M36,132 C60,196 77,196 101,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <path d="M113,132 C137,196 154,196 178,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <path d="M190,132 C214,196 231,196 255,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <path d="M267,132 C291,196 308,196 332,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <path d="M344,132 C368,196 385,196 409,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <path d="M421,132 C445,196 462,196 486,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <path d="M498,132 C522,196 539,196 563,132" fill="none" stroke="#d55e00" stroke-width="2.2" marker-end="url(#ahO2)"/>
+        <circle cx="30" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="107" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="184" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="261" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="338" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="415" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="492" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="569" cy="120" r="13" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="569" cy="120" r="8" fill="none" stroke="#3e5468" stroke-width="1.8"/>
+        <text x="68.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">HH</text>
+        <text x="145.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">EY1</text>
+        <text x="222.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">S</text>
+        <text x="299.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">N</text>
+        <text x="376.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">IH1</text>
+        <text x="453.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">P</text>
+        <text x="530.5" y="100" font-size="19" text-anchor="middle" fill="#2b3038">S</text>
+        <text x="68.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+        <text x="145.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+        <text x="222.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+        <text x="299.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+        <text x="376.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+        <text x="453.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+        <text x="530.5" y="200" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">*</text>
+      </svg></div>
+      <div class="rows">
+        <span class="lb k2">@</span><span>雑音の区間を読み流す弧（青）．</span>
+        <span class="lb k1">*</span><span>音素を飛ばす弧（橙）．</span>
+        <span class="lb">音素の弧</span><span>1ページ目と同じ，音素を1つ読む弧（紺）．</span>
+      </div>
+      <div class="note">ワイルドカードの弧は，どの音素の代わりにもなる弧である．</div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">弧が受け持つこと</span><span class="h">2種類の弧が，要る2つの動きをそれぞれ受け持つ</span></div>
+      <div class="rows">
+        <span class="lb k1">飛ばす</span><span>* の弧（迂回の弧，bypass arc）．音素の弧と並び，その音素を読まずに次の状態へ進む．</span>
+        <span class="lb k2">読み流す</span><span>@ の弧（自己ループの弧，self-loop arc）．音素の間で回り，雑音の区間を読んでも位置を進めない．</span>
+      </div>
+      <div class="keybox">この2種類の弧は，学習と探す処理の両方の文法のグラフに足す．</div>
+      <div class="rows">
+        <span class="lb">例では</span><span>EY1 の位置の * で EY1 を飛ばし，S と N の間の @ で雑音を読み流す．</span>
+      </div>
+      <div class="note">弧に付く重み（λ）は，この図では省いた．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　NTC-KWS　例：Hey Snips</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">NTC-KWS（雑音に強いキーワード検出）：同じ例を，弧を足した文法のグラフでたどる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">同じ例で通る道</span><span class="h">1ページ目の例に2種類の弧を足すと，EY1 の弧を通らずに，終わりまで道が続く</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1070 262" font-family="Noto Sans CJK JP, sans-serif">
+        <defs>
+          <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+          <marker id="ahO3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d55e00"/></marker>
+          <marker id="ahB3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0072b2"/></marker>
+        </defs>
+        <path d="M74,126 C110,170 150,170 186,126" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M214,126 C250,170 290,170 326,126" fill="none" stroke="#d55e00" stroke-width="3.2" marker-end="url(#ahO3)"/>
+        <path d="M354,126 C390,170 430,170 466,126" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M494,126 C530,170 570,170 606,126" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M634,126 C670,170 710,170 746,126" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M774,126 C810,170 850,170 886,126" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M914,126 C950,170 990,170 1026,126" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M46,94 C18,36 102,36 74,94" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M186,94 C158,36 242,36 214,94" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M326,94 C298,36 382,36 354,94" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M466,94 C438,36 522,36 494,94" fill="none" stroke="#0072b2" stroke-width="3.2" marker-end="url(#ahB3)"/>
+        <path d="M606,94 C578,36 662,36 634,94" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M746,94 C718,36 802,36 774,94" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <path d="M886,94 C858,36 942,36 914,94" fill="none" stroke="#d5dadf" stroke-width="1.5"/>
+        <line x1="78" y1="110" x2="182" y2="110" stroke="#3e5468" stroke-width="3.2" marker-end="url(#ah3)"/>
+        <line x1="218" y1="110" x2="322" y2="110" stroke="#c5cbd1" stroke-width="2"/>
+        <line x1="358" y1="110" x2="462" y2="110" stroke="#3e5468" stroke-width="3.2" marker-end="url(#ah3)"/>
+        <line x1="498" y1="110" x2="602" y2="110" stroke="#3e5468" stroke-width="3.2" marker-end="url(#ah3)"/>
+        <line x1="638" y1="110" x2="742" y2="110" stroke="#3e5468" stroke-width="3.2" marker-end="url(#ah3)"/>
+        <line x1="778" y1="110" x2="882" y2="110" stroke="#3e5468" stroke-width="3.2" marker-end="url(#ah3)"/>
+        <line x1="918" y1="110" x2="1022" y2="110" stroke="#3e5468" stroke-width="3.2" marker-end="url(#ah3)"/>
+        <circle cx="60" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="200" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="340" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="480" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="620" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="760" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="900" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="1040" cy="110" r="16" fill="#ffffff" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="1040" cy="110" r="10" fill="none" stroke="#3e5468" stroke-width="1.8"/>
+        <text x="130" y="82" font-size="22" text-anchor="middle" fill="#2b3038">HH</text>
+        <text x="270" y="82" font-size="22" text-anchor="middle" fill="#8a9099">EY1</text>
+        <text x="410" y="82" font-size="22" text-anchor="middle" fill="#2b3038">S</text>
+        <text x="550" y="82" font-size="22" text-anchor="middle" fill="#2b3038">N</text>
+        <text x="690" y="82" font-size="22" text-anchor="middle" fill="#2b3038">IH1</text>
+        <text x="830" y="82" font-size="22" text-anchor="middle" fill="#2b3038">P</text>
+        <text x="970" y="82" font-size="22" text-anchor="middle" fill="#2b3038">S</text>
+        <text x="480" y="30" font-size="21" font-weight="700" text-anchor="middle" fill="#0072b2">@（雑音を読み流す）</text>
+        <text x="270" y="190" font-size="21" font-weight="700" text-anchor="middle" fill="#d55e00">*（EY1 を飛ばす）</text>
+        <text x="31" y="224" font-size="19" fill="#2b3038">聞こえた音（例）</text>
+        <rect x="31" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="87" y="252" font-size="19" text-anchor="middle" fill="#2b3038">HH</text>
+        <rect x="159" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#d55e00" stroke-width="2.4"/>
+        <text x="215" y="252" font-size="19" font-weight="700" text-anchor="middle" fill="#d55e00">雑音</text>
+        <rect x="287" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="343" y="252" font-size="19" text-anchor="middle" fill="#2b3038">S</text>
+        <rect x="415" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#0072b2" stroke-width="2.4"/>
+        <text x="471" y="252" font-size="19" font-weight="700" text-anchor="middle" fill="#0072b2">雑音</text>
+        <rect x="543" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="599" y="252" font-size="19" text-anchor="middle" fill="#2b3038">N</text>
+        <rect x="671" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="727" y="252" font-size="19" text-anchor="middle" fill="#2b3038">IH1</text>
+        <rect x="799" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="855" y="252" font-size="19" text-anchor="middle" fill="#2b3038">P</text>
+        <rect x="927" y="232" width="112" height="28" rx="5" fill="#ffffff" stroke="#3e5468" stroke-width="1.6"/>
+        <text x="983" y="252" font-size="19" text-anchor="middle" fill="#2b3038">S</text>
+      </svg></div>
+      <div class="rows"><span class="lb">使われる場所</span><span>キーワード検出の探す処理．学習をやり直さずに，文法のグラフだけを替えて使える．</span></div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span></div>
+      <div class="sum3">
+        <div><span class="lb">何が問題か</span>雑音が音素を覆うと，その音素の確率が低く，得点が大きく下がる．</div>
+        <div><span class="lb">何が要るか</span>崩れた音素を飛ばすことと，雑音の区間を読み流すこと．</div>
+        <div><span class="lb">何をするか</span>文法のグラフに，* と @ の2種類のワイルドカードの弧を足す．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　NTC-KWS　例：Hey Snips</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

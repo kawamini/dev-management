@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 11 例1 残差接続</title>
+<!-- 形 11（1つの概念の定義）．見方は ../README.md -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">残差接続（residual connection）とは</div>
+  <div class="body3 lay-lr">
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">前提</span><span class="h">層を深く重ねたときの困りごと</span></div>
+      <div class="svgfig fig-sub"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 520 215" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#d55e00" stop-opacity=".12"/><stop offset="1" stop-color="#d55e00"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8a9099"/></marker></defs><text x="28" y="70" font-size="22" text-anchor="middle" fill="#2b3038">入力</text><rect x="70" y="20" width="58" height="86" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><circle cx="99" cy="40" r="7" fill="#3e5468" opacity=".55"/><circle cx="99" cy="62" r="7" fill="#3e5468" opacity=".55"/><circle cx="99" cy="84" r="7" fill="#3e5468" opacity=".55"/><text x="99" y="128" font-size="20" text-anchor="middle" fill="#3e5468">層1</text><rect x="150" y="20" width="58" height="86" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><circle cx="179" cy="40" r="7" fill="#3e5468" opacity=".55"/><circle cx="179" cy="62" r="7" fill="#3e5468" opacity=".55"/><circle cx="179" cy="84" r="7" fill="#3e5468" opacity=".55"/><text x="179" y="128" font-size="20" text-anchor="middle" fill="#3e5468">層2</text><rect x="230" y="20" width="58" height="86" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><circle cx="259" cy="40" r="7" fill="#3e5468" opacity=".55"/><circle cx="259" cy="62" r="7" fill="#3e5468" opacity=".55"/><circle cx="259" cy="84" r="7" fill="#3e5468" opacity=".55"/><text x="259" y="128" font-size="20" text-anchor="middle" fill="#3e5468">層3</text><rect x="370" y="20" width="58" height="86" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><circle cx="399" cy="40" r="7" fill="#3e5468" opacity=".55"/><circle cx="399" cy="62" r="7" fill="#3e5468" opacity=".55"/><circle cx="399" cy="84" r="7" fill="#3e5468" opacity=".55"/><text x="399" y="128" font-size="20" text-anchor="middle" fill="#3e5468">層N</text><line x1="130" y1="63" x2="147" y2="63" stroke="#8a9099" stroke-width="2" marker-end="url(#ah)"/><line x1="210" y1="63" x2="227" y2="63" stroke="#8a9099" stroke-width="2" marker-end="url(#ah)"/><line x1="290" y1="63" x2="307" y2="63" stroke="#8a9099" stroke-width="2" marker-end="url(#ah)"/><line x1="342" y1="63" x2="367" y2="63" stroke="#8a9099" stroke-width="2" marker-end="url(#ah)"/><text x="325" y="70" font-size="22" text-anchor="middle" fill="#3e5468">…</text><line x1="430" y1="63" x2="452" y2="63" stroke="#8a9099" stroke-width="2" marker-end="url(#ah)"/><text x="482" y="70" font-size="22" text-anchor="middle" fill="#2b3038">出力</text><polygon points="430,146 430,170 92,160 92,156" fill="url(#wd)"/><polygon points="70,158 94,147 94,169" fill="#d55e00" opacity=".18"/><text x="252" y="204" font-size="22" text-anchor="middle" fill="#d55e00" font-weight="700">誤差を伝える信号（勾配）は，入力側ほど弱まる</text></svg></div>
+      <ol class="chain">
+        <li>学習では，出力の誤差を，出力側から入力側へ層ごとに伝え，各層の値を直す．</li>
+        <li>伝える信号（勾配）は，層を通るたびに掛け算で変わる．</li>
+        <li>層が多いと，入力に近い層ほど信号が弱まり，値が直らない．</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">定義</span><span class="h def">残差接続は，層の出力に，その層の入力をそのまま足してから次へ渡す作りである．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 600 300" font-family="Noto Sans CJK JP, sans-serif">
+<text x="125" y="186" font-size="22" font-weight="700" fill="#2b3038">x</text>
+<line x1="150" y1="180" x2="210" y2="180" stroke="#2b3038" stroke-width="2.5"/>
+<rect x="210" y="145" width="130" height="70" rx="8" fill="#fafaf8" stroke="#0072b2" stroke-width="2.5"/><text x="275" y="188" font-size="20" text-anchor="middle" fill="#0072b2">層の計算 F</text>
+<line x1="340" y1="180" x2="418" y2="180" stroke="#0072b2" stroke-width="2.5"/>
+<text x="345" y="232" font-size="19" font-weight="700" fill="#0072b2">F(x)</text>
+<path d="M 180 180 L 180 70 L 440 70 L 440 158" fill="none" stroke="#d55e00" stroke-width="4"/>
+<text x="310" y="58" font-size="19" font-weight="700" text-anchor="middle" fill="#d55e00">入力をそのまま運ぶ道　</text>
+<circle cx="440" cy="180" r="22" fill="#fff" stroke="#2b3038" stroke-width="2.5"/><text x="440" y="189" font-size="28" text-anchor="middle" fill="#2b3038">+</text>
+<line x1="462" y1="180" x2="500" y2="180" stroke="#2b3038" stroke-width="2.5"/>
+<text x="505" y="186" font-size="22" font-weight="700" fill="#2b3038">y</text>
+</svg></div>
+      <div class="eqrow"><div class="eq">$y = x + F(x)$</div>
+        <div class="rows"><span class="lb">$x$</span><span>層の入力</span><span class="lb k2">$F(x)$</span><span>層が計算した値</span><span class="lb">$y$</span><span>次の層へ渡す値</span></div></div>
+      <div class="keybox">層は，入力をどれだけ変えるか（差分）だけを学べばよい．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 11：1つの概念の定義　例 1（ネットワークの作り）</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">残差接続：例と，似た作りとの違い</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">例</span><span class="h">2つの値を持つベクトルで計算する</span></div>
+      <div class="pair">
+        <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 600 300" font-family="Noto Sans CJK JP, sans-serif">
+<text x="40" y="186" font-size="22" font-weight="700" fill="#2b3038">(1.0, 2.0)</text>
+<line x1="150" y1="180" x2="210" y2="180" stroke="#2b3038" stroke-width="2.5"/>
+<rect x="210" y="145" width="130" height="70" rx="8" fill="#fafaf8" stroke="#0072b2" stroke-width="2.5"/><text x="275" y="188" font-size="20" text-anchor="middle" fill="#0072b2">層の計算 F</text>
+<line x1="340" y1="180" x2="418" y2="180" stroke="#0072b2" stroke-width="2.5"/>
+<text x="345" y="232" font-size="19" font-weight="700" fill="#0072b2">(0.1, −0.3)</text>
+<path d="M 180 180 L 180 70 L 440 70 L 440 158" fill="none" stroke="#d55e00" stroke-width="4"/>
+<text x="310" y="58" font-size="19" font-weight="700" text-anchor="middle" fill="#d55e00">入力をそのまま運ぶ道　(1.0, 2.0)</text>
+<circle cx="440" cy="180" r="22" fill="#fff" stroke="#2b3038" stroke-width="2.5"/><text x="440" y="189" font-size="28" text-anchor="middle" fill="#2b3038">+</text>
+<line x1="462" y1="180" x2="500" y2="180" stroke="#2b3038" stroke-width="2.5"/>
+<text x="505" y="186" font-size="22" font-weight="700" fill="#2b3038">(1.1, 1.7)</text>
+</svg></div>
+        <div class="rows"><span class="lb k1">橙の道</span><span>入力 (1.0, 2.0) をそのまま運ぶ．</span><span class="lb k2">青の値</span><span>層が計算した差分 (0.1, −0.3)．</span><span class="lb">渡す値</span><span>足した (1.1, 1.7) が次の層へ渡る．</span><span class="lb">分かること</span><span>層の計算が 0 に近くても，入力は次へ渡る．勾配も橙の道を通り，弱まらずに入力側へ届く．</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">違い</span><span class="h">足す（残差接続）と並べる（連結）では，次へ渡す値の個数が変わる．</span></div>
+      <div class="vs">
+        <div class="card"><h4 class="k1">残差接続（ResNet など）</h4>(1.0, 2.0) + (0.1, −0.3) → (1.1, 1.7)<br><b>2個のまま</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k2">連結（DenseNet など）</h4>並べる → (1.0, 2.0, 0.1, −0.3)<br><b>4個に増える</b></div>
+      </div>
+      <div class="note">どちらも，入力を後ろの層へ直接届ける点は同じである．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 11：1つの概念の定義　例 1（ネットワークの作り）</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">残差接続：使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">使われる場所</span><span class="h">Conformer のブロック（音声のモデルの部品）</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 230" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh3" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient></defs><text x="40" y="157" font-size="19" text-anchor="middle" fill="#2b3038">入力</text><line x1="68" y1="150" x2="110" y2="150" stroke="#2b3038" stroke-width="2.5"/><path d="M 88 150 L 88 70 L 300 70 L 300 134" fill="none" stroke="#d55e00" stroke-width="4" stroke-linejoin="round"/><circle cx="88" cy="150" r="4" fill="#d55e00"/><rect x="110" y="114" width="155" height="72" rx="10" fill="url(#bx3)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh3)"/><text x="187" y="157" font-size="19" text-anchor="middle" fill="#0072b2">全結合（前半）</text><line x1="265" y1="150" x2="284" y2="150" stroke="#0072b2" stroke-width="2.5"/><text x="282" y="180" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">×½</text><circle cx="300" cy="150" r="16" fill="#fff" stroke="#2b3038" stroke-width="2.5"/><text x="300" y="158" font-size="24" text-anchor="middle" fill="#2b3038">+</text><line x1="316" y1="150" x2="350" y2="150" stroke="#2b3038" stroke-width="2.5"/><path d="M 328 150 L 328 70 L 540 70 L 540 134" fill="none" stroke="#d55e00" stroke-width="4" stroke-linejoin="round"/><circle cx="328" cy="150" r="4" fill="#d55e00"/><rect x="350" y="114" width="155" height="72" rx="10" fill="url(#bx3)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh3)"/><text x="427" y="157" font-size="19" text-anchor="middle" fill="#0072b2">self-attention</text><line x1="505" y1="150" x2="524" y2="150" stroke="#0072b2" stroke-width="2.5"/><circle cx="540" cy="150" r="16" fill="#fff" stroke="#2b3038" stroke-width="2.5"/><text x="540" y="158" font-size="24" text-anchor="middle" fill="#2b3038">+</text><line x1="556" y1="150" x2="590" y2="150" stroke="#2b3038" stroke-width="2.5"/><path d="M 568 150 L 568 70 L 780 70 L 780 134" fill="none" stroke="#d55e00" stroke-width="4" stroke-linejoin="round"/><circle cx="568" cy="150" r="4" fill="#d55e00"/><rect x="590" y="114" width="155" height="72" rx="10" fill="url(#bx3)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh3)"/><text x="667" y="157" font-size="19" text-anchor="middle" fill="#0072b2">畳み込み</text><line x1="745" y1="150" x2="764" y2="150" stroke="#0072b2" stroke-width="2.5"/><circle cx="780" cy="150" r="16" fill="#fff" stroke="#2b3038" stroke-width="2.5"/><text x="780" y="158" font-size="24" text-anchor="middle" fill="#2b3038">+</text><line x1="796" y1="150" x2="830" y2="150" stroke="#2b3038" stroke-width="2.5"/><path d="M 808 150 L 808 70 L 1020 70 L 1020 134" fill="none" stroke="#d55e00" stroke-width="4" stroke-linejoin="round"/><circle cx="808" cy="150" r="4" fill="#d55e00"/><rect x="830" y="114" width="155" height="72" rx="10" fill="url(#bx3)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh3)"/><text x="907" y="157" font-size="19" text-anchor="middle" fill="#0072b2">全結合（後半）</text><line x1="985" y1="150" x2="1004" y2="150" stroke="#0072b2" stroke-width="2.5"/><text x="1002" y="180" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">×½</text><circle cx="1020" cy="150" r="16" fill="#fff" stroke="#2b3038" stroke-width="2.5"/><text x="1020" y="158" font-size="24" text-anchor="middle" fill="#2b3038">+</text><line x1="1036" y1="150" x2="1066" y2="150" stroke="#2b3038" stroke-width="2.5"/><text x="1096" y="157" font-size="19" text-anchor="middle" fill="#2b3038">出力</text><text x="540" y="56" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">橙の線：処理に入った値を，そのまま「+」へ運ぶ</text></svg></div>
+      <div class="note">Conformer のブロックは，4つの処理を順に行う．全結合の2つは，計算した値を半分（×½）にしてから足す．</div>
+      <div class="keybox">どの処理も「入力＋その処理の計算」を次へ渡すので，ブロックを深く重ねても学習が進みやすい．</div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h"></span></div>
+      <div class="sum3"><div><span class="lb">何か</span>層の出力に，その層の入力を足して次へ渡す作り．</div><div><span class="lb">何に効くか</span>勾配が入力を運ぶ道を通るので，層を深くしても弱まらない．</div><div><span class="lb">どこで</span>Conformer など，層を深く重ねるモデルの各処理．</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>形 11：1つの概念の定義　例 1（ネットワークの作り）</span><span class="pg"></span></div>
+</section>
+
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

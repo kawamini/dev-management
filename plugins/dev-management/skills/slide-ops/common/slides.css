@@ -1,0 +1,134 @@
+/* 解説スライドの見た目。部品の使い方は ../PARTS.md、決まりは ../RULES.md。
+   ここに無い部品や、style="" での細かい指定は使わない（../RULES.md） */
+
+:root {
+  --page: #cfd1d0;      /* 資料の外側 */
+  --bg: #f1f1ee;        /* 資料の背景：まぶしくない薄い灰色 */
+  --ink: #2b3038;       /* 文字：黒ではなく濃い灰色 */
+  --sub: #626a74;       /* 注 */
+  --base: #3e5468;      /* ベース色：見出しの帯・名札・線 */
+  --band: #e0e4e8;      /* 見出しの帯の地 */
+  --card: #fafaf8;      /* カードの地 */
+  --line: #d3d7dc;      /* 枠の線 */
+  --c1: #d55e00;        /* 図と同じ意味の色 1（橙）：その概念が当たる箇所 */
+  --c2: #0072b2;        /* 図と同じ意味の色 2（青）：比べる相手、計算した値など */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink);
+  font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; }
+#deck { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+/* 改行：語のかたまりの境目でだけ折り返す（phrase.js が境目を入れる） */
+.slide { position: absolute; width: 1280px; height: 720px; background: var(--bg); display: none; flex-direction: column;
+  transform-origin: center center; box-shadow: 0 2px 14px rgba(0,0,0,.18);
+  word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+.slide.nophrase { word-break: normal; }   /* 改行の処理を読めなかったとき */
+.slide.active { display: flex; }
+.katex { white-space: nowrap; }           /* 式の途中で折り返さない */
+
+/* ---- ページの枠 ---- */
+/* 見出しの帯：〈概念の名前〉とは／〈概念の名前〉：〜 */
+.band { height: 54px; flex: none; background: var(--band); border-bottom: 3px solid var(--base);
+  display: flex; align-items: center; padding: 0 48px; font-size: 20px; font-weight: 700; color: var(--base); letter-spacing: .03em; }
+/* 足：左に形と例の名前、右にページ番号 */
+.foot { position: absolute; left: 48px; right: 48px; bottom: 12px; display: flex; justify-content: space-between; font-size: 15px; color: #8a9099; }
+/* 中身：区画（panel）を並べる。並べ方は次の2つから選ぶ */
+.body3 { flex: 1; min-height: 0; padding: 16px 40px 38px; display: grid; gap: 16px; }
+.body3.lay-lr { grid-template-columns: 5fr 7fr; }   /* 左に狭い区画、右に広い区画（1ページ目：前提と定義） */
+.body3.lay-lr.even { grid-template-columns: 1fr 1fr; }   /* 左右を同じ幅に（2つを同じ重さで見比べるとき） */
+.body3.lay-tb { grid-template-rows: auto 1fr; }     /* 上と下に区画（2ページ目：例と違い、3ページ目：使われる場所とまとめ） */
+
+/* ---- 区画 ---- */
+.panel { background: #fbfbf9; border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px 16px;
+  display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
+/* 前提とまとめ：本題の外の区画。地の色を変えて分ける */
+.panel.quiet { background: #e8ebed; border-color: transparent; }
+/* 区画の頭：名札（前提・定義・例など）と、その区画で言うこと */
+.phead { display: flex; align-items: baseline; gap: 12px; }
+.ptag { flex: none; font-size: 16px; font-weight: 700; color: #fff; background: var(--base); border-radius: 4px; padding: 3px 10px; letter-spacing: .05em; position: relative; top: -3px; }
+.panel.quiet .ptag { background: #6b7682; }
+.phead .h { font-size: 23px; font-weight: 700; line-height: 1.45; }
+.phead .h.def { font-size: 26px; }             /* 定義の文だけ大きく */
+.phead .h.sub { font-size: 18px; font-weight: 400; color: var(--sub); }   /* まとめの頭の補足 */
+/* 区画の中を左右に分ける：左に図、右に読み方 */
+.pair { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: start; }
+.pair.wide { grid-template-columns: 8fr 3fr; align-items: center; }   /* 左の図が横長で、右が短いとき */
+.stack { display: flex; flex-direction: column; gap: 10px; }          /* 右の列に、行と注を縦に積む */
+
+/* ---- 図 ---- */
+/* 図の枠：主役の図（定義・例・使われる場所）と、補う図（前提・違い）の2種類。
+   枠の中で、図は縦横比を保ったまま幅いっぱいに描く。横長の図は枠より低くなる */
+.svgfig { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 0; min-width: 0; flex: none; }
+.svgfig > svg { width: 100%; height: auto; }
+.fig-main > svg { max-height: 270px; }
+.fig-sub > svg { max-height: 200px; }
+/* 分けた流れの図（形 1 で、流れを2ページ以上に分けて大きく描くとき） */
+.fig-flow > svg { max-height: 400px; }
+
+/* ---- 文の部品 ---- */
+/* 番号付きの段：順に起こること */
+.chain { list-style: none; margin: 0; padding: 0; counter-reset: st; display: flex; flex-direction: column; gap: 6px; }
+.chain li { counter-increment: st; position: relative; padding: 2px 0 2px 42px; font-size: 22px; line-height: 1.5; }
+.chain li::before { content: counter(st); position: absolute; left: 0; top: 3px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--base); color: #fff; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.chain li:not(:last-child)::after { content: ""; position: absolute; left: 13px; top: 33px; bottom: -8px; width: 2px; background: #b9c0c7; }
+/* 名札付きの行：左の名札で、何についての行かを示す */
+.rows { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: baseline; font-size: 22px; line-height: 1.5; }
+.rows .lb { font-weight: 700; color: var(--base); white-space: nowrap; }
+/* 式と、記号の意味の行を横に並べる */
+.eqrow { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
+.eq { font-size: 28px; text-align: center; }
+/* カード：見比べる箱、段の箱 */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; font-size: 21px; line-height: 1.55; }
+.card h4 { margin: 0 0 4px; font-size: 21px; color: var(--base); }
+/* 2つを見比べる箱 */
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
+.ar { align-self: center; font-size: 28px; color: var(--base); text-align: center; }
+/* 段を縦に並べる（語の分解など）：名札を左に、説明を右に */
+.vflow { display: flex; flex-direction: column; gap: 4px; }
+.vflow .card { display: grid; grid-template-columns: 210px 1fr; gap: 14px; align-items: baseline; }
+.vflow .card h4 { margin: 0; font-size: 22px; }
+.vflow .ar { font-size: 20px; line-height: 1; }
+/* その区画の言い切る文と別のことを、1文で言う箱（1区画に1つまで） */
+.keybox { border-left: 6px solid var(--base); background: #e8ecef; padding: 10px 16px; font-size: 22px; line-height: 1.55; border-radius: 0 6px 6px 0; }
+/* 注：図の記号の意味、値の出どころ */
+.note { font-size: 18px; color: var(--sub); line-height: 1.5; }
+/* まとめを横に3つ並べる */
+.sum3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: 21px; line-height: 1.5; }
+.sum3 .lb { display: block; font-weight: 700; color: var(--base); margin-bottom: 2px; }
+/* 表：見出しは、何を・どの単位で数えたかが分かる語にする */
+table { border-collapse: collapse; font-size: 20px; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 14px; text-align: right; }
+th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+th { color: var(--base); border-bottom: 2px solid var(--base); }
+table.txt th, table.txt td { text-align: left; }   /* 文を並べる表（形 7 の分類ごとの表など）．数値の表は右寄せのまま */
+/* 図と同じ意味の色の文字 */
+.k1 { color: var(--c1); font-weight: 700; }
+.k2 { color: var(--c2); font-weight: 700; }
+.rows .lb.k1 { color: var(--c1); } .rows .lb.k2 { color: var(--c2); }
+.card h4.k1 { color: var(--c1); } .card h4.k2 { color: var(--c2); }   /* 見比べる箱の見出し。.card h4 の紺より強くする */
+
+/* ---- 骨組みだけで使う ---- */
+/* 中身の代わりに、何を置くかの名札を書いた灰色の箱。高さは、実際に入る中身の高さに合わせて style で指定する */
+.sk { background: #e3e5e6; border: 2px dashed #9aa1a8; border-radius: 8px; color: #5b636c;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: 10px 16px; font-size: 19px; line-height: 1.45; min-height: 0; }
+.sk small { font-size: 16px; color: #7a828b; margin-top: 4px; }
+.sk.key { border-left: 8px solid var(--base); }   /* keybox の置き場 */
+.sk.mark { border-color: var(--c1); color: var(--c1); }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { background: #fff; }
+  #deck { position: static; display: block; }
+  .slide { position: relative; display: flex !important; transform: none !important; box-shadow: none; page-break-after: always; }
+}
+
+/* 番号付きの段を途中の番号から始める（ページを分けた後半のページ） */
+.chain.from-2 { counter-reset: st 1; }
+.chain.from-3 { counter-reset: st 2; }
+.chain.from-4 { counter-reset: st 3; }
+.chain.from-5 { counter-reset: st 4; }
+.chain.from-6 { counter-reset: st 5; }
+.chain.from-7 { counter-reset: st 6; }
+.chain.from-8 { counter-reset: st 7; }
+.chain.from-9 { counter-reset: st 8; }

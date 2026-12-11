@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 2 腕の位置制御の強さ（stiffness）</title>
+<!-- 形 2（設定の値と，その値にした理由）．出どころは，あるプロジェクトの2つの試行の記録 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+
+<section class="slide">
+  <div class="band">腕の位置制御の強さ（stiffness）：何を決める値か</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">効く場所</span><span class="h">腕の関節を目標へ寄せる PD（比例・微分）制御で，目標からのずれに掛ける係数を決める．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 200" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><rect x="0" y="30" width="170" height="100" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="85" y="66" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">目標の手先の姿勢</text><text x="85" y="96" font-size="16" text-anchor="middle" fill="#2b3038">位置と向き</text><line x1="170" y1="80" x2="208" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><rect x="210" y="30" width="190" height="100" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="305" y="66" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">微分 IK（毎刻み）</text><text x="305" y="96" font-size="16" text-anchor="middle" fill="#2b3038">関節の目標 q*</text><line x1="400" y1="80" x2="438" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><rect x="440" y="18" width="240" height="124" rx="12" fill="url(#bx)" stroke="#d55e00" stroke-width="3" filter="url(#sh)"/><text x="560" y="48" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">PD（比例・微分）制御</text><text x="560" y="80" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">stiffness 1500</text><text x="560" y="108" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">damping 80</text><text x="560" y="134" font-size="16" text-anchor="middle" fill="#2b3038">ずれに応じてトルクを出す</text><line x1="680" y1="80" x2="718" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><rect x="720" y="30" width="170" height="100" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="805" y="66" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">腕の 7 関節</text><text x="805" y="96" font-size="16" text-anchor="middle" fill="#2b3038">重力がかかる</text><line x1="890" y1="80" x2="928" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><rect x="930" y="30" width="170" height="100" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="1015" y="66" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">手先の姿勢</text><text x="1015" y="96" font-size="16" text-anchor="middle" fill="#2b3038">実際の姿勢を測る</text><polyline points="805,130 805,166 560,166 560,146" fill="none" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><text x="682" y="188" font-size="16" text-anchor="middle" fill="#2b3038">現在の角度 q と角速度を PD 制御へ返す</text></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">値の意味</span><span class="h">ずれが同じでも，stiffness が違えば，関節を戻す力が違う．</span></div>
+      <div class="eqrow"><div class="eq">$\tau = k_p(q^{*} - q) - k_d\dot{q}$</div>
+        <div class="rows">
+          <span class="lb k1">stiffness（$k_p$）</span><span>目標角度 $q^{*}$ と現在の角度 $q$ のずれに掛ける係数．</span>
+          <span class="lb">減衰（damping，$k_d$）</span><span>角速度 $\dot{q}$ に掛ける係数．動きを抑える強さ．</span>
+        </div>
+      </div>
+      <div class="rows">
+        <span class="lb">いまの値</span><span>stiffness 1500，damping 80（腕の 7 関節）．シミュレーションに与える値．</span>
+        <span class="lb">大きくすると</span><span>同じずれでも戻す力が大きくなり，目標から離れにくくなる．</span>
+        <span class="lb">小さくすると</span><span>同じずれでも戻す力が小さくなり，目標から離れやすくなる．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 2：設定の値と，その値にした理由　双腕ロボットの腕の制御（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">腕の位置制御の強さ（stiffness）：値を変えると何が変わるか</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">変えたとき</span><span class="h">100 から 1500 へ上げると，向きのずれが 0.05 rad 以内に収まった目標の割合は 0.055 から 0.995 に上がる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 161" font-family="Noto Sans CJK JP, sans-serif"><text x="0" y="11" font-size="16" fill="#626a74">方法 ③（IK を先に解き，目標を一度に与える）．棒は，目標 400 個のうち，向きのずれが 0.05 rad 以内に収まった割合．</text><rect x="20" y="15" width="330" height="144" rx="10" fill="#fafaf8" stroke="#b9c0c7" stroke-width="1.5"/><rect x="385" y="15" width="330" height="144" rx="10" fill="#fafaf8" stroke="#d55e00" stroke-width="3"/><rect x="750" y="15" width="330" height="144" rx="10" fill="#fafaf8" stroke="#b9c0c7" stroke-width="1.5"/><line x1="40" y1="115" x2="1060" y2="115" stroke="#9aa1a8" stroke-width="1.5"/><text x="185" y="31" font-size="16" text-anchor="middle" fill="#626a74">小さい値（変換時の既定値，damping 1.0）</text><text x="185" y="50" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">stiffness 100</text><rect x="150" y="113.2" width="70" height="1.8" fill="#3e5468"/><text x="185" y="105.2" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">0.055</text><text x="185" y="135" font-size="18" text-anchor="middle" fill="#2b3038">位置のずれ 84.3 mm</text><text x="185" y="154" font-size="18" text-anchor="middle" fill="#2b3038">向きのずれ 0.160 rad</text><text x="550" y="31" font-size="16" text-anchor="middle" fill="#d55e00">いまの値</text><text x="550" y="50" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">stiffness 1500</text><rect x="515" y="83.2" width="70" height="31.8" fill="#d55e00"/><text x="550" y="75.2" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">0.995</text><text x="550" y="135" font-size="18" text-anchor="middle" fill="#2b3038">位置のずれ 9.34 mm</text><text x="550" y="154" font-size="18" text-anchor="middle" fill="#2b3038">向きのずれ 0.0137 rad</text><text x="915" y="31" font-size="16" text-anchor="middle" fill="#626a74">大きい値</text><text x="915" y="50" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">stiffness 20000</text><rect x="880" y="84.1" width="70" height="30.9" fill="#3e5468"/><text x="915" y="76.1" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">0.965</text><text x="915" y="135" font-size="18" text-anchor="middle" fill="#2b3038">位置のずれ 3.47 mm</text><text x="915" y="154" font-size="18" text-anchor="middle" fill="#2b3038">向きのずれ 0.0016 rad</text></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">得るものと払うもの</span><span class="h">1500 から離れると，どちら側でも収まった割合が下がる．</span></div>
+      <div class="vs">
+        <div class="card"><h4>小さくしたとき（stiffness 100）</h4>ずれが大きくなる：位置 84.3 mm，向き 0.160 rad．<br><b>払うもの：収まった割合が 0.995 から 0.055 に下がる</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4>大きくしたとき（stiffness 20000）</h4>得るもの：ずれの中央値が小さくなる：位置 3.47 mm，向き 0.0016 rad．<br><b>払うもの：収まった割合が 0.995 から 0.965 に下がる</b></div>
+      </div>
+      <div class="note">数値は 5 秒後のずれの中央値．補間（2 秒かけて動かす）を入れると，1500・6000・20000 はどれも収まった割合が 1.000．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 2：設定の値と，その値にした理由　双腕ロボットの腕の制御（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">腕の位置制御の強さ（stiffness）：この値にした理由と，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">理由</span><span class="h">実機の値は公開されていないので，この値は仮に決めた値である．</span></div>
+      <ol class="chain">
+        <li>実機の腕の位置制御の値は，公開されていない．</li>
+        <li>そこで，シミュレーションに与える値を仮に決めた．この値は，ロボットの仕様ではなく，シミュレーションの制御器に与える値である．</li>
+        <li>1500 と 80 にした理由は記録に無い．damping は stiffness の平方根に比例させた．</li>
+        <li>試行 B では，この値を基準の条件にし，ほかの値と比べた．ほかの条件は試行 A のままにした．</li>
+      </ol>
+      <div class="rows">
+        <span class="lb">使われる場所</span><span>試行 A（双腕ロボットを IK で動かす）で，腕の制御に使った．</span>
+        <span class="lb"></span><span>試行 B（手先の姿勢のずれの原因を特定する）で，基準の条件として使い，ほかの値と比べた．</span>
+      </div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何を決める値か</span>目標からのずれに対して，関節を戻す力の強さ．</div>
+        <div><span class="lb">変えると何が変わるか</span>100 では収まった割合が 0.055．20000 ではずれの中央値は小さいが，割合は 0.965．</div>
+        <div><span class="lb">なぜこの値か</span>仮に決めた値．理由は記録に無い．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 2：設定の値と，その値にした理由　双腕ロボットの腕の制御（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

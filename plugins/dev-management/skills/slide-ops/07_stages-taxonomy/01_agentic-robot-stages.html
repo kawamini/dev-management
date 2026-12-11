@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 7 ロボットを動かす仕組みの4つの段階</title>
+<!-- 形 7（段階や分類の全体像）-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">ロボットを動かす仕組み：4つの段階で進んできた</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">4つの段階</span><span class="h">ロボットを動かす仕組みを4つの段階に分けると，判断がどこに置かれてきたかが分かる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1140 262" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs>
+<!-- 段階1 -->
+<rect x="0" y="0" width="236" height="262" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="16" y="30" font-size="16" font-weight="700" fill="#3e5468">段階1</text>
+<text x="16" y="60" font-size="22" font-weight="700" fill="#2b3038">従来の方策</text>
+<text x="16" y="92" font-size="16" fill="#2b3038">観測から行動を</text>
+<text x="16" y="114" font-size="16" fill="#2b3038">直接出す．</text>
+<rect x="16" y="150" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="118" y="168" font-size="16" text-anchor="middle" fill="#2b3038">観測</text>
+<line x1="118" y1="177" x2="118" y2="187" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="16" y="188" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="118" y="206" font-size="16" text-anchor="middle" fill="#2b3038">方策</text>
+<line x1="118" y1="215" x2="118" y2="225" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="16" y="226" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="118" y="244" font-size="16" text-anchor="middle" fill="#2b3038">行動</text>
+<line x1="244" y1="131" x2="294" y2="131" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<!-- 段階2 -->
+<rect x="300" y="0" width="236" height="262" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="316" y="30" font-size="16" font-weight="700" fill="#3e5468">段階2</text>
+<text x="316" y="60" font-size="22" font-weight="700" fill="#2b3038">VLA</text>
+<text x="316" y="82" font-size="15" fill="#626a74">vision-language-action</text>
+<text x="316" y="108" font-size="16" fill="#2b3038">事前学習済みの VLM を</text>
+<text x="316" y="130" font-size="16" fill="#2b3038">土台に，行動を出させる．</text>
+<rect x="316" y="150" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="418" y="168" font-size="16" text-anchor="middle" fill="#2b3038">画像と言葉</text>
+<line x1="418" y1="177" x2="418" y2="187" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="316" y="188" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="418" y="206" font-size="16" text-anchor="middle" fill="#2b3038">VLA</text>
+<line x1="418" y1="215" x2="418" y2="225" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="316" y="226" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="418" y="244" font-size="16" text-anchor="middle" fill="#2b3038">行動</text>
+<line x1="544" y1="131" x2="594" y2="131" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<!-- 段階3 -->
+<rect x="600" y="0" width="236" height="262" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="616" y="30" font-size="16" font-weight="700" fill="#3e5468">段階3</text>
+<text x="616" y="58" font-size="22" font-weight="700" fill="#2b3038">世界モデル・</text>
+<text x="616" y="82" font-size="22" font-weight="700" fill="#2b3038">世界行動モデル</text>
+<text x="616" y="108" font-size="16" fill="#2b3038">行動したら場面がどう</text>
+<text x="616" y="130" font-size="16" fill="#2b3038">変わるかを予測する．</text>
+<rect x="616" y="150" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="718" y="168" font-size="16" text-anchor="middle" fill="#2b3038">行動</text>
+<line x1="718" y1="177" x2="718" y2="187" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="616" y="188" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="718" y="206" font-size="16" text-anchor="middle" fill="#2b3038">世界モデル</text>
+<line x1="718" y1="215" x2="718" y2="225" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="616" y="226" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="718" y="244" font-size="16" text-anchor="middle" fill="#2b3038">未来の場面</text>
+<line x1="844" y1="131" x2="894" y2="131" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<!-- 段階4 -->
+<rect x="900" y="0" width="236" height="262" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="916" y="30" font-size="16" font-weight="700" fill="#3e5468">段階4</text>
+<text x="916" y="60" font-size="20" font-weight="700" fill="#2b3038">agentic robots</text>
+<text x="916" y="92" font-size="16" fill="#2b3038">目標に向けて，能力を</text>
+<text x="916" y="114" font-size="16" fill="#2b3038">いつ使うかを決め，結果を</text>
+<text x="916" y="136" font-size="16" fill="#2b3038">見て次の手を変える．</text>
+<rect x="916" y="150" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="1018" y="168" font-size="16" text-anchor="middle" fill="#2b3038">目標</text>
+<line x1="1018" y1="177" x2="1018" y2="187" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="916" y="188" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="1018" y="206" font-size="16" text-anchor="middle" fill="#2b3038">判断役</text>
+<line x1="1018" y1="215" x2="1018" y2="225" stroke="#3e5468" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="916" y="226" width="204" height="26" rx="4" fill="#ffffff" stroke="#3e5468" stroke-width="1.5"/>
+<text x="1018" y="244" font-size="16" text-anchor="middle" fill="#2b3038">能力（VLA など）</text>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">何が加わったか</span><span class="h">段階2〜4は，それぞれ前の段階に新しく持ち込んだものが1つずつある．</span></div>
+      <div class="rows">
+        <span class="lb">段階1</span><span>観測から行動への対応づけ（出発点）</span>
+        <span class="lb">段階2</span><span>画像と言葉について VLM が持つ知識</span>
+        <span class="lb">段階3</span><span>未来の予測</span>
+        <span class="lb">段階4</span><span>学習した方策の外側での判断</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 7：段階や分類の全体像　ロボットを動かす仕組みの4つの段階</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">ロボットを動かす仕組み：段階が進むと，工夫する対象が変わる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">段階ごとの中身</span><span class="h">段階1〜3は方策の行動を良くするのが中心，段階4は能力の選び方と組み合わせが中心．</span></div>
+      <table class="txt">
+        <tr><th>段階</th><th>何をするか</th><th>持ち込んだもの</th><th>中身の例</th></tr>
+        <tr><td>段階1 従来の方策</td><td>観測から行動を直接出す．</td><td>観測から行動への対応づけ</td><td>画像の特徴：Diffusion Policy，Octo．3次元：PerAct．</td></tr>
+        <tr><td>段階2 VLA</td><td>事前学習済みの VLM を土台に，行動を出させる．</td><td>画像と言葉について VLM が持つ知識</td><td>順に生成：RT-2，OpenVLA．拡散や flow-matching で列を生成：π0，π0.5 など．</td></tr>
+        <tr><td>段階3 世界モデル・世界行動モデル</td><td>行動したら場面がどう変わるかを予測し，行動の選び方や学習に使う．</td><td>未来の予測</td><td>使い道：環境の代わり，計画役，行動と一緒に予測（WAM）．</td></tr>
+        <tr><td>段階4 agentic robots</td><td>目標に向けて，能力をいつ使うかを決め，結果を見て次の手を変える．</td><td>学習した方策の外側での判断</td><td>呼び出す能力：方策，スキル，道具，VLA，WAM．</td></tr>
+      </table>
+      <div class="note">世界モデル（world model）：ロボットが行動したとき，環境がどう変わるかを学んだモデル．世界行動モデル（world-action model，WAM）：未来の映像とロボットの行動を，1つのモデルで同時に予測する．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 7：段階や分類の全体像　ロボットを動かす仕組みの4つの段階</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">ロボットを動かす仕組み：同じ VLA でも，段階2 と段階4 で役目が変わる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">VLA の位置</span><span class="h">VLA は段階2 の主役で，段階4 では呼び出される能力の1つになる．</span></div>
+      <div class="pair">
+        <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 644 268" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh3" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs>
+<!-- 段階1 -->
+<rect x="0" y="0" width="136" height="218" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/>
+<text x="12" y="28" font-size="16" font-weight="700" fill="#3e5468">段階1</text>
+<text x="12" y="60" font-size="16" font-weight="700" fill="#2b3038">従来の方策</text>
+<line x1="140" y1="100" x2="164" y2="100" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/>
+<!-- 段階2（VLA が主役） -->
+<rect x="168" y="0" width="136" height="218" rx="10" fill="url(#bx3)" stroke="#d55e00" stroke-width="3" filter="url(#sh3)"/>
+<text x="180" y="28" font-size="16" font-weight="700" fill="#3e5468">段階2</text>
+<text x="180" y="60" font-size="16" font-weight="700" fill="#2b3038">VLA</text>
+<rect x="178" y="120" width="116" height="32" rx="5" fill="#ffffff" stroke="#d55e00" stroke-width="2.5"/>
+<text x="236" y="142" font-size="16" font-weight="700" text-anchor="middle" fill="#d55e00">VLA</text>
+<text x="236" y="180" font-size="16" font-weight="700" text-anchor="middle" fill="#d55e00">主役</text>
+<line x1="308" y1="100" x2="332" y2="100" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/>
+<!-- 段階3 -->
+<rect x="336" y="0" width="136" height="218" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/>
+<text x="348" y="28" font-size="16" font-weight="700" fill="#3e5468">段階3</text>
+<text x="348" y="60" font-size="16" font-weight="700" fill="#2b3038">世界モデル・</text>
+<text x="348" y="82" font-size="16" font-weight="700" fill="#2b3038">世界行動モデル</text>
+<line x1="476" y1="100" x2="500" y2="100" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/>
+<!-- 段階4（VLA は能力の1つ） -->
+<rect x="504" y="0" width="136" height="218" rx="10" fill="url(#bx3)" stroke="#d55e00" stroke-width="3" filter="url(#sh3)"/>
+<text x="516" y="28" font-size="16" font-weight="700" fill="#3e5468">段階4</text>
+<text x="516" y="60" font-size="16" font-weight="700" fill="#2b3038">agentic</text>
+<text x="516" y="82" font-size="16" font-weight="700" fill="#2b3038">robots</text>
+<rect x="514" y="120" width="116" height="32" rx="5" fill="#ffffff" stroke="#d55e00" stroke-width="2.5"/>
+<text x="572" y="142" font-size="16" font-weight="700" text-anchor="middle" fill="#d55e00">VLA</text>
+<text x="572" y="180" font-size="16" font-weight="700" text-anchor="middle" fill="#d55e00">能力の1つ</text>
+<text x="0" y="256" font-size="16" fill="#626a74">橙：VLA が当たる箇所</text>
+</svg></div>
+        <div class="stack">
+          <div class="rows">
+            <span class="lb">迷いやすい例</span><span>π0.5 は，小作業の文を出してから動く．計画しているように見える．</span>
+            <span class="lb">どちらか</span><span>判断が学習した方策の中にあるので，段階2 に入る．段階4 なら，判断を方策の外に置き，VLA を呼ぶ．</span>
+          </div>
+          <div class="rows"><span class="lb">使われる場所</span><span>閲読ガイド全体で，VLA の段階を見分けるときに使う．</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何を分けたか</span>ロボットを動かす仕組みを4つの段階に分けた．</div>
+        <div><span class="lb">何を基準に分けたか</span>前の段階に新しく持ち込んだもの．</div>
+        <div><span class="lb">どこで使われるか</span>VLA は段階2 の主役で，段階4 では能力の1つ．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 7：段階や分類の全体像　VLA の段階と，使われる場所</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

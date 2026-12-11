@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 1 VLM の軌跡の書き出し</title>
+<!-- 形 1（処理の段の流れ）．見方は ../PARTS.md -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">VLM の軌跡の書き出し：全体の流れ</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">全体</span><span class="h">カメラの画像と指示文を入れると，手先が通る経由点の列（軌跡）が座標の値として出る．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1200 190" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<rect x="0" y="4" width="163" height="141" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<rect x="233" y="4" width="163" height="141" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<rect x="466" y="4" width="163" height="141" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<rect x="699" y="4" width="163" height="141" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<rect x="932" y="4" width="268" height="141" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<line x1="167" y1="80" x2="229" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="400" y1="80" x2="462" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="633" y1="80" x2="695" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="866" y1="80" x2="928" y2="80" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="198" y="52" font-size="16" text-anchor="middle" fill="#2b3038">トークン</text>
+<text x="198" y="68" font-size="16" text-anchor="middle" fill="#2b3038">の列</text>
+<text x="431" y="52" font-size="16" text-anchor="middle" fill="#2b3038">確率の</text>
+<text x="431" y="68" font-size="16" text-anchor="middle" fill="#2b3038">分布</text>
+<text x="664" y="52" font-size="16" text-anchor="middle" fill="#2b3038">選んだ</text>
+<text x="664" y="68" font-size="16" text-anchor="middle" fill="#2b3038">トークン</text>
+<text x="897" y="52" font-size="16" text-anchor="middle" fill="#2b3038">文字列を</text>
+<text x="897" y="68" font-size="16" text-anchor="middle" fill="#2b3038">読み取る</text>
+<text x="81.5" y="28" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">入力</text>
+<text x="314.5" y="28" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">トークンの確率</text>
+<text x="547.5" y="28" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">デコーディング</text>
+<text x="780.5" y="28" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">座標の文字列</text>
+<text x="1066" y="28" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">座標の値</text>
+<image href="img/scene_000_rgb.png" x="37.5" y="36" width="88" height="66"/>
+<rect x="37.5" y="36" width="88" height="66" fill="none" stroke="#3e5468" stroke-width="1.5"/>
+<text x="81.5" y="119" font-size="16" text-anchor="middle" fill="#2b3038">カメラ画像</text>
+<text x="81.5" y="136" font-size="16" text-anchor="middle" fill="#2b3038">＋ 指示文（英語）</text>
+<text x="314.5" y="84" font-size="16" text-anchor="middle" fill="#2b3038">語彙 151,669 個</text>
+<text x="314.5" y="106" font-size="16" text-anchor="middle" fill="#2b3038">それぞれの確率</text>
+<text x="530.5" y="48" font-size="16" text-anchor="middle" fill="#2b3038">ここまでの答え</text>
+<rect x="477.5" y="56" width="32" height="32" rx="3" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<rect x="513.5" y="56" width="32" height="32" rx="3" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<rect x="549.5" y="56" width="32" height="32" rx="3" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+<rect x="585.5" y="56" width="32" height="32" rx="3" fill="#0072b2"/>
+<text x="493.5" y="78" font-size="16" text-anchor="middle" fill="#2b3038">[(</text>
+<text x="529.5" y="78" font-size="16" text-anchor="middle" fill="#2b3038">2</text>
+<text x="565.5" y="78" font-size="16" text-anchor="middle" fill="#2b3038">7</text>
+<text x="601.5" y="78" font-size="16" text-anchor="middle" fill="#ffffff">6</text>
+<text x="625" y="102" font-size="16" text-anchor="end" fill="#2b3038">選んだ 1 つを</text>
+<text x="625" y="117" font-size="16" text-anchor="end" fill="#2b3038">後ろに足す</text>
+<text x="547.5" y="138" font-size="16" text-anchor="middle" fill="#2b3038">最も高い1つを選ぶ</text>
+<text x="713" y="46" font-size="16" fill="#2b3038">[(x1, y1, d1),</text>
+<text x="713" y="62" font-size="16" fill="#2b3038">(x2, y2, d2),</text>
+<text x="713" y="78" font-size="16" fill="#2b3038">…]</text>
+<text x="780.5" y="136" font-size="16" text-anchor="middle" fill="#2b3038">1 点が (x, y, d)</text>
+<text x="956" y="60" font-size="16" font-weight="700" fill="#2b3038">1 点の値</text>
+<text x="956" y="88" font-size="16" fill="#2b3038">x（0〜1000）</text>
+<text x="956" y="110" font-size="16" fill="#2b3038">y（0〜1000）</text>
+<text x="956" y="132" font-size="16" fill="#2b3038">d（深さ）</text>
+<path d="M547.5,145 L547.5,156 L314.5,156 L314.5,149" fill="none" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="561.5" y="164" font-size="17" text-anchor="start" fill="#3e5468">選んだトークンを入力に足して，次の位置の分布を出す</text>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">段</span><span class="h">文字列は，トークンを1つずつ選んで積み重ねたものである．</span></div>
+      <div class="rows">
+        <span class="lb">トークンの確率</span><span>受け取るのは入力．出すのは，各位置で語彙の全トークンの確率の分布．次の段が1つを選ぶ．</span>
+        <span class="lb">デコーディング</span><span>受け取るのは分布．greedy で，最も確率の高いトークンを1つ選んで出す．選んだトークンは入力に足され，VLM は次の位置の分布を出す．</span>
+        <span class="lb">座標の文字列</span><span>受け取るのは選ばれたトークン．出すのは [(x1, y1, d1), …] の文字列．</span>
+        <span class="lb">座標の値</span><span>受け取るのは文字列．読み取って出すのは，点ごとの x，y（0〜1000 の相対座標）と d（深さ）．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 1：処理の段の流れ　VLM の軌跡の書き出し</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">VLM の軌跡の書き出し：1つの例で追う（1/2）</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">例</span><span class="h">場面 0 の画像と指示文から，答えの文字列が1トークンずつ長くなる</span></div>
+      <div class="svgfig fig-sub"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1140 30" font-family="Noto Sans CJK JP, sans-serif">
+      <defs>
+        <filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+        <linearGradient id="bx2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+      </defs>
+      <rect x="0" y="0" width="204" height="30" rx="6" fill="#3e5468" stroke="#3e5468" stroke-width="1.5"/>
+      <text x="102" y="20" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">入力</text>
+      <line x1="208" y1="15" x2="230" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <rect x="234" y="0" width="204" height="30" rx="6" fill="#3e5468" stroke="#3e5468" stroke-width="1.5"/>
+      <text x="336" y="20" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">トークンの確率</text>
+      <line x1="442" y1="15" x2="464" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <rect x="468" y="0" width="204" height="30" rx="6" fill="#d55e00" stroke="#d55e00" stroke-width="1.5"/>
+      <text x="570" y="20" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">デコーディング</text>
+      <line x1="676" y1="15" x2="698" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <rect x="702" y="0" width="204" height="30" rx="6" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+      <text x="804" y="20" font-size="16" font-weight="400" text-anchor="middle" fill="#8a9099">座標の文字列</text>
+      <line x1="910" y1="15" x2="932" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah2)"/>
+      <rect x="936" y="0" width="204" height="30" rx="6" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+      <text x="1038" y="20" font-size="16" font-weight="400" text-anchor="middle" fill="#8a9099">座標の値</text>
+      </svg></div>
+      <div class="svgfig fig-flow"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1140 200" font-family="Noto Sans CJK JP, sans-serif">
+      <defs>
+        <filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+      </defs>
+      <text x="0" y="16" font-size="17" font-weight="700" fill="#3e5468">場面 0（640×480）</text>
+      <image href="img/scene_000_rgb.png" x="0" y="24" width="224" height="168"/>
+      <rect x="0" y="24" width="224" height="168" fill="none" stroke="#3e5468" stroke-width="1.5"/>
+      <text x="246" y="40" font-size="17" font-weight="700" fill="#3e5468">英語の指示文</text>
+      <text x="246" y="64" font-size="16" fill="#2b3038">pick up the red box</text>
+      <text x="246" y="86" font-size="16" fill="#2b3038">and place it on the blue</text>
+      <text x="246" y="108" font-size="16" fill="#2b3038">plate while avoiding the</text>
+      <text x="246" y="130" font-size="16" fill="#2b3038">green cup</text>
+      <text x="500" y="16" font-size="16" fill="#626a74">トークンの区切り：ある VLM の区切り方，85 トークン，数字は 1 桁ずつ</text>
+      <text x="500" y="40" font-size="17" font-weight="700" fill="#2b3038">1つ目</text>
+      <text x="590" y="40" font-size="20" fill="#2b3038"><tspan fill="#0072b2" font-weight="700">[(</tspan></text>
+      <text x="500" y="64" font-size="17" font-weight="700" fill="#2b3038">2つ目</text>
+      <text x="590" y="64" font-size="20" fill="#2b3038">[(<tspan fill="#0072b2" font-weight="700">2</tspan></text>
+      <text x="500" y="88" font-size="17" font-weight="700" fill="#2b3038">3つ目</text>
+      <text x="590" y="88" font-size="20" fill="#2b3038">[(2<tspan fill="#0072b2" font-weight="700">7</tspan></text>
+      <text x="500" y="112" font-size="17" font-weight="700" fill="#2b3038">4つ目</text>
+      <text x="590" y="112" font-size="20" fill="#2b3038">[(27<tspan fill="#0072b2" font-weight="700">6</tspan></text>
+      <text x="500" y="134" font-size="20" fill="#626a74">…</text>
+      <text x="500" y="152" font-size="17" font-weight="700" fill="#2b3038">85つ目</text>
+      <text x="500" y="170" font-size="16" fill="#626a74">（終わり）</text>
+      <text x="590" y="152" font-size="18" fill="#2b3038">[(276, 476, 0.492), (382, 557, 0.572),</text>
+      <text x="590" y="172" font-size="18" fill="#2b3038">(401, 695, 0.657), (386, 622, 0.602),</text>
+      <text x="590" y="192" font-size="18" fill="#2b3038">(116, 575, 0.610)]</text>
+      <text x="1057" y="146" font-size="17" text-anchor="middle" fill="#2b3038">次のページへ続く</text>
+      <line x1="980" y1="166" x2="1134" y2="166" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+      </svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">例の読み方</span><span class="h">画像と指示文から，トークンが1つずつ選ばれる．</span></div>
+      <ol class="chain">
+        <li>入力は，場面 0 の画像（640×480）と，赤い箱を青い皿に置く英語の指示文．</li>
+        <li>VLM は，答えの各位置で，語彙の全トークンについて次に来る確率の分布を出す．</li>
+        <li>greedy で，最も確率の高い1つを選び，後ろに足して，答えの終わりまで繰り返す．</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>形 1：処理の段の流れ　VLM の軌跡の書き出し　例：場面 0</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">VLM の軌跡の書き出し：1つの例で追う（2/2）</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">例</span><span class="h">場面 0 の例：選んだトークンの文字列から，座標の値まで</span></div>
+      <div class="svgfig fig-sub"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1140 30" font-family="Noto Sans CJK JP, sans-serif">
+      <defs>
+        <filter id="sh3" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+        <linearGradient id="bx3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+        <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+      </defs>
+      <rect x="0" y="0" width="204" height="30" rx="6" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+      <text x="102" y="20" font-size="16" font-weight="400" text-anchor="middle" fill="#8a9099">入力</text>
+      <line x1="208" y1="15" x2="230" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah3)"/>
+      <rect x="234" y="0" width="204" height="30" rx="6" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+      <text x="336" y="20" font-size="16" font-weight="400" text-anchor="middle" fill="#8a9099">トークンの確率</text>
+      <line x1="442" y1="15" x2="464" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah3)"/>
+      <rect x="468" y="0" width="204" height="30" rx="6" fill="#e4e9ee" stroke="#b9c0c7" stroke-width="1.5"/>
+      <text x="570" y="20" font-size="16" font-weight="400" text-anchor="middle" fill="#8a9099">デコーディング</text>
+      <line x1="676" y1="15" x2="698" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah3)"/>
+      <rect x="702" y="0" width="204" height="30" rx="6" fill="#3e5468" stroke="#3e5468" stroke-width="1.5"/>
+      <text x="804" y="20" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">座標の文字列</text>
+      <line x1="910" y1="15" x2="932" y2="15" stroke="#8a9099" stroke-width="1.5" marker-end="url(#ah3)"/>
+      <rect x="936" y="0" width="204" height="30" rx="6" fill="#3e5468" stroke="#3e5468" stroke-width="1.5"/>
+      <text x="1038" y="20" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff">座標の値</text>
+      </svg></div>
+      <div class="pair">
+        <div class="svgfig fig-flow"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 663 247" font-family="Noto Sans CJK JP, sans-serif">
+        <defs>
+          <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+        </defs>
+        <text x="0" y="16" font-size="16" fill="#626a74">前のページから</text>
+        <g opacity=".45">
+          <rect x="0" y="26" width="196" height="150" rx="10" fill="#e4e9ee" stroke="#3e5468" stroke-width="1.5"/>
+          <text x="12" y="52" font-size="16" fill="#2b3038">[(276, 476, 0.492),</text>
+          <text x="12" y="76" font-size="16" fill="#2b3038">(382, 557, 0.572),</text>
+          <text x="12" y="100" font-size="16" fill="#2b3038">(401, 695, 0.657),</text>
+          <text x="12" y="124" font-size="16" fill="#2b3038">(386, 622, 0.602),</text>
+          <text x="12" y="148" font-size="16" fill="#2b3038">(116, 575, 0.610)]</text>
+        </g>
+        <line x1="202" y1="101" x2="236" y2="101" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/>
+        <image href="img/scene_000_rgb.png" x="312" y="26" width="267" height="200"/>
+        <rect x="312" y="26" width="267" height="200" fill="none" stroke="#3e5468" stroke-width="1.5"/>
+        <rect x="410.9" y="161" width="18.8" height="15.8" fill="none" stroke="#d55e00" stroke-width="2.5"/>
+        <line x1="306" y1="26" x2="312" y2="26" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="306" y1="76" x2="312" y2="76" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="306" y1="126" x2="312" y2="126" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="306" y1="176" x2="312" y2="176" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="306" y1="226" x2="312" y2="226" stroke="#3e5468" stroke-width="1.5"/>
+        <text x="304" y="32" font-size="16" text-anchor="end" fill="#626a74">0</text>
+        <text x="304" y="82" font-size="16" text-anchor="end" fill="#626a74">250</text>
+        <text x="304" y="132" font-size="16" text-anchor="end" fill="#626a74">500</text>
+        <text x="304" y="182" font-size="16" text-anchor="end" fill="#626a74">750</text>
+        <text x="304" y="232" font-size="16" text-anchor="end" fill="#626a74">1000</text>
+        <text transform="translate(252 126) rotate(-90)" font-size="16" text-anchor="middle" fill="#2b3038">y</text>
+        <line x1="312" y1="226" x2="312" y2="232" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="378.75" y1="226" x2="378.75" y2="232" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="445.5" y1="226" x2="445.5" y2="232" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="512.25" y1="226" x2="512.25" y2="232" stroke="#3e5468" stroke-width="1.5"/>
+        <line x1="579" y1="226" x2="579" y2="232" stroke="#3e5468" stroke-width="1.5"/>
+        <text x="312" y="245" font-size="16" text-anchor="middle" fill="#626a74">0</text>
+        <text x="378.75" y="245" font-size="16" text-anchor="middle" fill="#626a74">250</text>
+        <text x="445.5" y="245" font-size="16" text-anchor="middle" fill="#626a74">500</text>
+        <text x="512.25" y="245" font-size="16" text-anchor="middle" fill="#626a74">750</text>
+        <text x="579" y="245" font-size="16" text-anchor="middle" fill="#626a74">1000</text>
+        <text x="614" y="245" font-size="16" fill="#2b3038">x</text>
+        <polyline points="385.7,121.2 414.0,137.4 419.1,165.0 415.1,150.4 343.0,141.0" fill="none" stroke="#3e5468" stroke-width="2"/>
+        <circle cx="385.7" cy="121.2" r="5" fill="#0072b2" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="414.0" cy="137.4" r="5" fill="#0072b2" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="419.1" cy="165.0" r="5" fill="#0072b2" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="415.1" cy="150.4" r="5" fill="#0072b2" stroke="#ffffff" stroke-width="1"/>
+        <circle cx="343.0" cy="141.0" r="5" fill="#0072b2" stroke="#ffffff" stroke-width="1"/>
+        <text x="378" y="116" font-size="16" font-weight="700" text-anchor="end" fill="#2b3038">1</text>
+        <text x="426" y="134" font-size="16" font-weight="700" fill="#2b3038">2</text>
+        <text x="436" y="171" font-size="16" font-weight="700" fill="#2b3038">3</text>
+        <text x="424" y="156" font-size="16" font-weight="700" fill="#2b3038">4</text>
+        <text x="334" y="145" font-size="16" font-weight="700" text-anchor="end" fill="#2b3038">5</text>
+        </svg></div>
+        <div class="stack">
+          <table>
+            <tr><th>点</th><th>x</th><th>y</th><th>d</th></tr>
+            <tr><td>1</td><td>276</td><td>476</td><td>0.492</td></tr>
+            <tr><td>2</td><td>382</td><td>557</td><td>0.572</td></tr>
+            <tr><td>3</td><td>401</td><td>695</td><td>0.657</td></tr>
+          </table>
+          <div class="rows">
+            <span class="lb">画素</span><span>x×640÷1000，y×480÷1000．</span>
+            <span class="lb k1">橙の枠</span><span>赤い箱．点 3 はその上に当たる．</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">例の読み方</span><span class="h">選んだトークンは，文字列を経て座標の値になる．</span></div>
+      <ol class="chain">
+        <li>選ばれたトークンをつなぐと，5 点の (x, y, d) の文字列になる．</li>
+        <li>文字列を読み取り，x と y（0〜1000 の相対座標），d（深さ）の数値にする．</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>形 1：処理の段の流れ　VLM の軌跡の書き出し　例：場面 0</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">VLM の軌跡の書き出し：使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">使われる場所</span><span class="h">試行 A：ある VLM の軌跡の正しさを測った</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1070 230" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+  <filter id="sh4" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+  <linearGradient id="bx4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  <marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+</defs>
+<rect x="20" y="40" width="220" height="150" rx="12" fill="url(#bx4)" stroke="#3e5468" stroke-width="2" filter="url(#sh4)"/>
+<rect x="290" y="40" width="220" height="150" rx="12" fill="url(#bx4)" stroke="#d55e00" stroke-width="3" filter="url(#sh4)"/>
+<rect x="560" y="40" width="220" height="150" rx="12" fill="url(#bx4)" stroke="#3e5468" stroke-width="2" filter="url(#sh4)"/>
+<rect x="830" y="40" width="220" height="150" rx="12" fill="url(#bx4)" stroke="#3e5468" stroke-width="2" filter="url(#sh4)"/>
+<line x1="244" y1="115" x2="286" y2="115" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah4)"/>
+<line x1="514" y1="115" x2="556" y2="115" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah4)"/>
+<line x1="784" y1="115" x2="826" y2="115" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah4)"/>
+<text x="130" y="78" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">場面を作る</text>
+<text x="130" y="108" font-size="18" text-anchor="middle" fill="#2b3038">シミュレーターで</text>
+<text x="130" y="134" font-size="18" text-anchor="middle" fill="#2b3038">画像と物の位置を保存</text>
+<text x="400" y="78" font-size="22" font-weight="700" text-anchor="middle" fill="#d55e00">軌跡の書き出し</text>
+<text x="400" y="108" font-size="18" text-anchor="middle" fill="#2b3038">画像と指示文から</text>
+<text x="400" y="134" font-size="18" text-anchor="middle" fill="#2b3038">座標の値を出す</text>
+<text x="670" y="78" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">3D に直して測る</text>
+<text x="670" y="108" font-size="18" text-anchor="middle" fill="#2b3038">x, y を画素に，d を</text>
+<text x="670" y="134" font-size="18" text-anchor="middle" fill="#2b3038">深さとみなして比べる</text>
+<text x="940" y="78" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">測った値</text>
+<text x="940" y="108" font-size="18" text-anchor="middle" fill="#2b3038">終点が皿に入るか</text>
+<text x="940" y="134" font-size="18" text-anchor="middle" fill="#2b3038">始点から箱までの距離</text>
+</svg></div>
+      <div class="keybox">測り方の中で，橙の箱のこの流れは，モデルの出した軌跡を数の値にして，物の位置と比べられる形にする段である．</div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す3つ</span></div>
+      <div class="sum3">
+        <div><span class="lb">何から何を作るか</span>画像と指示文から，軌跡の座標の値（x, y, d）を作る．</div>
+        <div><span class="lb">要になる段</span>分布から1つを選ぶ段．greedy では，同じ入力で結果が変わらない．</div>
+        <div><span class="lb">どこで</span>試行 A で，ある VLM の軌跡を測る手順の中．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 1：処理の段の流れ　VLM の軌跡の書き出し　使われる場所：試行 A</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

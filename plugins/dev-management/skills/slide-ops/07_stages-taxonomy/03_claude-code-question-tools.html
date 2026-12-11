@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 7 Claude Code で作業中に質問する3つの尋ね方</title>
+<!-- 形 7（段階や分類の全体像）-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">作業中の質問の尋ね方：3つは，2つの点で分かれる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">3つの尋ね方</span><span class="h">作業中に質問するときの3つの尋ね方を，2つの点で分ける．分けると，質問に合う尋ね方を選べる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 260" font-family="Noto Sans CJK JP, sans-serif">
+  <defs>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+    <linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  </defs>
+  <text x="0" y="20" font-size="19" font-weight="700" fill="#2b3038">縦：ファイルの読み書きや</text>
+  <text x="0" y="44" font-size="19" font-weight="700" fill="#2b3038">検索ができるか</text>
+  <text x="660" y="20" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">横：元の会話の文脈を持つか</text>
+  <text x="460" y="50" font-size="20" text-anchor="middle" fill="#2b3038">持つ</text>
+  <text x="860" y="50" font-size="20" text-anchor="middle" fill="#2b3038">持たない</text>
+  <text x="125" y="120" font-size="20" text-anchor="middle" fill="#2b3038">できる</text>
+  <text x="125" y="218" font-size="20" text-anchor="middle" fill="#2b3038">できない</text>
+  <rect x="270" y="60" width="380" height="90" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+  <text x="460" y="92" font-size="24" font-weight="700" text-anchor="middle" fill="#2b3038">/fork</text>
+  <text x="460" y="118" font-size="18" text-anchor="middle" fill="#2b3038">元の会話を複製して，新しい会話を作る</text>
+  <text x="460" y="140" font-size="18" text-anchor="middle" fill="#2b3038">検索も，ファイルの読み書きもできる</text>
+  <rect x="670" y="60" width="380" height="90" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+  <text x="860" y="92" font-size="24" font-weight="700" text-anchor="middle" fill="#2b3038">サブエージェント</text>
+  <text x="860" y="118" font-size="18" text-anchor="middle" fill="#2b3038">メインが呼ぶ，別のエージェント．</text>
+  <text x="860" y="140" font-size="18" text-anchor="middle" fill="#2b3038">検索も，ファイルの読み書きもできる</text>
+  <rect x="270" y="162" width="380" height="90" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+  <text x="460" y="194" font-size="24" font-weight="700" text-anchor="middle" fill="#2b3038">/btw</text>
+  <text x="460" y="220" font-size="18" text-anchor="middle" fill="#2b3038">文脈を持ったまま，横から短く質問する</text>
+  <text x="460" y="242" font-size="18" text-anchor="middle" fill="#2b3038">検索もファイルの読み書きもできない</text>
+  <rect x="670" y="162" width="380" height="90" rx="12" fill="#f4f6f8" stroke="#8a96a3" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="860" y="212" font-size="20" text-anchor="middle" fill="#626a74">当てはまるものが無い</text>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">2つの点</span><span class="h">2つの点は，どちらも「はい」か「いいえ」で答えられる．</span></div>
+      <div class="rows">
+        <span class="lb">横の軸</span><span>元の会話の文脈を持つか．左が「持つ」，右が「持たない」．</span>
+        <span class="lb">縦の軸</span><span>ファイルの読み書きや検索ができるか．上が「できる」，下が「できない」．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 7：段階や分類の全体像　Claude Code の質問の尋ね方</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">作業中の質問の尋ね方：3つは，文脈と読み書き・検索の有無で違う</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">同じ項目で比べる</span><span class="h">3つの尋ね方を同じ2つの項目で並べると，できることが違う．</span></div>
+      <table class="txt">
+        <tr><th>尋ね方</th><th>元の会話の文脈</th><th>ファイルの読み書き・検索</th></tr>
+        <tr><td>/btw</td><td>持つ</td><td>できない</td></tr>
+        <tr><td>/fork</td><td>持つ</td><td>できる</td></tr>
+        <tr><td>サブエージェント</td><td>持たない</td><td>できる</td></tr>
+      </table>
+      <div class="rows">
+        <span class="lb">/btw</span><span>いまの会話の文脈を持ったまま，横から短く質問する．質問と回答は，会話の履歴に入らない．</span>
+        <span class="lb">/fork</span><span>いまの会話を複製して，新しい会話を作る．そこでのやり取りは，元の会話の履歴に入らない．</span>
+        <span class="lb">サブエージェント</span><span>メインのエージェントが Agent ツールで呼ぶ，別のエージェント．元の会話の文脈は持たず，頼みの文（作業の指示文）だけを読んで始める．結果は，報告としてメインのエージェントに戻る．</span>
+      </div>
+      <div class="keybox">/btw と /fork は，どちらもやり取りが元の会話の履歴に入らない．/btw だけが，検索もファイルの読み書きもできない．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 7：段階や分類の全体像　Claude Code の質問の尋ね方</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">作業中の質問の尋ね方：検索して残す質問が当たる箇所と，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">対象の質問</span><span class="h">論文の数値を検索で確かめてから残す質問は，/fork に当たる．</span></div>
+      <div class="pair">
+        <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 600 250" font-family="Noto Sans CJK JP, sans-serif">
+  <defs>
+    <filter id="sh3" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+    <linearGradient id="bx3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+  </defs>
+  <text x="0" y="20" font-size="17" font-weight="700" fill="#2b3038">縦：ファイルの読み書きや</text>
+  <text x="0" y="42" font-size="17" font-weight="700" fill="#2b3038">検索ができるか</text>
+  <text x="375" y="20" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">横：元の会話の文脈を持つか</text>
+  <text x="265" y="48" font-size="17" text-anchor="middle" fill="#2b3038">持つ</text>
+  <text x="485" y="48" font-size="17" text-anchor="middle" fill="#2b3038">持たない</text>
+  <text x="75" y="108" font-size="17" text-anchor="middle" fill="#2b3038">できる</text>
+  <text x="75" y="208" font-size="17" text-anchor="middle" fill="#2b3038">できない</text>
+  <rect x="160" y="56" width="210" height="92" rx="10" fill="url(#bx3)" stroke="#d55e00" stroke-width="3.5" filter="url(#sh3)"/>
+  <text x="265" y="92" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">/fork</text>
+  <text x="265" y="126" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">対象の質問</text>
+  <rect x="380" y="56" width="210" height="92" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/>
+  <text x="485" y="108" font-size="19" font-weight="700" text-anchor="middle" fill="#2b3038">サブエージェント</text>
+  <rect x="160" y="156" width="210" height="92" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/>
+  <text x="265" y="208" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">/btw</text>
+  <rect x="380" y="156" width="210" height="92" rx="10" fill="#f4f6f8" stroke="#8a96a3" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="485" y="200" font-size="17" text-anchor="middle" fill="#626a74">当てはまる</text>
+  <text x="485" y="222" font-size="17" text-anchor="middle" fill="#626a74">ものが無い</text>
+</svg></div>
+        <div class="stack">
+          <div class="rows">
+            <span class="lb k1">/fork</span><span>当たる．文脈と検索で，背景をそのまま使える．</span>
+            <span class="lb">サブエージェント</span><span>迷う．文脈が無く，背景を頼みの文に全部書く．</span>
+            <span class="lb">/btw</span><span>当たらない．検索できず，数値を確かめられない．</span>
+          </div>
+          <div class="rows"><span class="lb">使われる場所</span><span>やり取りの改善案の段A（質問する）．質問の種類で使い分ける．</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何を分けたか</span>作業中に質問するときの3つの尋ね方．</div>
+        <div><span class="lb">何を基準に分けたか</span>元の会話の文脈を持つか，ファイルの読み書きや検索ができるか．</div>
+        <div><span class="lb">どこで使われるか</span>やり取りの改善案の段A（質問する）．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 7：段階や分類の全体像　Claude Code の質問の尋ね方</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

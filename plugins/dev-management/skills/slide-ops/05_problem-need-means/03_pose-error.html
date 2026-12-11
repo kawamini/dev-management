@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 5 試行 B の手先の姿勢のずれ</title>
+<!-- 形 5（問題 → 何が要るか → 何をするか）．出どころは，あるプロジェクトの2つの試行の記録 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+
+<section class="slide">
+  <div class="band">双腕ロボットの姿勢のずれ：別の PC で 3.9° 傾き，判定で止まる</div>
+  <div class="body3 lay-lr even">
+    <div class="panel">
+      <div class="phead"><span class="ptag">起きたこと</span><span class="h">別の PC で，手先が 3.9° 傾いて止まる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 560 36" font-family="Noto Sans CJK JP, sans-serif">
+        <text x="0" y="12" font-size="17" font-weight="700" fill="#2b3038">別の PC の向き（0〜5°）</text>
+        <text x="321" y="12" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">判定 0.05 rad（2.9°）</text>
+        <text x="560" y="12" font-size="17" font-weight="700" text-anchor="end" fill="#d55e00">3.9°（0.068 rad）</text>
+        <rect x="0" y="16" width="560" height="14" rx="3" fill="#e3e5e6"/>
+        <rect x="0" y="16" width="436" height="14" rx="3" fill="#d55e00"/>
+        <line x1="321" y1="15" x2="321" y2="31" stroke="#0072b2" stroke-width="3"/>
+      </svg></div>
+      <ol class="chain">
+        <li>別の PC で，コンテナを持ち上げるため，手先を初期姿勢へ動かすと，判定で止まる．</li>
+        <li>グリッパが前後に 3.9° 傾く．</li>
+        <li>原因の候補が6つあり，どれか分からないので，直す箇所を決められない．</li>
+      </ol>
+      <div class="rows">
+        <span class="lb">手首の制御</span><span>手と指の重力が残り，手首が弱い</span>
+        <span class="lb">作れない姿勢</span><span>指令した姿勢が可動範囲で作れない</span>
+        <span class="lb">判定の時機</span><span>IK の収束前に判定している</span>
+        <span class="lb">トルクの上限</span><span>上限が小さく，力が足りなくなる</span>
+        <span class="lb">点と向き</span><span>IK と判定で点・向きが違う</span>
+        <span class="lb">角度の表し方</span><span>回転の順番，成分の並び</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">比べ方の条件</span><span class="h">原因の候補を1つずつ切り分けて，比べられること．</span></div>
+      <div class="rows">
+        <span class="lb">切り分け</span><span>候補ごとに，それを調べる条件を1つだけ変え，ほかは同じに保つ．変えた1つの条件によるずれの変化だけを取り出せる．</span>
+        <span class="lb">同じ目標</span><span>変えた条件どうしで，届くと分かっている同じ目標（400 個，左右 200 ずつ）を使う．</span>
+        <span class="lb">同じ測り方</span><span>手先の位置・向きのずれと，ずれが収まるまでの時間で比べる．向きは回転の角度で測る．</span>
+      </div>
+      <div class="keybox">揃うと，候補ごとに，ずれがどれだけ変わるかを言える．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　双腕ロボットの姿勢のずれ（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">双腕ロボットの姿勢のずれ：候補を1つずつ変えて，同じ目標で比べる</div>
+  <div class="body3 lay-lr even">
+    <div class="panel">
+      <div class="phead"><span class="ptag">比べる手順</span><span class="h">1つずつ変えて，同じ目標で比べる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 600 268" font-family="Noto Sans CJK JP, sans-serif">
+        <defs>
+          <filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+          <linearGradient id="bx2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+          <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+        </defs>
+        <rect x="0" y="0" width="600" height="46" rx="10" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/>
+        <text x="300" y="29" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">同じ目標：届くと分かっている 400 個</text>
+        <path d="M300,46 V56 M93,56 H507" fill="none" stroke="#3e5468" stroke-width="2.5"/>
+        <line x1="93" y1="56" x2="93" y2="63" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <line x1="300" y1="56" x2="300" y2="63" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <line x1="507" y1="56" x2="507" y2="63" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <rect x="0" y="66" width="186" height="74" rx="10" fill="url(#bx2)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh2)"/>
+        <text x="93" y="89" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">方法 ①</text>
+        <text x="93" y="111" font-size="17" text-anchor="middle" fill="#2b3038">毎刻み微分 IK</text>
+        <text x="93" y="132" font-size="17" text-anchor="middle" fill="#2b3038">IK の結果を目標に</text>
+        <rect x="207" y="66" width="186" height="74" rx="10" fill="url(#bx2)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh2)"/>
+        <text x="300" y="89" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">方法 ②</text>
+        <text x="300" y="111" font-size="17" text-anchor="middle" fill="#2b3038">IK を使わず</text>
+        <text x="300" y="132" font-size="17" text-anchor="middle" fill="#2b3038">関節角度を目標に</text>
+        <rect x="414" y="66" width="186" height="74" rx="10" fill="url(#bx2)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh2)"/>
+        <text x="507" y="89" font-size="18" font-weight="700" text-anchor="middle" fill="#0072b2">方法 ③</text>
+        <text x="507" y="111" font-size="17" text-anchor="middle" fill="#2b3038">動かす前に IK を解く</text>
+        <text x="507" y="132" font-size="17" text-anchor="middle" fill="#2b3038">作れない姿勢は除く</text>
+        <path d="M93,140 V151 M300,140 V151 M507,140 V151 M93,151 H507" fill="none" stroke="#3e5468" stroke-width="2.5"/>
+        <line x1="300" y1="151" x2="300" y2="161" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <rect x="100" y="161" width="400" height="52" rx="10" fill="url(#bx2)" stroke="#d55e00" stroke-width="3" filter="url(#sh2)"/>
+        <text x="300" y="183" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">関節を目標へ動かす</text>
+        <text x="300" y="205" font-size="17" font-weight="700" text-anchor="middle" fill="#d55e00">条件を1つずつ変える</text>
+        <line x1="300" y1="213" x2="300" y2="229" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <rect x="100" y="229" width="400" height="36" rx="10" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/>
+        <text x="300" y="252" font-size="18" font-weight="700" text-anchor="middle" fill="#2b3038">5 秒後の手先のずれを測る</text>
+      </svg></div>
+      <div class="rows">
+        <span class="lb">重力</span><span>あり／全体で切る／腕だけ切る（手と指は残す）</span>
+        <span class="lb">stiffness</span><span>目標へ引き寄せる強さ，100〜20000</span>
+        <span class="lb">トルク上限</span><span>公式の 7 N·m と，試行 A で直した値</span>
+        <span class="lb">待つ時間</span><span>指令してから 5 秒まで</span>
+        <span class="lb">可動範囲</span><span>何もしない／中央寄せ（①）／切り詰め</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">満たし方</span><span class="h">切り分けと同じ基準の比べを，手段が満たす．</span></div>
+      <div class="rows">
+        <span class="lb">切り分け</span><span>①〜③ のそれぞれで，5つの条件を1つずつ変える．ほかの条件は試行 A のまま．</span>
+        <span class="lb">同じ目標</span><span>届くと分かっている 400 個（左右 200 ずつ，関節角度から作った姿勢）を，どの条件でも使う．</span>
+        <span class="lb">同じ測り方</span><span>5 秒後の手先の位置・向きのずれと，向きが 0.05 rad 以内に入るまでの時間で比べる．</span>
+      </div>
+      <div class="keybox">方法 ② は IK を使わない基準で，制御とシミュレーションだけのずれを測る．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　双腕ロボットの姿勢のずれ（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="band">双腕ロボットの姿勢のずれ：3.9° の原因は，手首の制御とトルクの上限の重なりと見られるまで絞れた</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">切り分けた後の傾き</span><span class="h">条件を1つずつ変えると，6つの候補が手首の制御とトルクの上限の重なりまで絞れた．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 122" font-family="Noto Sans CJK JP, sans-serif">
+        <text x="0" y="24" font-size="19" font-weight="700" fill="#2b3038">別の PC</text>
+        <text x="0" y="46" font-size="17" fill="#626a74">判定で止まった</text>
+        <rect x="270" y="10" width="780" height="30" rx="4" fill="#e3e5e6"/>
+        <rect x="270" y="10" width="663" height="30" rx="4" fill="#d55e00"/>
+        <text x="925" y="32" font-size="18" font-weight="700" text-anchor="end" fill="#ffffff">0.068 rad（3.9°）</text>
+        <text x="0" y="78" font-size="19" font-weight="700" fill="#2b3038">この PC</text>
+        <text x="0" y="100" font-size="17" fill="#626a74">腕だけ切る，4 段階の目標</text>
+        <rect x="270" y="62" width="780" height="30" rx="4" fill="#e3e5e6"/>
+        <rect x="270" y="62" width="488" height="30" rx="4" fill="#0072b2"/>
+        <rect x="758" y="62" width="68" height="30" fill="#0072b2" opacity=".45"/>
+        <text x="835" y="84" font-size="18" font-weight="700" fill="#0072b2">0.050〜0.057 rad</text>
+        <line x1="758" y1="4" x2="758" y2="98" stroke="#0072b2" stroke-width="3"/>
+        <text x="758" y="118" font-size="17" font-weight="700" text-anchor="middle" fill="#0072b2">判定 0.05 rad（2.9°）</text>
+        <text x="270" y="118" font-size="16" fill="#626a74">0</text>
+        <text x="1050" y="118" font-size="16" text-anchor="end" fill="#626a74">0.08 rad</text>
+      </svg></div>
+      <div class="rows">
+        <span class="lb">stiffness</span><span>傾きは stiffness にほぼ反比例した．</span>
+        <span class="lb">当たった候補</span><span>手首の制御と，トルクの上限の重なりと見られる．別の PC で同じかは確かめていない．</span>
+        <span class="lb">外れた候補</span><span>成分の並びの取り違えは，0.13 rad 以上のずれで，数度の傾きにはならない．</span>
+        <span class="lb">使われる場所</span><span>次の試行 C でも，外すものを1つずつ変えて比べる．</span>
+      </div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何が問題か</span>別の PC で手先が 3.9° 傾き，原因の候補が6つある．</div>
+        <div><span class="lb">何が要るか</span>候補を1つずつ切り分け，同じ基準で比べられること．</div>
+        <div><span class="lb">何をするか</span>条件を1つずつ変えて比べ，傾きが出た候補と外れた候補を分ける．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　双腕ロボットの姿勢のずれ（試行 A・試行 B）</span><span class="pg"></span></div>
+</section>
+
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

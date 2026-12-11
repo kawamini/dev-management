@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 5 agentic robots の研究の分け方</title>
+<!-- 形 5（問題 → 何が要るか → 何をするか）．骨組みは 00_skeleton.html．出どころは Read_thesis の Towards_Agentic_Robots の 01・02 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">agentic robots の研究の分け方：部分ごとの研究には，つなぐ見方が要る</div>
+  <div class="body3 lay-lr even">
+    <div class="panel">
+      <div class="phead"><span class="ptag">分かれて起きること</span><span class="h">分かれた研究では，判断の場所と効き先が言えなくなる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 600 262" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><text x="0" y="18" font-size="18" font-weight="700" fill="#3e5468">例：引き出しから物を取り出す</text><rect x="0" y="34" width="170" height="66" rx="10" fill="url(#bx)" stroke="#d55e00" stroke-width="3" filter="url(#sh)"/><text x="85" y="60" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">判断</text><text x="85" y="86" font-size="17" text-anchor="middle" fill="#2b3038">次の動作を選ぶ</text><rect x="215" y="34" width="170" height="66" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="300" y="60" font-size="18" font-weight="700" text-anchor="middle" fill="#3e5468">実行</text><text x="300" y="86" font-size="17" text-anchor="middle" fill="#2b3038">引き出しを開ける</text><rect x="430" y="34" width="170" height="66" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="515" y="60" font-size="18" font-weight="700" text-anchor="middle" fill="#3e5468">観測</text><text x="515" y="86" font-size="17" text-anchor="middle" fill="#2b3038">開いたかを見る</text><line x1="170" y1="67" x2="215" y2="67" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><line x1="385" y1="67" x2="430" y2="67" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><polyline points="515,100 515,122 85,122 85,102" fill="none" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/><text x="300" y="144" font-size="17" text-anchor="middle" fill="#2b3038">結果を見て，次の判断へ戻る</text><text x="0" y="178" font-size="18" font-weight="700" fill="#3e5468">別々に研究される流れ</text><rect x="0" y="190" width="124" height="64" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="62" y="228" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">モデルの学習</text><rect x="159" y="190" width="124" height="64" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="221" y="228" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">データの取得</text><rect x="318" y="190" width="124" height="64" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="380" y="228" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">環境の構築</text><rect x="476" y="190" width="124" height="64" rx="10" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/><text x="538" y="216" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">実行時の</text><text x="538" y="240" font-size="17" font-weight="700" text-anchor="middle" fill="#2b3038">システム設計</text><text x="141.5" y="231" font-size="24" font-weight="700" text-anchor="middle" fill="#d55e00">？</text><text x="300.5" y="231" font-size="24" font-weight="700" text-anchor="middle" fill="#d55e00">？</text><text x="459" y="231" font-size="24" font-weight="700" text-anchor="middle" fill="#d55e00">？</text></svg></div>
+      <ol class="chain"><li>agentic robots の研究は，部分ごとに別々に進んでいる．</li><li>部分どうしは，1つのロボットの中で互いに影響し合うのに，つなぐ共通の見方が無い．</li><li>次の動作を選ぶ判断が，どこで行われ，ほかの部分にどう効くかを言えない．</li></ol>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">必要な見方</span><span class="h">部分ごとの役割を区別し，部分どうしが一緒にどう働くかも説明できる必要がある．</span></div>
+      <div class="rows"><span class="lb">役割の区別</span><span>研究を，システムのどの部分の仕事かで区別して言えること．次の動作を選ぶ判断が，どの部分で働くかも言える．</span><span class="lb k2">一緒の働き</span><span>部分どうしが1つのシステムの中でどう働くかを言えること．判断がほかにどう効くかも含む．</span></div>
+      <div class="keybox">agentic robots（論文の定義）：観測と実行のフィードバックを使って，作業を自律的に計画し，調整するロボットのシステム．</div>
+      <div class="note">出どころ：論文の Section 3.1（閲読ガイド 02 §1）．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　agentic robots の研究の分け方</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">agentic robots の研究の分け方：研究を4つの領域に分け，領域どうしを矢印で結ぶ</div>
+  <div class="body3 lay-lr even">
+    <div class="panel">
+      <div class="phead"><span class="ptag">4つの領域</span><span class="h">領域どうしは，1つの輪をなしてつながる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 600 242" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ahb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0072b2"/></marker></defs><rect x="10" y="0" width="210" height="70" rx="10" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="115" y="42" font-size="19" font-weight="700" text-anchor="middle" fill="#3e5468">モデル（Model）</text><rect x="380" y="0" width="210" height="70" rx="10" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="485" y="42" font-size="19" font-weight="700" text-anchor="middle" fill="#3e5468">データ（Data）</text><rect x="10" y="170" width="210" height="70" rx="10" fill="url(#bx2)" stroke="#d55e00" stroke-width="3" filter="url(#sh2)"/><text x="115" y="212" font-size="19" font-weight="700" text-anchor="middle" fill="#d55e00">ハーネス（Harness）</text><rect x="380" y="170" width="210" height="70" rx="10" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="485" y="212" font-size="19" font-weight="700" text-anchor="middle" fill="#3e5468">環境（Environment）</text><line x1="115" y1="168" x2="115" y2="74" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb2)"/><text x="127" y="126" font-size="17" fill="#2b3038">計画と道具の利用</text><line x1="485" y1="168" x2="485" y2="74" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb2)"/><text x="473" y="126" font-size="17" text-anchor="end" fill="#2b3038">やりとりを記録</text><line x1="378" y1="34" x2="222" y2="34" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb2)"/><text x="300" y="26" font-size="17" text-anchor="middle" fill="#2b3038">経験から学ぶ</text><line x1="222" y1="192" x2="378" y2="192" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb2)"/><text x="300" y="184" font-size="17" text-anchor="middle" fill="#2b3038">作業を実行</text><line x1="378" y1="224" x2="222" y2="224" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb2)"/><text x="300" y="240" font-size="17" text-anchor="middle" fill="#2b3038">結果が返る</text></svg></div>
+      <div class="rows"><span class="lb">ハーネス</span><span>エージェントとしての能力を，ロボットが使えるようにするソフトウェア．</span><span class="lb">言い換え</span><span>エージェントの判断が，実際のロボットの上で働くようにするソフトウェア．</span><span class="lb">含むもの</span><span>メモリと実行の結果を使い，進み具合を見張り，失敗から回復する仕組み．</span></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">満たし方</span><span class="h">2つの要るものを，それぞれ満たす．</span></div>
+      <div class="rows"><span class="lb">役割の区別</span><span>各領域は，エージェントの果たす働きで区切ってある．研究は，その働きに当たる領域のすべてに入る．</span><span class="lb k2">一緒の働き</span><span>領域どうしを矢印で結び，1つの輪にする．</span></div>
+      <div class="rows"><span class="lb">モデル（Model）</span><span>エージェントは何を学び，理解し，決め，制御すべきか</span><span class="lb">データ（Data）</span><span>どう集め，ラベルを付け，整えるべきか</span><span class="lb">環境（Environment）</span><span>どんな世界・タスク・テストを作るべきか</span><span class="lb k1">ハーネス（Harness）</span><span>能力をどう組み合わせ，失敗から立て直し，育てていくべきか</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　agentic robots の研究の分け方</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">agentic robots の研究の分け方：同じ例で，判断の場所が言えるようになる</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">同じ例の変化</span><span class="h">判断の場所は言えなかったが，ハーネスの中と言え，どの領域に効くかを矢印でたどれる．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 4 1100 232" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh3" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker><marker id="ahb3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0072b2"/></marker></defs><text x="0" y="18" font-size="19" font-weight="700" fill="#3e5468">例：引き出しから物を取り出す</text><rect x="40" y="30" width="380" height="74" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/><text x="230" y="56" font-size="20" font-weight="700" text-anchor="middle" fill="#3e5468">モデル（Model）</text><text x="230" y="88" font-size="17" text-anchor="middle" fill="#2b3038">判断に使う（LLM や VLM など）</text><rect x="680" y="30" width="380" height="74" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/><text x="870" y="56" font-size="20" font-weight="700" text-anchor="middle" fill="#3e5468">データ（Data）</text><text x="870" y="88" font-size="17" text-anchor="middle" fill="#2b3038">記録された，やりとりの経験</text><rect x="40" y="140" width="380" height="96" rx="10" fill="url(#bx3)" stroke="#d55e00" stroke-width="3" filter="url(#sh3)"/><text x="230" y="164" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">ハーネス（Harness）</text><rect x="56" y="174" width="160" height="52" rx="8" fill="#ffffff" stroke="#d55e00" stroke-width="2.5"/><text x="136" y="194" font-size="18" font-weight="700" text-anchor="middle" fill="#d55e00">判断</text><text x="136" y="217" font-size="17" text-anchor="middle" fill="#2b3038">次の動作を選ぶ</text><rect x="256" y="174" width="148" height="52" rx="8" fill="#ffffff" stroke="#3e5468" stroke-width="2"/><text x="330" y="194" font-size="18" font-weight="700" text-anchor="middle" fill="#3e5468">観測</text><text x="330" y="217" font-size="17" text-anchor="middle" fill="#2b3038">開いたかを見る</text><line x1="216" y1="200" x2="256" y2="200" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/><rect x="680" y="140" width="380" height="96" rx="10" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/><text x="870" y="164" font-size="20" font-weight="700" text-anchor="middle" fill="#3e5468">環境（Environment）</text><text x="870" y="200" font-size="17" text-anchor="middle" fill="#2b3038">引き出しを開け，物を取り出す</text><text x="870" y="222" font-size="17" text-anchor="middle" fill="#2b3038">取り出した物を，机に置く</text><line x1="230" y1="138" x2="230" y2="108" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb3)"/><text x="242" y="128" font-size="17" fill="#2b3038">計画と道具の利用</text><line x1="870" y1="138" x2="870" y2="108" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb3)"/><text x="858" y="128" font-size="17" text-anchor="end" fill="#2b3038">やりとりを記録</text><line x1="678" y1="60" x2="422" y2="60" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb3)"/><text x="550" y="52" font-size="17" text-anchor="middle" fill="#2b3038">経験から学ぶ</text><line x1="422" y1="178" x2="678" y2="178" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb3)"/><text x="550" y="170" font-size="17" text-anchor="middle" fill="#2b3038">作業を実行</text><line x1="678" y1="226" x2="422" y2="226" stroke="#0072b2" stroke-width="2.5" marker-end="url(#ahb3)"/><text x="550" y="218" font-size="17" text-anchor="middle" fill="#2b3038">結果が返る</text></svg></div>
+      <div class="rows"><span class="lb">使われる場所</span><span>この閲読ガイドの全体で使う．03〜07 の章は，4つの領域ごとに分けてある．</span></div>
+      <div class="note">根拠：論文のハーネスの図の中央に，判断と割り当て（Decision &amp; Dispatch）の段がある．</div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何が問題か</span>判断の場所と効き先が言えない．</div>
+        <div><span class="lb">何が要るか</span>役割の区別と，部分どうしの働き．</div>
+        <div><span class="lb">何をするか</span>4つの領域に分け，矢印で結ぶ．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 5：問題 → 何が要るか → 何をするか　同じ例の変化と，使われる場所</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

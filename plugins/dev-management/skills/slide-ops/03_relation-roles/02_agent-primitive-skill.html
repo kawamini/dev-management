@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 3 コーディングエージェント・プリミティブ・スキル</title>
+<!-- 形 3（複数の部品や役の関係と役割分担）．見方は ../README.md -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">コーディングエージェント，プリミティブ（部品），スキル：登場するものと関係</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">関係</span><span class="h">コーディングエージェントは，スキルを読んでから，プリミティブ（部品）を呼ぶプログラムを書く．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 10 1100 214" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs>
+<g transform="translate(0,-10)">
+<rect x="10" y="30" width="250" height="140" rx="12" fill="url(#bx)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh)"/>
+<text x="135" y="60" font-size="20" font-weight="700" text-anchor="middle" fill="#0072b2">プリミティブ（部品）</text>
+<text x="135" y="82" font-size="16" text-anchor="middle" fill="#626a74">primitive</text>
+<text x="135" y="112" font-size="17" text-anchor="middle" fill="#2b3038">navigate_to_pose</text>
+<text x="135" y="136" font-size="17" text-anchor="middle" fill="#2b3038">sample_grasp_pose</text>
+<text x="135" y="160" font-size="17" text-anchor="middle" fill="#2b3038">grasp_object</text>
+<rect x="425" y="30" width="250" height="140" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2.5" filter="url(#sh)"/>
+<text x="550" y="58" font-size="20" font-weight="700" text-anchor="middle" fill="#3e5468">コーディング</text>
+<text x="550" y="80" font-size="20" font-weight="700" text-anchor="middle" fill="#3e5468">エージェント</text>
+<text x="550" y="100" font-size="16" text-anchor="middle" fill="#626a74">coding agent</text>
+<text x="550" y="124" font-size="17" text-anchor="middle" fill="#2b3038">書いて実行し，</text>
+<text x="550" y="148" font-size="17" text-anchor="middle" fill="#2b3038">記録を見て直す</text>
+<rect x="840" y="30" width="250" height="140" rx="12" fill="url(#bx)" stroke="#d55e00" stroke-width="2.5" filter="url(#sh)"/>
+<text x="965" y="58" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">スキル</text>
+<text x="965" y="80" font-size="16" text-anchor="middle" fill="#626a74">skill</text>
+<text x="965" y="110" font-size="17" text-anchor="middle" fill="#2b3038">失敗の特徴</text>
+<text x="965" y="134" font-size="17" text-anchor="middle" fill="#2b3038">使う条件</text>
+<text x="965" y="158" font-size="17" text-anchor="middle" fill="#2b3038">直し方</text>
+<line x1="425" y1="84" x2="264" y2="84" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="343" y="58" font-size="16" text-anchor="middle" fill="#2b3038">呼ぶ</text>
+<text x="343" y="78" font-size="16" text-anchor="middle" fill="#2b3038">座標などを渡す</text>
+<line x1="264" y1="124" x2="425" y2="124" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="343" y="146" font-size="16" text-anchor="middle" fill="#2b3038">返す：成功か</text>
+<text x="343" y="166" font-size="16" text-anchor="middle" fill="#2b3038">PLANNING_ERROR</text>
+<line x1="840" y1="84" x2="678" y2="84" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="758" y="58" font-size="16" text-anchor="middle" fill="#2b3038">読む</text>
+<text x="758" y="78" font-size="16" text-anchor="middle" fill="#2b3038">入力に入る</text>
+<line x1="675" y1="124" x2="838" y2="124" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="757" y="146" font-size="16" text-anchor="middle" fill="#2b3038">書き足す</text>
+<text x="757" y="166" font-size="16" text-anchor="middle" fill="#2b3038">確かめた直し方</text>
+<path d="M965,170 L965,186 L135,186 L135,174" fill="none" stroke="#3e5468" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#ah)"/>
+<text x="150" y="210" font-size="16" fill="#2b3038">スキルは，プリミティブについて書いた文章（呼ばれない）</text>
+</g>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">それぞれ</span><span class="h">3つは，何でできていて，誰が作り，どう使われるかが違う．</span></div>
+      <div class="rows">
+        <span class="lb">コーディングエージェント</span><span>LLM が，プログラムを書き，実行し，記録を見て直す．作業ごとに1体呼ばれ，論文はアクター（actor）と呼ぶ．以下，エージェントと書く．</span>
+        <span class="lb k2">プリミティブ（部品）</span><span>人が用意し，固定した，ロボットに呼ばせる命令．名前と渡す値が決まっている．</span>
+        <span class="lb k1">スキル</span><span>プリミティブ（部品）について書かれた文章．失敗の特徴と直し方を書き，エージェントが作って入力に読み込む．実行はされない．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 3：複数の部品や役の関係と役割分担　コーディングエージェント，プリミティブ（部品），スキル</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">コーディングエージェント，プリミティブ（部品），スキル：1つの場面で追う（1/2）</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">場面</span><span class="h">シミュレーション BEHAVIOR-1K（家の中で物を拾う）の，赤いラジオを拾う作業</span></div>
+      <div class="svgfig fig-flow"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 230" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><rect x="0" y="0" width="1100" height="70" rx="8" fill="#e7ebef"/><rect x="0" y="86" width="1100" height="70" rx="8" fill="#e3eef6"/><rect x="0" y="160" width="1100" height="70" rx="8" fill="#f8ece3"/><rect x="0" y="0" width="150" height="70" rx="8" fill="#3e5468"/><text x="75" y="29" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">コーディング</text><text x="75" y="51" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">エージェント</text><rect x="0" y="86" width="150" height="70" rx="8" fill="#0072b2"/><text x="75" y="115" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">プリミティブ</text><text x="75" y="137" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">（部品）</text><rect x="0" y="160" width="150" height="70" rx="8" fill="#d55e00"/><text x="75" y="202" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">スキル</text><rect x="170" y="6" width="320" height="58" rx="8" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="330" y="30" font-size="18" text-anchor="middle" fill="#2b3038">近い目標 3 つを</text><text x="330" y="52" font-size="18" text-anchor="middle" fill="#2b3038">navigate_to_pose へ</text><rect x="600" y="6" width="320" height="58" rx="8" fill="url(#bx2)" stroke="#3e5468" stroke-width="2" filter="url(#sh2)"/><text x="760" y="30" font-size="18" text-anchor="middle" fill="#2b3038">記録から，目標が</text><text x="760" y="52" font-size="18" text-anchor="middle" fill="#2b3038">余白の中と分かる</text><rect x="600" y="92" width="320" height="58" rx="8" fill="url(#bx2)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh2)"/><text x="760" y="116" font-size="18" text-anchor="middle" fill="#2b3038">3 つとも</text><text x="760" y="138" font-size="18" text-anchor="middle" fill="#2b3038">PLANNING_ERROR</text><rect x="170" y="166" width="320" height="58" rx="8" fill="url(#bx2)" stroke="#d55e00" stroke-width="2" stroke-dasharray="6 4" filter="url(#sh2)"/><text x="330" y="201" font-size="18" text-anchor="middle" fill="#2b3038">前の作業までのスキルの文章</text><line x1="330" y1="166" x2="330" y2="66" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><text x="336" y="122" font-size="18" fill="#2b3038">読む</text><line x1="490" y1="48" x2="600" y2="110" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><text x="520" y="85" font-size="18" text-anchor="end" fill="#2b3038">呼ぶ</text><line x1="760" y1="92" x2="760" y2="66" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><text x="766" y="82" font-size="18" fill="#2b3038">返り値と記録</text><line x1="920" y1="35.0" x2="1090" y2="35.0" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah2)"/><text x="1070" y="24" font-size="18" text-anchor="end" fill="#2b3038">次のページへ続く</text></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">場面の読み方</span><span class="h">返り値と記録から，失敗の場所を突き止める．</span></div>
+      <ol class="chain">
+        <li>前の作業までのスキルを入力に入れ，近い目標 3 つを navigate_to_pose に渡すプログラムを書く．navigate_to_pose は，ぶつからない道筋で台車を動かすプリミティブ（部品）である．</li>
+        <li>navigate_to_pose が 3 つとも PLANNING_ERROR（計画の失敗）を返す．目標は，テーブルの余白の中にある．</li>
+        <li>記録から，目標がテーブルの端から約 20 cm 以内と分かる．</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>形 3：複数の部品や役の関係と役割分担　コーディングエージェント，プリミティブ（部品），スキル</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">コーディングエージェント，プリミティブ（部品），スキル：1つの場面で追う（2/2）</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">場面</span><span class="h">同じ作業の続き：向きを変えた目標での移動</span></div>
+      <div class="svgfig fig-flow"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 230" font-family="Noto Sans CJK JP, sans-serif"><defs><filter id="sh3" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter><linearGradient id="bx3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker></defs><rect x="0" y="0" width="1100" height="70" rx="8" fill="#e7ebef"/><rect x="0" y="86" width="1100" height="70" rx="8" fill="#e3eef6"/><rect x="0" y="160" width="1100" height="70" rx="8" fill="#f8ece3"/><rect x="0" y="0" width="150" height="70" rx="8" fill="#3e5468"/><text x="75" y="29" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">コーディング</text><text x="75" y="51" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">エージェント</text><rect x="0" y="86" width="150" height="70" rx="8" fill="#0072b2"/><text x="75" y="115" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">プリミティブ</text><text x="75" y="137" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">（部品）</text><rect x="0" y="160" width="150" height="70" rx="8" fill="#d55e00"/><text x="75" y="202" font-size="18" text-anchor="middle" font-weight="700" fill="#ffffff">スキル</text><g opacity=".45"><rect x="170" y="6" width="260" height="58" rx="8" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/><text x="300" y="30" font-size="18" text-anchor="middle" fill="#2b3038">記録から，目標が</text><text x="300" y="52" font-size="18" text-anchor="middle" fill="#2b3038">余白の中と分かる</text></g><text x="170" y="84" font-size="17" fill="#626a74">前のページから</text><line x1="430" y1="35" x2="500" y2="35" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/><rect x="500" y="6" width="260" height="58" rx="8" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/><text x="630" y="30" font-size="18" text-anchor="middle" fill="#2b3038">5 通りの向きで</text><text x="630" y="52" font-size="18" text-anchor="middle" fill="#2b3038">目標を書く</text><line x1="630" y1="66" x2="630" y2="90" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/><text x="638" y="82" font-size="18" fill="#2b3038">呼ぶ</text><rect x="500" y="92" width="260" height="58" rx="8" fill="url(#bx3)" stroke="#0072b2" stroke-width="2.5" filter="url(#sh3)"/><text x="630" y="116" font-size="18" text-anchor="middle" fill="#2b3038">180° の目標で道筋</text><text x="630" y="138" font-size="18" text-anchor="middle" fill="#2b3038">0.22 m まで近づく</text><line x1="760" y1="116" x2="830" y2="46" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/><text x="802" y="94" font-size="18" fill="#2b3038">返り値：成功</text><rect x="830" y="6" width="260" height="58" rx="8" fill="url(#bx3)" stroke="#3e5468" stroke-width="2" filter="url(#sh3)"/><text x="960" y="30" font-size="18" text-anchor="middle" fill="#2b3038">成功を確かめ，</text><text x="960" y="52" font-size="18" text-anchor="middle" fill="#2b3038">直し方を書き出す</text><line x1="960" y1="66" x2="960" y2="164" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah3)"/><text x="968" y="125" font-size="18" fill="#2b3038">書き足す</text><rect x="830" y="166" width="260" height="58" rx="8" fill="url(#bx3)" stroke="#d55e00" stroke-width="2.5" filter="url(#sh3)"/><text x="960" y="190" font-size="18" text-anchor="middle" fill="#2b3038">Multi-Angle</text><text x="960" y="212" font-size="18" text-anchor="middle" fill="#2b3038">Approach が入る</text></svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">場面の読み方</span><span class="h">確かめた直し方を，スキルに書き足す．</span></div>
+      <ol class="chain from-4">
+        <li>5 通りの向きで目標を試し，180° の目標で道筋が見つかる．ロボットは 1.45 m を一度に動き，ラジオから 0.22 m に着く．</li>
+        <li>直し方が Multi-Angle Approach（向きを変えて近づく）としてスキルに書き足され，次の作業で読める．</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>形 3：複数の部品や役の関係と役割分担　コーディングエージェント，プリミティブ（部品），スキル</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">コーディングエージェント，プリミティブ（部品），スキル：取り違えやすい点と，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">取り違えやすい点</span><span class="h">プリミティブ（部品）とスキルは，どちらもプログラムを書くときに使うが，ロボットを動かすのは，呼ばれるプリミティブ（部品）である．</span></div>
+      <div class="vs">
+        <div class="card"><h4 class="k2">プリミティブ（部品）</h4>名前と渡す値が決まった命令．人が用意し，固定する．<br><b>呼ばれると，ロボットを実際に動かす．</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k1">スキル</h4>失敗と直し方を書いた文章．エージェントが作る．<br><b>読まれると，次に書くプログラムの中身を変える．実行はされない．</b></div>
+      </div>
+      <div class="rows"><span class="lb">使われる場所</span><span>論文の手法 ASPIRE の反復デバッグ（記録を見て直す）の中で，エージェントがスキルを読み，プリミティブ（部品）を呼ぶプログラムを書く．確かめた直し方が，スキルとして入る．</span></div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり</span></div>
+      <div class="sum3">
+        <div><span class="lb">何と何が登場するか</span>コーディングエージェント，プリミティブ（部品），スキル．</div>
+        <div><span class="lb">どれがどれに何をするか</span>スキルを読み，プリミティブ（部品）を呼ぶプログラムを書く．</div>
+        <div><span class="lb">どこで使われるか</span>ASPIRE の反復デバッグの中．直し方は，次の作業で読まれる．</div>
+      </div>
+      <div class="note">出どころ：論文の Figure 1（p.2），Section 2（p.3），Figure 2（p.4），Section 2.1（p.4〜6），Figure 3（p.5），Section 2.2（p.6）．</div>
+    </div>
+  </div>
+  <div class="foot"><span>形 3：複数の部品や役の関係と役割分担　コーディングエージェント，プリミティブ（部品），スキル</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>

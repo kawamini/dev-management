@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""スライドの各ページを画像にする（確かめ用）。
+
+使い方：python3 tools/shoot.py <形のフォルダ>/<ファイル>.html [...]
+画像は、エージェントが確かめるためのもので、ユーザーは見ない。置き場は次のとおり。
+- 試行の report/ の中の HTML：その試行の outputs/shots/<ファイル名>/p<番号>.png（Git に入らない）
+- それ以外（形のフォルダの例など）：HTML と同じフォルダの shots/<ファイル名>/p<番号>.png（.gitignore で外す）
+
+数式の描画と、語のかたまりの境目で折り返す処理が終わるのを待ってから撮る。
+そのため、ブラウザで開いたときと同じ位置で改行される。
+"""
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _gecko import Browser
+
+
+def shots_dir(html, name):
+    d = os.path.dirname(html)
+    if os.path.basename(d) == "report" and os.path.basename(os.path.dirname(os.path.dirname(d))) == "trials":
+        return os.path.join(os.path.dirname(d), "outputs", "shots", name)
+    return os.path.join(d, "shots", name)
+
+
+def main(paths):
+    b = Browser()
+    try:
+        for p in paths:
+            html = os.path.realpath(p)
+            name = os.path.splitext(os.path.basename(html))[0]
+            out = shots_dir(html, name)
+            os.makedirs(out, exist_ok=True)
+            for f in os.listdir(out):
+                if re.fullmatch(r"p\d+\.png", f):
+                    os.remove(os.path.join(out, f))
+            n = b.open_deck(html)
+            for k in range(1, n + 1):
+                b.show(k)
+                open(os.path.join(out, f"p{k}.png"), "wb").write(b.screenshot())
+            print(f"{n} ページ：{out}")
+    finally:
+        b.close()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

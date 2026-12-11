@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形 2 学習率</title>
+<!-- 形 2（設定の値と，その値にした理由）．見方は ../README.md -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../common/slides.css">
+</head>
+<body>
+<div id="deck">
+<section class="slide">
+  <div class="band">学習率（learning rate）：1回の更新で動く量を決める値</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">効く場所</span><span class="h">学習率は，1回の更新でパラメータを動かす量を決める．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 230" font-family="Noto Sans CJK JP, sans-serif">
+<defs>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#2b3038" flood-opacity=".16"/></filter>
+<linearGradient id="bx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e9ee"/></linearGradient>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3e5468"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d55e00"/></marker>
+</defs>
+<rect x="0" y="62" width="230" height="96" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="115" y="102" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">パラメータ θ</text>
+<text x="115" y="134" font-size="20" text-anchor="middle" fill="#626a74">いまの値</text>
+<rect x="290" y="62" width="230" height="96" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="405" y="102" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">勾配を求める</text>
+<text x="405" y="134" font-size="20" text-anchor="middle" fill="#626a74">損失を θ で微分</text>
+<rect x="580" y="62" width="230" height="96" rx="12" fill="url(#bx)" stroke="#3e5468" stroke-width="2" filter="url(#sh)"/>
+<text x="695" y="102" font-size="22" font-weight="700" text-anchor="middle" fill="#2b3038">更新の向き</text>
+<text x="695" y="134" font-size="20" text-anchor="middle" fill="#626a74">Adam が作る</text>
+<rect x="870" y="62" width="230" height="96" rx="12" fill="url(#bx)" stroke="#d55e00" stroke-width="3" filter="url(#sh)"/>
+<text x="985" y="102" font-size="22" font-weight="700" text-anchor="middle" fill="#d55e00">θ を動かす</text>
+<text x="985" y="134" font-size="20" text-anchor="middle" fill="#d55e00">θ − 学習率 × 向き</text>
+<line x1="234" y1="110" x2="286" y2="110" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="524" y1="110" x2="576" y2="110" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<line x1="814" y1="110" x2="866" y2="110" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="1070" y="34" font-size="20" font-weight="700" text-anchor="end" fill="#d55e00">学習率：1e-3（試行 A）</text>
+<line x1="985" y1="42" x2="985" y2="59" stroke="#d55e00" stroke-width="2.5" marker-end="url(#ahc)"/>
+<path d="M 985 158 L 985 188 L 115 188 L 115 158" fill="none" stroke="#3e5468" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="550" y="218" font-size="20" text-anchor="middle" fill="#2b3038">この更新を 20,000 回くり返す</text>
+</svg></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">値の意味</span><span class="h">パラメータが動く量は，学習率に向きを掛けたものである．</span></div>
+      <div class="rows">
+        <span class="lb">何の値か</span><span>1回の更新で，向きに掛けて，パラメータを動かす量を決める値．</span>
+        <span class="lb">いまの値</span><span>1e-3（試行 A は Adam で学習する）．</span>
+        <span class="lb">大きくすると</span><span>1回で大きく動くが，行き過ぎて発散することがある．</span>
+        <span class="lb">小さくすると</span><span>1回で動く量が小さく，学習が遅くなる．</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 2：設定の値と，その値にした理由　学習率</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">学習率：値を変えると何が変わるか</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">変えたとき</span><span class="h">学習率が大きいと行き過ぎて発散し，小さいと最小の点に近づくのが遅い．</span></div>
+      <div class="svgfig fig-main"><svg preserveAspectRatio="xMidYMin meet" viewBox="0 0 1100 220" font-family="Noto Sans CJK JP, sans-serif">
+<text x="170" y="20" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">0.05（小さい）</text>
+<line x1="50" y1="40" x2="50" y2="172" stroke="#2b3038"/>
+<line x1="50" y1="174" x2="312" y2="174" stroke="#2b3038"/>
+<line x1="50" y1="112" x2="312" y2="112" stroke="#b9c0c7" stroke-dasharray="5 4"/>
+<text x="312" y="131" font-size="16" text-anchor="end" fill="#3e5468">最小の点 x=0</text>
+<text transform="rotate(-90 6 112)" x="6" y="112" font-size="17" text-anchor="middle" fill="#2b3038">パラメータ x</text>
+<text x="42" y="96" font-size="18" text-anchor="end" fill="#626a74">1</text>
+<text x="42" y="140" font-size="18" text-anchor="end" fill="#626a74">−1</text>
+<text x="70" y="192" font-size="18" text-anchor="middle" fill="#626a74">0</text>
+<text x="116" y="192" font-size="18" text-anchor="middle" fill="#626a74">1</text>
+<text x="162" y="192" font-size="18" text-anchor="middle" fill="#626a74">2</text>
+<text x="208" y="192" font-size="18" text-anchor="middle" fill="#626a74">3</text>
+<text x="254" y="192" font-size="18" text-anchor="middle" fill="#626a74">4</text>
+<text x="300" y="192" font-size="18" text-anchor="middle" fill="#626a74">5</text>
+<text x="180" y="214" font-size="18" text-anchor="middle" fill="#2b3038">更新の回数 k</text>
+<polyline points="70.0,90.0 116.0,92.2 162.0,94.2 208.0,96.0 254.0,97.6 300.0,99.0" fill="none" stroke="#3e5468" stroke-width="3"/>
+<circle cx="70.0" cy="90.0" r="5" fill="#3e5468"/>
+<circle cx="116.0" cy="92.2" r="5" fill="#3e5468"/>
+<circle cx="162.0" cy="94.2" r="5" fill="#3e5468"/>
+<circle cx="208.0" cy="96.0" r="5" fill="#3e5468"/>
+<circle cx="254.0" cy="97.6" r="5" fill="#3e5468"/>
+<circle cx="300.0" cy="99.0" r="5" fill="#3e5468"/>
+<text x="310.0" y="105.0" font-size="18" font-weight="700" fill="#3e5468">0.590</text>
+<text x="530" y="20" font-size="20" font-weight="700" text-anchor="middle" fill="#d55e00">0.3（ほどよい値）</text>
+<line x1="410" y1="40" x2="410" y2="172" stroke="#2b3038"/>
+<line x1="410" y1="174" x2="672" y2="174" stroke="#2b3038"/>
+<line x1="410" y1="112" x2="672" y2="112" stroke="#b9c0c7" stroke-dasharray="5 4"/>
+<text transform="rotate(-90 366 112)" x="366" y="112" font-size="17" text-anchor="middle" fill="#2b3038">パラメータ x</text>
+<text x="402" y="96" font-size="18" text-anchor="end" fill="#626a74">1</text>
+<text x="402" y="140" font-size="18" text-anchor="end" fill="#626a74">−1</text>
+<text x="430" y="192" font-size="18" text-anchor="middle" fill="#626a74">0</text>
+<text x="476" y="192" font-size="18" text-anchor="middle" fill="#626a74">1</text>
+<text x="522" y="192" font-size="18" text-anchor="middle" fill="#626a74">2</text>
+<text x="568" y="192" font-size="18" text-anchor="middle" fill="#626a74">3</text>
+<text x="614" y="192" font-size="18" text-anchor="middle" fill="#626a74">4</text>
+<text x="660" y="192" font-size="18" text-anchor="middle" fill="#626a74">5</text>
+<text x="540" y="214" font-size="18" text-anchor="middle" fill="#2b3038">更新の回数 k</text>
+<polyline points="430.0,90.0 476.0,103.2 522.0,108.5 568.0,110.6 614.0,111.4 660.0,111.8" fill="none" stroke="#d55e00" stroke-width="3"/>
+<circle cx="430.0" cy="90.0" r="5" fill="#d55e00"/>
+<circle cx="476.0" cy="103.2" r="5" fill="#d55e00"/>
+<circle cx="522.0" cy="108.5" r="5" fill="#d55e00"/>
+<circle cx="568.0" cy="110.6" r="5" fill="#d55e00"/>
+<circle cx="614.0" cy="111.4" r="5" fill="#d55e00"/>
+<circle cx="660.0" cy="111.8" r="5" fill="#d55e00"/>
+<text x="670.0" y="117.8" font-size="18" font-weight="700" fill="#d55e00">0.010</text>
+<text x="890" y="20" font-size="20" font-weight="700" text-anchor="middle" fill="#2b3038">1.1（大きい）</text>
+<line x1="770" y1="40" x2="770" y2="172" stroke="#2b3038"/>
+<line x1="770" y1="174" x2="1032" y2="174" stroke="#2b3038"/>
+<line x1="770" y1="112" x2="1032" y2="112" stroke="#b9c0c7" stroke-dasharray="5 4"/>
+<text transform="rotate(-90 726 112)" x="726" y="112" font-size="17" text-anchor="middle" fill="#2b3038">パラメータ x</text>
+<text x="762" y="96" font-size="18" text-anchor="end" fill="#626a74">1</text>
+<text x="762" y="140" font-size="18" text-anchor="end" fill="#626a74">−1</text>
+<text x="790" y="192" font-size="18" text-anchor="middle" fill="#626a74">0</text>
+<text x="836" y="192" font-size="18" text-anchor="middle" fill="#626a74">1</text>
+<text x="882" y="192" font-size="18" text-anchor="middle" fill="#626a74">2</text>
+<text x="928" y="192" font-size="18" text-anchor="middle" fill="#626a74">3</text>
+<text x="974" y="192" font-size="18" text-anchor="middle" fill="#626a74">4</text>
+<text x="1020" y="192" font-size="18" text-anchor="middle" fill="#626a74">5</text>
+<text x="900" y="214" font-size="18" text-anchor="middle" fill="#2b3038">更新の回数 k</text>
+<polyline points="790.0,90.0 836.0,138.4 882.0,80.3 928.0,150.0 974.0,66.4 1020.0,166.7" fill="none" stroke="#3e5468" stroke-width="3"/>
+<circle cx="790.0" cy="90.0" r="5" fill="#3e5468"/>
+<circle cx="836.0" cy="138.4" r="5" fill="#3e5468"/>
+<circle cx="882.0" cy="80.3" r="5" fill="#3e5468"/>
+<circle cx="928.0" cy="150.0" r="5" fill="#3e5468"/>
+<circle cx="974.0" cy="66.4" r="5" fill="#3e5468"/>
+<circle cx="1020.0" cy="166.7" r="5" fill="#3e5468"/>
+<text x="1030.0" y="172.7" font-size="18" font-weight="700" fill="#3e5468">−2.488</text>
+</svg></div>
+      <div class="note">注：損失 $L(x)=x^2$ を，$x_0=1$ から $x_{k+1}=x_k-\eta\cdot 2x_k$ で更新した．$\eta$ は学習率．0.05，0.3，1.1 は例の値（試行 A の 1e-3 とは別）．</div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="ptag">得るものと払うもの</span><span class="h">小さくすると安定するが回数が要り，大きくすると速く動けるが発散することがある．</span></div>
+      <div class="vs">
+        <div class="card"><h4 class="k2">小さくしたとき（0.05）</h4>得るもの：行き過ぎない．<b>払うもの：0 に近づくのに回数が要る．</b></div>
+        <div class="ar">⇄</div>
+        <div class="card"><h4 class="k2">大きくしたとき（1.1）</h4>得るもの：1回で大きく動ける．<b>払うもの：行き過ぎて発散する．</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 2：設定の値と，その値にした理由　学習率</span><span class="pg"></span></div>
+</section>
+<section class="slide">
+  <div class="band">学習率：この値にした理由と，使われる場所</div>
+  <div class="body3 lay-tb">
+    <div class="panel">
+      <div class="phead"><span class="ptag">理由</span><span class="h">試行 A の 1e-3 は論文の既定の値と同じだが，この値にした理由は記録に無い．</span></div>
+      <div class="pair">
+        <ol class="chain">
+          <li>学習率は，大きすぎると行き過ぎて発散し，小さすぎると学習が遅くなる．</li>
+          <li>Kingma と Ba（2015）の Adam の論文は，試した機械学習の問題に良い既定の値として，学習率（α）を 0.001 と挙げている．</li>
+          <li>試行 A は Adam の学習率を 1e-3 にした．その理由は記録に無く，論文の既定の値と同じである．</li>
+        </ol>
+        <div class="stack">
+          <div class="phead"><span class="ptag">使われる場所</span><span class="h">試行 A</span></div>
+          <div class="rows">
+            <span class="lb">仕組み</span><span>平面の各点を，データの2点 A・B へ運ぶ向きと速さを，ニューラルネットで学習する．</span>
+            <span class="lb">設定</span><span>Adam，学習率 1e-3，バッチ 4096，20,000 回の更新．</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel quiet">
+      <div class="phead"><span class="ptag">まとめ</span><span class="h sub">スライドを閉じた後に思い出す手がかり．各1〜2行</span></div>
+      <div class="sum3">
+        <div><span class="lb">何を決める値か</span>1回の更新でパラメータを動かす量．</div>
+        <div><span class="lb">変えると何が変わるか</span>大きいと行き過ぎて発散し，小さいと学習が遅くなる．</div>
+        <div><span class="lb">なぜこの値か</span>論文の既定の値と同じ．理由は記録に無い．</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>形 2：設定の値と，その値にした理由　学習率</span><span class="pg"></span></div>
+</section>
+</div>
+<script src="../common/slides.js"></script>
+<script defer src="../common/phrase.js"></script>
+</body>
+</html>
