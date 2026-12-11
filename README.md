@@ -17,7 +17,8 @@ dev-management/
     │   │   └── templates/              新しいプロジェクトとノードのひな形
     │   ├── research-explainer-style/   解説の書き方（文章。論文の解説にも技術の質問への回答にも使う。出力前の読み返しを含む）
     │   ├── research-citation/          解説の書き方（出典）
-    │   └── research-structure/         解説の書き方（構成。既定は1ファイル）
+    │   ├── research-structure/         解説の書き方（構成。既定は1ファイル）
+    │   └── slide-ops/                  図を使った解説スライドを、作るエージェントに作らせ、確かめ、指摘で直す運用
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
 ```
 

@@ -1,6 +1,6 @@
 {
   "name": "dev-management",
-  "description": "AI エージェントと進める開発・研究の管理ルールと、解説文書の書き方の Skill 集",
+  "description": "AI エージェントと進める開発・研究の管理ルールと、解説文書の書き方・解説スライドの運用の Skill 集",
   "owner": {
     "name": "dev-management maintainers"
   },
