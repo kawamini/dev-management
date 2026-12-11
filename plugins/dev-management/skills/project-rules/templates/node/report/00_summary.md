@@ -39,4 +39,4 @@ trials/<ID>/report/00_summary.md のひな形（project-rules の 3.9 と 5節�
 ```
 ```
 
-詳しく：[02_results.md](02_results.md)（解説レポート）、[03_slides.html](03_slides.html)（報告資料。作ったときだけ）、[01_plan.md](01_plan.md)（試行の前に決めたこと）、[ノード本体](../T<ID>-<slug>.md)
+詳しく：[02_results.md](02_results.md)（解説レポート）、[03_slides.html](03_slides.html)（全体の解説のスライド。作ったときだけ）、[01_plan.md](01_plan.md)（試行の前に決めたこと）、[ノード本体](../T<ID>-<slug>.md)
