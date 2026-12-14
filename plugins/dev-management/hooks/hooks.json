@@ -1,5 +1,5 @@
 {
-  "description": "ユーザーが発言するたびに、dev-management の入口（core/ENTRY.md）をエージェントの入力に入れる。どの Skill が読み込まれるかに関係なく、毎回同じ判断の手順を通すため",
+  "description": "ユーザーが発言するたびに、dev-management の入口（core/ENTRY.md）をエージェントの入力に入れる。どの Skill が読み込まれるかに関係なく、毎回同じ判断の手順を通すため。応答を終える前に、流れの中の応答が段のとおりにできているかを確かめる（core/checks/check_response.py）",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -8,6 +8,17 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/entry.sh\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh\"",
+            "timeout": 30
           }
         ]
       }

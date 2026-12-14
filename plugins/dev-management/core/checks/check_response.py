@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""流れの中の応答が、段のとおりにできているかを確かめる。
+
+応答の最後の行の流れの印（［流れ：<名前>｜段：<番号>,...］）から、行った段を読み取り、
+段ごとに決まった確かめをする。流れの表（core/flows/*.md）から、段の番号とファイルの対応を読む。
+
+使い方:
+  check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
+                                         問題があれば一覧を出して終了コード 1
+  check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
+                                         last_assistant_message（最後の応答の文）と、transcript_path
+                                         の会話の記録から取り出した、会話の中で読んだファイルを確かめる。問題があれば、応答を終えさせずに
+                                         直させる（decision: block）。直させるのは1回だけ
+"""
+import json
+import pathlib
+import re
+import sys
+
+CORE = pathlib.Path(__file__).resolve().parent.parent
+MARK = re.compile(r"［流れ：(?P<flow>[^｜］]+)｜段：(?P<steps>[0-9,，、\s]+)］")
+
+
+def label(name):
+    """見出し（`対象：` など）。太字でもよい"""
+    return re.compile(r"(\*\*)?" + re.escape(name) + r"(\*\*)?\s*[：:]")
+
+
+def load_flows():
+    """流れの名前 → {段の番号: そのファイル（1つに決まるときだけ）}、最後の段の番号"""
+    flows = {}
+    for f in sorted((CORE / "flows").glob("*.md")):
+        lines = f.read_text(encoding="utf-8").splitlines()
+        m = re.match(r"#\s*流れ：(.+)", lines[0]) if lines else None
+        if not m:
+            continue
+        steps = {}
+        for ln in lines:
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if len(cells) >= 3 and cells[0].isdigit():
+                paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[2])
+                steps[int(cells[0])] = paths[0] if len(paths) == 1 else None
+        flows[m.group(1).strip()] = (f, steps, max(steps) if steps else 0)
+    return flows
+
+
+def read_mark(text):
+    """最後に出てくる流れの印（流れの名前, 段の番号の集合）。無ければ None"""
+    found = list(MARK.finditer(text or ""))
+    if not found:
+        return None
+    m = found[-1]
+    nums = {int(x) for x in re.split(r"[,，、\s]+", m.group("steps")) if x.strip().isdigit()}
+    return m.group("flow").strip(), nums
+
+
+def norm(s):
+    s = re.sub(r"^\s*>\s?", "", s, flags=re.M)
+    return re.sub(r"[\s*$`「」]", "", s)
+
+
+def check_text(text, flows):
+    """応答の文だけで分かる問題の一覧"""
+    problems = []
+    mark = read_mark(text)
+    if mark is None:
+        return problems
+    name, nums = mark
+    if name not in flows:
+        return [f"流れの印の名前「{name}」に当たる流れのファイルが無い（core/flows/ の見出しの名前を使う）"]
+
+    if name == "止まった質問に答える":
+        if 1 in nums and nums - {1}:
+            problems.append("段1（意図を確かめる）の応答に、ほかの段が入っている。段1 の応答は言い直しだけで終え、返事を待つ")
+        if 1 in nums:
+            for lab in ["対象", "分からなかった中身"]:
+                if not label(lab).search(text):
+                    problems.append(f"段1 の言い直しに、見出し「{lab}：」が無い（steps/confirm-intent.md の進め方2）")
+            seg = re.search(r"対象(\*\*)?\s*[：:](.*?)(分からなかった中身|$)", text, flags=re.S)
+            if seg and not re.search(r"[「“\"]|^\s*>", seg.group(2), flags=re.M):
+                problems.append("段1 の「対象：」に、原文の引用（「」か >）が無い")
+        if 5 in nums and 8 not in nums:
+            for lab in ["欠けていた項目", "置き換える範囲", "置き換えた後の文"]:
+                if not label(lab).search(text):
+                    problems.append(f"段5 の提案に、見出し「{lab}：」が無い（steps/propose-fix.md の進め方4）")
+            pat = re.compile(r"置き換える範囲(\*\*)?\s*[：:](.*?)置き換えた後の文(\*\*)?\s*[：:](.*?)(?=置き換える範囲(\*\*)?\s*[：:]|$)", re.S)
+            for m in pat.finditer(text):
+                before, after = norm(m.group(2)), norm(m.group(4))
+                if len(before) >= 15 and before in after:
+                    problems.append("段5 の「置き換えた後の文」が、今の文をそのまま含んでいる。今の文を残して足す形は挿し込みである。節を書き直す（steps/propose-fix.md の「直し方の形」）")
+    return problems
+
+
+def is_prompt(d):
+    if d.get("type") != "user" or d.get("isMeta"):
+        return False
+    c = d.get("message", {}).get("content")
+    if isinstance(c, str):
+        return True
+    return isinstance(c, list) and any(x.get("type") == "text" for x in c) and not any(x.get("type") == "tool_result" for x in c)
+
+
+def turns(transcript):
+    """発言ごとに区切った (応答の最後の文, その発言の中で読んだファイル) の一覧"""
+    out = []
+    for ln in open(transcript, encoding="utf-8"):
+        try:
+            d = json.loads(ln)
+        except ValueError:
+            continue
+        if is_prompt(d):
+            out.append({"text": [], "reads": []})
+            continue
+        if not out:
+            continue
+        c = d.get("message", {}).get("content")
+        if d.get("type") == "user" and isinstance(c, list) and any(x.get("type") == "tool_result" for x in c):
+            out[-1]["text"] = []  # 道具を使った後の文だけを、最後の文として残す
+        if d.get("type") == "assistant" and isinstance(c, list):
+            for x in c:
+                if x.get("type") == "text":
+                    out[-1]["text"].append(x.get("text", ""))
+                if x.get("type") == "tool_use" and x.get("name") == "Read":
+                    out[-1]["reads"].append(str(x.get("input", {}).get("file_path", "")))
+    return [("\n".join(t["text"]), t["reads"]) for t in out]
+
+
+def check_hook(data, flows):
+    ts = turns(data["transcript_path"])
+    if not ts:
+        return []
+    text, reads_now = ts[-1]
+    # hook が動く時点では、最後の応答の文が会話の記録にまだ書かれていないことがある。hook に渡された文を使う
+    if data.get("last_assistant_message"):
+        text = data["last_assistant_message"]
+    all_reads = [p.replace("\\", "/") for _, r in ts for p in r]
+    problems = []
+    mark = read_mark(text)
+
+    # 流れに入った、または流れの途中なのに、印が無い
+    if mark is None:
+        entered = any("/core/flows/" in p.replace("\\", "/") for p in reads_now)
+        prev = read_mark(ts[-2][0]) if len(ts) >= 2 else None
+        ongoing = prev is not None and prev[0] in flows and flows[prev[0]][2] not in prev[1]
+        if entered or ongoing:
+            problems.append("流れの中の応答なのに、最後の行に流れの印（［流れ：…｜段：…］）が無い。流れのファイルの「流れの印」の形で付ける")
+        return problems
+
+    problems += check_text(text, flows)
+    name, nums = mark
+    if name in flows:
+        for n in sorted(nums):
+            path = flows[name][1].get(n)
+            if path and not any(p.endswith("/core/" + path) for p in all_reads):
+                problems.append(f"段{n} のファイル core/{path} を開いていない。開いて、書いてあるとおりに行う")
+    return problems
+
+
+def main():
+    flows = load_flows()
+    if len(sys.argv) >= 2 and sys.argv[1] == "--hook":
+        try:
+            data = json.load(sys.stdin)
+            problems = check_hook(data, flows)
+        except Exception:
+            return 0  # 確かめられないときは、応答を止めない
+        if problems and not data.get("stop_hook_active"):
+            reason = "流れの点検で、次の問題が見つかった。直してから応答を終える。\n" + "\n".join(f"- {p}" for p in problems)
+            print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
+        return 0
+    if len(sys.argv) >= 3 and sys.argv[1] == "--text":
+        src = sys.stdin if sys.argv[2] == "-" else open(sys.argv[2], encoding="utf-8")
+        problems = check_text(src.read(), flows)
+        for p in problems:
+            print(f"- {p}")
+        return 1 if problems else 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
