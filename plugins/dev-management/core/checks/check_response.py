@@ -87,7 +87,7 @@ def check_text(text, flows):
             for m in pat.finditer(text):
                 before, after = norm(m.group(2)), norm(m.group(4))
                 if len(before) >= 15 and before in after:
-                    problems.append("段5 の「置き換えた後の文」が、今の文をそのまま含んでいる。今の文を残して足す形は挿し込みである。節を書き直す（steps/propose-fix.md の「直し方の形」）")
+                    problems.append("段5 の「置き換えた後の文」が、今の文を丸ごと含んでいる。足しただけで、前後の流れを慣らしていない。前後の文も直す（steps/propose-fix.md の「直し方の形」）")
     return problems
 
 
