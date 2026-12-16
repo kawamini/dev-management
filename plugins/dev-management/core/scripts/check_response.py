@@ -17,6 +17,7 @@
 
 印は「前に印を付けてから、この印を付けるまでに行った段」を書くので、同じ応答の中で Stop の hook に止められる前と後に
 付けた印は、合わせて1つの応答の印として見る。止めるときは、行う段と、流れの表の「前提の段」から決まるやり直す段を伝える。
+止められた後に、前提の段を行って文書を書き換えたのに、それを前提にする段をその後にやり直していなければ、それも問題にする。
 
 使い方:
   check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
@@ -25,7 +26,7 @@
   check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
                                          last_assistant_message（最後の応答の文）と、transcript_path の会話の記録の
                                          この応答の部分を確かめる。問題があれば、応答を終えさせずに直させる
-                                         （decision: block）。直させるのは1回だけ
+                                         （decision: block）。止めるのは1つの応答で2回まで（MAX_BLOCKS）
 """
 import json
 import re
@@ -65,6 +66,11 @@ def sections(text, names):
     return [(n, text[e:(found[i + 1][0] if i + 1 < len(found) else len(text))]) for i, (_, e, n) in enumerate(found)]
 
 
+def doc_writes(writes):
+    """書き換えたファイルのうち、文書のファイル（~/dev-management-private/ の外）"""
+    return [w for w in writes if w and "/dev-management-private/" not in w.replace("\\", "/")]
+
+
 def holds(kind, names, text, writes):
     """跡が1つあるか。確かめられないときは None"""
     if kind == "heading":
@@ -72,7 +78,7 @@ def holds(kind, names, text, writes):
     if kind == "write":
         if writes is None:
             return None
-        return any(w and "/dev-management-private/" not in w.replace("\\", "/") for w in writes)
+        return bool(doc_writes(writes))
     return None
 
 
@@ -318,10 +324,30 @@ def check_hook(data, flows):
             told.update(missing)
             files = "、".join(f"core/{q}" for q in missing)
             problems.append((f"段{n}（core/{path}）で読むファイル {files} を、この応答の中で開いていない（段のファイルの表の「系統」「使う知識」「足す知識」）。開いて、書いてあるとおりに行う", {n}))
+    # 止められた後に前提の段を行って文書を書き換えたのに、それを前提にする段を、その後にやり直していない
+    at = [m[1] if m and m[0] == name else set() for m in (read_mark(t) for t, _, _ in parts)]
+    for i in range(1, len(parts)):
+        if not doc_writes(parts[i][2]):
+            continue
+        later = set().union(*at[i:])
+        for q in sorted(set().union(*at[:i]) - later):
+            ps = sorted(flow.needs.get(q, set()) & at[i])
+            if ps:
+                problems.append((f"止められた後に{'・'.join(f'段{p}' for p in ps)} を行って文書を書き換えたのに、それを前提にする段{q} を、"
+                                 f"その後にやり直していない（流れの表の「前提の段」）。段{q} をやり直す", {q}))
     todo = set().union(*(t for _, t in problems)) if problems else set()
     if todo:
         problems.append((redo_text(flow, todo, joined[1]), set()))
     return problems
+
+
+MAX_BLOCKS = 2  # 1つの応答で止める回数の上限。止めた後の直しも確かめるため2回。限りが無いと、直せないときに応答が終わらない
+
+
+def blocked(data):
+    """この応答で、すでに止めた回数（会話の記録の Stop hook feedback の数）"""
+    rs = responses(data["transcript_path"])
+    return len(rs[-1]) - 1 if rs else 0
 
 
 def main():
@@ -332,9 +358,12 @@ def main():
             problems = check_hook(data, flows)
         except Exception:
             return 0  # 確かめられないときは、応答を止めない
-        if problems and not data.get("stop_hook_active"):
+        n = blocked(data) if problems else MAX_BLOCKS
+        if n < MAX_BLOCKS:
             reason = ("流れの点検で、次の問題が見つかった。直してから応答を終える。直した後の印には、止められた後に行った段の番号を書く"
-                      "（流れのファイルの「流れの印」）。\n" + "\n".join(f"- {p}" for p, _ in problems))
+                      "（流れのファイルの「流れの印」）。"
+                      + ("止めるのはこれが最後なので、直した後は確かめない。" if n + 1 == MAX_BLOCKS else "")
+                      + "\n" + "\n".join(f"- {p}" for p, _ in problems))
             print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
         return 0
     if len(sys.argv) >= 3 and sys.argv[1] == "--text":
