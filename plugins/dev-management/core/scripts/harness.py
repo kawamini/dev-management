@@ -1,0 +1,92 @@
+"""エージェントの道具（Claude Code・GitHub Copilot）ごとに違う、hook の入出力と会話の記録の形を吸収する部分。
+give_knowledge.py・check_response.py・hooks/entry.sh が使う。どちらの道具でも、hooks/hooks.json は同じものを読む。
+
+- hook がエージェントに文を渡すとき：Claude Code は hookSpecificOutput の中の additionalContext を、Copilot は一番上の
+  additionalContext を読み、どちらも相手の形は読み飛ばす。そのため両方を1つの JSON に入れて出す
+- 開いたファイル：Claude Code は tool_input.file_path、Copilot は tool_input.path に入る
+- 会話の記録：Claude Code は各行が発言か道具の結果（type が user・assistant）、Copilot は各行が出来事
+  （type が user.message・assistant.message・tool.execution_complete・hook.end など）。どちらも events() で
+  同じ並びに直す
+"""
+import json
+import re
+
+# ファイルを読む道具と、書き換える道具の名前（Claude Code と Copilot）
+READ_TOOLS = {"Read", "view"}
+WRITE_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit", "edit", "create", "str_replace_editor", "apply_patch"}
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add|Update|Delete) File: (.+)$", re.M)  # apply_patch の差分に書かれた、書き換えるファイル
+
+
+def context_output(event, text):
+    """hook がエージェントに text を渡すときに、標準出力に出す JSON"""
+    return json.dumps({"additionalContext": text,
+                       "hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}, ensure_ascii=False)
+
+
+def opened_file(data):
+    """ファイルを読む道具の後の hook の入力から、開いたファイルのパス"""
+    inp = data.get("tool_input") or {}
+    return str(inp.get("file_path") or inp.get("path") or "")
+
+
+def _files(name, args):
+    """道具の呼び出しから、("reads" か "writes", ファイル) の一覧。ファイルを読む・書き換える道具でなければ空"""
+    args = args if isinstance(args, dict) else {}
+    if name in READ_TOOLS:
+        return [("reads", str(args.get("file_path") or args.get("path") or ""))]
+    if name not in WRITE_TOOLS:
+        return []
+    path = args.get("file_path") or args.get("notebook_path") or args.get("path")
+    if path:
+        return [("writes", str(path))]
+    return [("writes", p.strip()) for v in args.values() if isinstance(v, str) for p in PATCH_FILE.findall(v)]
+
+
+def events(transcript):
+    """会話の記録を、次の出来事の並びに直す。
+    ("prompt",)：ユーザーの発言
+    ("feedback",)：Stop の hook が止めたときに入る文（同じ応答の続き）
+    ("text", 文)：エージェントの文
+    ("call", 道具の呼び出しの id, "reads" か "writes", ファイル)：ファイルを読む・書き換える道具の呼び出し
+    ("result", 道具の呼び出しの id, 失敗したか)：道具の結果
+    """
+    blocked = False  # Copilot：Stop の hook が止めた直後か（止めた理由が、次の user.message として入る）
+    for ln in open(transcript, encoding="utf-8"):
+        try:
+            d = json.loads(ln)
+        except ValueError:
+            continue
+        t = d.get("type", "")
+        if "." in t:  # Copilot
+            data = d.get("data") or {}
+            if t == "hook.end" and data.get("hookType") == "agentStop":
+                blocked = (data.get("output") or {}).get("decision") == "block"
+            elif t == "user.message":
+                yield ("feedback",) if blocked else ("prompt",)
+                blocked = False
+            elif t == "assistant.message":
+                if data.get("content"):
+                    yield ("text", data["content"])
+                for r in data.get("toolRequests") or []:
+                    for kind, path in _files(r.get("name"), r.get("arguments")):
+                        yield ("call", r.get("toolCallId"), kind, path)
+            elif t == "tool.execution_complete":
+                yield ("result", data.get("toolCallId"), not data.get("success"))
+            continue
+        c = d.get("message", {}).get("content")  # Claude Code
+        if t == "user":
+            if isinstance(c, str) and c.startswith("Stop hook feedback"):
+                yield ("feedback",)
+            elif isinstance(c, list) and any(x.get("type") == "tool_result" for x in c):
+                for x in c:
+                    if x.get("type") == "tool_result":
+                        yield ("result", x.get("tool_use_id"), bool(x.get("is_error")))
+            elif not d.get("isMeta") and (isinstance(c, str) or (isinstance(c, list) and any(x.get("type") == "text" for x in c))):
+                yield ("prompt",)
+        elif t == "assistant" and isinstance(c, list):
+            for x in c:
+                if x.get("type") == "text":
+                    yield ("text", x.get("text", ""))
+                if x.get("type") == "tool_use":
+                    for kind, path in _files(x.get("name"), x.get("input")):
+                        yield ("call", x.get("id"), kind, path)

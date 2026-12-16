@@ -1,12 +1,13 @@
 # core — 入口と、流れ・段・知識
 
-エージェントが毎回通す判断の手順を、ファイルに分けて置く場所。入口（`ENTRY.md`）は、発言のたびに hook（`hooks/entry.sh`）が入れる。エージェントが段のファイルを開いた直後には、hook（`hooks/knowledge.sh`）がその段で使う知識の中身を渡し、応答を終えるときには、hook（`hooks/check.sh`）が流れの中の応答を確かめる。どちらも `scripts/` のスクリプトを動かす。流れ・段・知識は、入口が指したときにエージェントが読む。どれも Markdown のファイルで、Claude Code 以外のエージェントでも読める形にしている。
+エージェントが毎回通す判断の手順を、ファイルに分けて置く場所。入口（`ENTRY.md`）は、発言のたびに hook（`hooks/entry.sh`）が入れる。エージェントが段のファイルを開いた直後には、hook（`hooks/knowledge.sh`）がその段で使う知識の中身を渡し、応答を終えるときには、hook（`hooks/check.sh`）が流れの中の応答を確かめる。hook は `scripts/` のスクリプトを動かす。Claude Code と GitHub Copilot（CLI と VS Code）は、同じ `hooks/hooks.json` を読む。道具ごとに違う hook の入出力と会話の記録の形は、`scripts/harness.py` が吸収する。流れ・段・知識は、入口が指したときにエージェントが読む。どれも Markdown のファイルで、hook の無いエージェントでも読める形にしている。
 
 ```text
 core/
 ├── ENTRY.md                      # 入口。発言のたびに入る
 ├── scripts/                      # hook から動かすスクリプト
 │   ├── parts.py                  # 流れ・段・知識のファイルの読み取り（2つのスクリプトが使う）
+│   ├── harness.py                # Claude Code と Copilot で違う、hook の入出力と会話の記録の形の吸収
 │   ├── give_knowledge.py         # 段のファイルを開いた直後に、その段の知識の中身を渡す
 │   └── check_response.py         # 流れの中の応答が、段のとおりにできているか（流れの印と応答の区切り・出口のつながり・段の行った跡・段と知識のファイルを読んだか）。止めるときは、前提の段からやり直す段を伝える。hook の無い環境では、エージェントが応答を終える前に --text で動かす
 ├── flows/                        # 流れ：段を出口の名前でつなぎ、段ごとの前提の段を書いたもの

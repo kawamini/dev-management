@@ -1,5 +1,5 @@
 {
-  "description": "ユーザーが発言するたびに、dev-management の入口（core/ENTRY.md）をエージェントの入力に入れる。どの Skill が読み込まれるかに関係なく、毎回同じ判断の手順を通すため。エージェントが段のファイルを開いた直後に、その段で使う知識の中身を渡す（core/scripts/give_knowledge.py）。応答を終える前に、流れの中の応答が段のとおりにできているかを確かめる（core/scripts/check_response.py）",
+  "description": "ユーザーが発言するたびに、dev-management の入口（core/ENTRY.md）をエージェントの入力に入れる。どの Skill が読み込まれるかに関係なく、毎回同じ判断の手順を通すため。エージェントが段のファイルを開いた直後に、その段で使う知識の中身を渡す（core/scripts/give_knowledge.py）。応答を終える前に、流れの中の応答が段のとおりにできているかを確かめる（core/scripts/check_response.py）。Claude Code と GitHub Copilot（CLI と VS Code）が、このファイルをそのまま読む（道具ごとの入出力の違いは core/scripts/harness.py）",
   "hooks": {
     "UserPromptSubmit": [
       {

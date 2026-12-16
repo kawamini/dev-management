@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """エージェントが段のファイルを開いた直後に、その段で使う知識の中身をエージェントに渡す。
 
-Claude Code の PostToolUse の hook（道具の名前が Read のとき）から使う。標準入力の JSON から、開いたファイル
-（tool_input.file_path）を読む。
+Claude Code・Copilot の PostToolUse の hook（ファイルを読む道具のとき。Copilot も matcher の Read を自分の道具の
+名前に読み替える）から使う。標準入力の JSON から、開いたファイルを読む（道具ごとの形の違いは harness.py が吸収する）。
 
 - 開いたのが段のファイル（core/steps/ の下）なら、その表の「系統」「使う知識」「足す知識」が指すファイルの中身を、
   additionalContext で渡す。前の段で読んだ知識でも、段ごとに毎回渡す
@@ -17,9 +17,10 @@ Claude Code の PostToolUse の hook（道具の名前が Read のとき）か�
 import json
 import sys
 
+from harness import context_output, opened_file
 from parts import CORE, core_path, next_steps, positions, required, same_response
 
-LIMIT = 9000  # Claude Code は1回1万字を超えると中身をファイルに逃がすので、それより少なくする
+LIMIT = 9000  # Claude Code は1回1万字を超えると中身をファイルに逃がすので、それより少なくする（Copilot は道具の結果と合わせて約30KB で切る）
 
 
 def next_text(step):
@@ -79,7 +80,7 @@ def compose(step):
 
 
 def give(data):
-    step = core_path(str(data.get("tool_input", {}).get("file_path", "")))
+    step = core_path(opened_file(data))
     if step and step.startswith("steps/"):
         return compose(step)[0]
     return None
@@ -96,7 +97,7 @@ def main():
     except Exception:
         return 0  # 渡せないときも、エージェントの作業は止めない
     if text:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}}, ensure_ascii=False))
+        print(context_output("PostToolUse", text))
     return 0
 
 

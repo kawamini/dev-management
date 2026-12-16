@@ -23,9 +23,10 @@
   check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
                                          ファイルを開いたかと、ファイルの書き換えの跡は確かめない。
                                          問題があれば一覧を出して終了コード 1
-  check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
-                                         last_assistant_message（最後の応答の文）と、transcript_path の会話の記録の
-                                         この応答の部分を確かめる。問題があれば、応答を終えさせずに直させる
+  check_response.py --hook               Claude Code・Copilot の Stop の hook から使う。標準入力の JSON の
+                                         transcript_path の会話の記録（形の違いは harness.py が吸収する）の
+                                         この応答の部分と、last_assistant_message（最後の応答の文。Claude Code だけが渡す）
+                                         を確かめる。問題があれば、応答を終えさせずに直させる
                                          （decision: block）。止めるのは1つの応答で2回まで（MAX_BLOCKS）
 """
 import json
@@ -33,6 +34,7 @@ import re
 import sys
 
 from give_knowledge import compose
+from harness import events
 from parts import core_path, load_flows, required, successors, traces
 
 MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
@@ -207,61 +209,30 @@ def redo_text(flow, todo, done):
     return out + "。やり直した段の出したものが変わったら、その先も同じようにする。出したものが変わらなければ、やり直さない（流れの表の「前提の段」）"
 
 
-WRITE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
-
-
-def is_feedback(d):
-    """Stop の hook が止めたときに入る文（Stop hook feedback）か。同じ応答の続きとして扱う"""
-    c = d.get("message", {}).get("content")
-    return d.get("type") == "user" and isinstance(c, str) and c.startswith("Stop hook feedback")
-
-
-def is_prompt(d):
-    """ユーザーの発言か"""
-    if d.get("type") != "user" or d.get("isMeta") or is_feedback(d):
-        return False
-    c = d.get("message", {}).get("content")
-    if isinstance(c, str):
-        return True
-    return isinstance(c, list) and any(x.get("type") == "text" for x in c) and not any(x.get("type") == "tool_result" for x in c)
-
-
 def responses(transcript):
     """ユーザーの発言ごとの応答の一覧。応答は、Stop の hook に止められたところで区切った部分の一覧で、
     部分は (その部分の最後の文, 読んだファイル, 書き換えたファイル)"""
     out = []
-    pending = {}  # 結果を待っている道具の呼び出し：id → (部分, "reads" か "writes", ファイル)
-    for ln in open(transcript, encoding="utf-8"):
-        try:
-            d = json.loads(ln)
-        except ValueError:
-            continue
-        if is_prompt(d):
+    pending = {}  # 結果を待っている道具の呼び出し：id → [(部分, "reads" か "writes", ファイル)]
+    for e in events(transcript):
+        if e[0] == "prompt":
             out.append([{"text": [], "reads": [], "writes": []}])
             continue
         if not out:
             continue
-        if is_feedback(d):
-            out[-1].append({"text": [], "reads": [], "writes": []})
-            continue
         part = out[-1][-1]
-        c = d.get("message", {}).get("content")
-        if d.get("type") == "user" and isinstance(c, list) and any(x.get("type") == "tool_result" for x in c):
+        if e[0] == "feedback":
+            out[-1].append({"text": [], "reads": [], "writes": []})
+        elif e[0] == "text":
+            part["text"].append(e[1])
+        elif e[0] == "call":
+            pending.setdefault(e[1], []).append((part, e[2], e[3]))
+        elif e[0] == "result":
             part["text"] = []  # 道具を使った後の文だけを、最後の文として残す
-            for x in c:
-                # 読んだ・書き換えたとするのは、道具が失敗しなかったときだけ（許可が無くて断られた書き換えなど）
-                got = pending.pop(x.get("tool_use_id"), None) if x.get("type") == "tool_result" else None
-                if got and not x.get("is_error"):
+            # 読んだ・書き換えたとするのは、道具が失敗しなかったときだけ（許可が無くて断られた書き換えなど）
+            for got in pending.pop(e[1], []):
+                if not e[2]:
                     got[0][got[1]].append(got[2])
-        if d.get("type") == "assistant" and isinstance(c, list):
-            for x in c:
-                if x.get("type") == "text":
-                    part["text"].append(x.get("text", ""))
-                if x.get("type") == "tool_use" and x.get("name") == "Read":
-                    pending[x.get("id")] = (part, "reads", str(x.get("input", {}).get("file_path", "")))
-                if x.get("type") == "tool_use" and x.get("name") in WRITE_TOOLS:
-                    inp = x.get("input", {})
-                    pending[x.get("id")] = (part, "writes", str(inp.get("file_path") or inp.get("notebook_path") or ""))
     return [[("\n".join(p["text"]), p["reads"], p["writes"]) for p in r] for r in out]
 
 
@@ -289,7 +260,8 @@ def check_hook(data, flows):
     if not rs:
         return []
     parts = rs[-1]
-    # hook が動く時点では、最後の文が会話の記録にまだ書かれていないことがある。hook に渡された文を使う
+    # Claude Code では、hook が動く時点で、最後の文が会話の記録にまだ書かれていないことがある。hook に渡された文を使う
+    # （Copilot は渡さないが、最後の文を書いてから hook を動かす）
     if data.get("last_assistant_message"):
         parts[-1] = (data["last_assistant_message"], *parts[-1][1:])
     text = parts[-1][0]
