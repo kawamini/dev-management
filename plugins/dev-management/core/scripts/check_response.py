@@ -8,17 +8,19 @@
   check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
                                          問題があれば一覧を出して終了コード 1
   check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
-                                         last_assistant_message（最後の応答の文）と、transcript_path
-                                         の会話の記録から取り出した、会話の中で読んだファイルを確かめる。読むべきファイルは、
-                                         段のファイルと、その表の「系統」「使う知識」「足す知識」が指すファイル。問題があれば、
-                                         応答を終えさせずに直させる（decision: block）。直させるのは1回だけ
+                                         last_assistant_message（最後の応答の文）を確かめ、会話の中で読んだ
+                                         ファイルが揃っているかを見る。読んだファイルは、transcript_path の会話の
+                                         記録と、give_knowledge.py の会話ごとの記録（hook が渡した知識を含む）から取る。
+                                         読むべきファイルは、段のファイルと、その表の「系統」「使う知識」「足す知識」が
+                                         指すファイル（parts.required）。問題があれば、応答を終えさせずに直させる
+                                         （decision: block）。直させるのは1回だけ
 """
 import json
-import pathlib
 import re
 import sys
 
-CORE = pathlib.Path(__file__).resolve().parent.parent
+from parts import core_path, load_flows, read_files, required
+
 MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
 SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ。括弧の補いと太字を挟んでもよい
 
@@ -26,41 +28,6 @@ SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ
 def label(name):
     """見出し（`対象：` など）。太字でもよい。「置き換える範囲（1つ目）：」のように、括弧の補いを挟んでもよい"""
     return re.compile(r"(\*\*)?" + re.escape(name) + SUFFIX)
-
-
-
-def load_flows():
-    """流れの名前 → (流れのファイル, {段の番号: そのファイル（1つに決まるときだけ）})"""
-    flows = {}
-    for f in sorted((CORE / "flows").glob("*.md")):
-        lines = f.read_text(encoding="utf-8").splitlines()
-        m = re.match(r"#\s*流れ：(.+)", lines[0]) if lines else None
-        if not m:
-            continue
-        steps = {}
-        for ln in lines:
-            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            if len(cells) >= 3 and cells[0].isdigit():
-                paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[2])
-                steps[int(cells[0])] = paths[0] if len(paths) == 1 else None
-        flows[m.group(1).strip()] = (f, steps)
-    return flows
-
-
-def required(path, found=None):
-    """段のファイルを行うときに開くファイル。段のファイル自身と、その表の「系統」「使う知識」「足す知識」の
-    欄が指すファイル（指された先の欄もたどる）。パスは core/ からのパス"""
-    found = [] if found is None else found
-    if path in found or not (CORE / path).is_file():
-        return found
-    found.append(path)
-    base = pathlib.PurePosixPath(path).parent
-    for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
-        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-        if len(cells) >= 2 and cells[0] in ("系統", "使う知識", "足す知識"):
-            for p in re.findall(r"`([^`]+\.md)`", cells[1]):
-                required(p if p.startswith(("steps/", "knowledge/")) else str(base / p), found)
-    return found
 
 
 def read_mark(text):
@@ -152,7 +119,8 @@ def check_hook(data, flows):
     # hook が動く時点では、最後の応答の文が会話の記録にまだ書かれていないことがある。hook に渡された文を使う
     if data.get("last_assistant_message"):
         text = data["last_assistant_message"]
-    all_reads = [p.replace("\\", "/") for _, r in ts for p in r]
+    # 会話の記録で開いたファイルと、give_knowledge.py の記録（開いたファイルと、hook が渡した知識）を合わせる
+    done = {q for _, r in ts for q in (core_path(p) for p in r) if q} | read_files(data.get("session_id", ""))
     problems = []
     mark = read_mark(text)
 
@@ -173,7 +141,7 @@ def check_hook(data, flows):
             path = flows[name][1].get(n)
             if not path:
                 continue
-            missing = [q for q in required(path) if q not in told and not any(p.endswith("/core/" + q) for p in all_reads)]
+            missing = [q for q in required(path) if q not in told and q not in done]
             if path in missing:
                 told.add(path)
                 problems.append(f"段{n} のファイル core/{path} を開いていない。開いて、書いてあるとおりに行う")
