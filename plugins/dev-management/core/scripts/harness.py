@@ -42,6 +42,23 @@ def transcript_of(data):
     return str(path) if sid and path.is_file() else None
 
 
+def agent_reads(data, record=None):
+    """Claude Code のサブエージェントの中の hook のための、そのサブエージェントが開いたファイルの控え。
+    サブエージェントの中の hook には親の会話の記録のパスしか渡らず、サブエージェント自身の記録は後からまとめて書かれるので、
+    hook が動く時点の記録からは、サブエージェントが開いたファイルが読めない。そこで、ファイルを読んだ後の hook が開いたファイルを
+    一時フォルダの控えに書き足し、それを読む。サブエージェントでなければ None。record を与えたら、読んだ後に書き足す"""
+    if not data.get("agent_id"):
+        return None
+    import tempfile
+    path = pathlib.Path(tempfile.gettempdir()) / "dev-management-hooks" / f"{data.get('session_id')}-{data['agent_id']}.txt"
+    seen = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    if record:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(record + "\n")
+    return seen
+
+
 def session_reads(transcript):
     """会話の記録から、会話の全体で、ファイルを読む道具で開いたファイル（失敗した呼び出しを除く）"""
     calls, failed = [], set()

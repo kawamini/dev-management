@@ -9,7 +9,7 @@ Claude Code・Copilot の PostToolUse の hook（ファイルを読む道具の�
   （使うのは点検する段なので、その段で渡す）
 - 表の「使う知識」が知識の「点検の項目」を指す段（点検する）を開いたときは、この応答でそれより前に開いた段のファイルが
   指す知識から、「点検の項目」の節だけを集めて渡す。段の表に「点検の範囲」があれば、そこに挙げた知識だけにする。
-  この応答で開いた段は、会話の記録から読む
+  この応答で開いた段は、会話の記録から読む（Claude Code のサブエージェントの中では、記録が後から書かれるので、hook が書き足す控えから読む）
 - 1回に渡せる文の量には上限があるので、入りきらないファイルは中身を入れず、開くように書く
 - あわせて、この段を終えた後に進む段を、流れの表の出口から名指しで書く（段の名前とファイル、同じ応答で続けるか）。
   段のファイルを開かずに次の段を行ってしまうのを防ぐため。知識の無い段でも書く。ただし、書くのは、その会話でその流れの
@@ -25,7 +25,7 @@ import json
 import re
 import sys
 
-from harness import context_output, current_reads, opened_file, session_reads, transcript_of
+from harness import agent_reads, context_output, current_reads, opened_file, session_reads, transcript_of
 from parts import CORE, cell, core_path, next_steps, positions, required, same_response
 
 LIMIT = 9000  # Claude Code は1回1万字を超えると中身をファイルに逃がすので、それより少なくする（Copilot は道具の結果と合わせて約30KB で切る）
@@ -158,11 +158,16 @@ def compose(step, earlier=None, opened=None):
 
 def give(data):
     step = core_path(opened_file(data))
+    seen = agent_reads(data, step)  # サブエージェントの中なら、それまでに開いた core/ のファイル（会話の記録からは読めない）
     if not (step and step.startswith("steps/")):
         return None
     earlier, opened = None, None
     transcript = transcript_of(data)
-    if transcript:
+    if seen is not None:
+        opened = set(seen)
+        if gives_checks(step):
+            earlier = seen
+    elif transcript:
         opened = {q for q in (core_path(p) for p in session_reads(transcript)) if q}
         if gives_checks(step):
             earlier = [q for q in (core_path(p) for p in current_reads(transcript)) if q]
