@@ -230,6 +230,7 @@ def responses(transcript):
     """ユーザーの発言ごとの応答の一覧。応答は、Stop の hook に止められたところで区切った部分の一覧で、
     部分は (その部分の最後の文, 読んだファイル, 書き換えたファイル)"""
     out = []
+    pending = {}  # 結果を待っている道具の呼び出し：id → (部分, "reads" か "writes", ファイル)
     for ln in open(transcript, encoding="utf-8"):
         try:
             d = json.loads(ln)
@@ -247,15 +248,20 @@ def responses(transcript):
         c = d.get("message", {}).get("content")
         if d.get("type") == "user" and isinstance(c, list) and any(x.get("type") == "tool_result" for x in c):
             part["text"] = []  # 道具を使った後の文だけを、最後の文として残す
+            for x in c:
+                # 読んだ・書き換えたとするのは、道具が失敗しなかったときだけ（許可が無くて断られた書き換えなど）
+                got = pending.pop(x.get("tool_use_id"), None) if x.get("type") == "tool_result" else None
+                if got and not x.get("is_error"):
+                    got[0][got[1]].append(got[2])
         if d.get("type") == "assistant" and isinstance(c, list):
             for x in c:
                 if x.get("type") == "text":
                     part["text"].append(x.get("text", ""))
                 if x.get("type") == "tool_use" and x.get("name") == "Read":
-                    part["reads"].append(str(x.get("input", {}).get("file_path", "")))
+                    pending[x.get("id")] = (part, "reads", str(x.get("input", {}).get("file_path", "")))
                 if x.get("type") == "tool_use" and x.get("name") in WRITE_TOOLS:
                     inp = x.get("input", {})
-                    part["writes"].append(str(inp.get("file_path") or inp.get("notebook_path") or ""))
+                    pending[x.get("id")] = (part, "writes", str(inp.get("file_path") or inp.get("notebook_path") or ""))
     return [[("\n".join(p["text"]), p["reads"], p["writes"]) for p in r] for r in out]
 
 
