@@ -12,12 +12,13 @@ class Flow:
     - files：段の番号 → ファイルの欄に書かれた段のファイルすべて（直す対象の種類で分かれる段では複数）
     - names：段の番号 → 段の名前
     - exits：段の番号 → 出口の欄の文（「`合意した` → 6。…」）
+    - needs：段の番号 → 前提の段（その段が使うものを出す段）の番号の集合。表の「前提の段」の欄
     - responses：応答の区切りの表の「含む段」。応答ごとの段の番号の集合
     """
 
     def __init__(self, name, file):
         self.name, self.file = name, file
-        self.steps, self.files, self.names, self.exits, self.responses = {}, {}, {}, {}, []
+        self.steps, self.files, self.names, self.exits, self.needs, self.responses = {}, {}, {}, {}, {}, []
 
 
 def _numbers(cell):
@@ -29,23 +30,26 @@ def _numbers(cell):
 
 
 def load_flows():
-    """流れの名前 → Flow"""
+    """流れの名前 → Flow。段の表の欄は、見出しの行（「順」で始まる行）の欄の名前で探す"""
     flows = {}
     for f in sorted((CORE / "flows").glob("*.md")):
         lines = f.read_text(encoding="utf-8").splitlines()
         m = re.match(r"#\s*流れ：(.+)", lines[0]) if lines else None
         if not m:
             continue
-        flow = Flow(m.group(1).strip(), f)
+        flow, cols = Flow(m.group(1).strip(), f), None
         for ln in lines:
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            if len(cells) >= 4 and cells[0].isdigit():
+            if cells and cells[0] == "順":
+                cols = {c: i for i, c in enumerate(cells)}
+            elif cols and len(cells) >= len(cols) and cells[0].isdigit():
                 n = int(cells[0])
-                paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[2])
+                paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[cols["ファイル"]])
                 flow.steps[n] = paths[0] if len(paths) == 1 else None
                 flow.files[n] = paths
-                flow.names[n] = cells[1]
-                flow.exits[n] = cells[3]
+                flow.names[n] = cells[cols["段"]]
+                flow.exits[n] = cells[cols["出口 → 次"]]
+                flow.needs[n] = _numbers(cells[cols["前提の段"]]) if "前提の段" in cols else set()
             elif len(cells) >= 3 and re.fullmatch(r"\d+つ目", cells[0]):
                 flow.responses.append(_numbers(cells[1]))
         flows[flow.name] = flow
@@ -61,6 +65,18 @@ def next_steps(flow, n):
         label, target = (x.strip() for x in part.split("→", 1))
         to = int(target) if target.isdigit() else None
         out.append((label, to, target))
+    return out
+
+
+def successors(flow, n):
+    """段n の出口から進める段の番号の集合。→ の後ろが文のとき（「…、終わったら 5」）は、文の最後の番号を読む"""
+    out = set()
+    for _, to, target in next_steps(flow, n):
+        if to is None:
+            m = re.search(r"(\d+)\s*$", target)
+            to = int(m.group(1)) if m else None
+        if to is not None:
+            out.add(to)
     return out
 
 
