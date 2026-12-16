@@ -9,8 +9,9 @@
                                          問題があれば一覧を出して終了コード 1
   check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
                                          last_assistant_message（最後の応答の文）と、transcript_path
-                                         の会話の記録から取り出した、会話の中で読んだファイルを確かめる。問題があれば、応答を終えさせずに
-                                         直させる（decision: block）。直させるのは1回だけ
+                                         の会話の記録から取り出した、会話の中で読んだファイルを確かめる。読むべきファイルは、
+                                         段のファイルと、その表の「系統」「使う知識」「足す知識」が指すファイル。問題があれば、
+                                         応答を終えさせずに直させる（decision: block）。直させるのは1回だけ
 """
 import json
 import pathlib
@@ -18,12 +19,14 @@ import re
 import sys
 
 CORE = pathlib.Path(__file__).resolve().parent.parent
-MARK = re.compile(r"［流れ：(?P<flow>[^｜］]+)｜段：(?P<steps>[0-9,，、\s]+)］")
+MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)[］\]]")  # 半角の括弧も受ける
+SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ。括弧の補いと太字を挟んでもよい
 
 
 def label(name):
-    """見出し（`対象：` など）。太字でもよい"""
-    return re.compile(r"(\*\*)?" + re.escape(name) + r"(\*\*)?\s*[：:]")
+    """見出し（`対象：` など）。太字でもよい。「置き換える範囲（1つ目）：」のように、括弧の補いを挟んでもよい"""
+    return re.compile(r"(\*\*)?" + re.escape(name) + SUFFIX)
+
 
 
 def load_flows():
@@ -42,6 +45,22 @@ def load_flows():
                 steps[int(cells[0])] = paths[0] if len(paths) == 1 else None
         flows[m.group(1).strip()] = (f, steps, max(steps) if steps else 0)
     return flows
+
+
+def required(path, found=None):
+    """段のファイルを行うときに開くファイル。段のファイル自身と、その表の「系統」「使う知識」「足す知識」の
+    欄が指すファイル（指された先の欄もたどる）。パスは core/ からのパス"""
+    found = [] if found is None else found
+    if path in found or not (CORE / path).is_file():
+        return found
+    found.append(path)
+    base = pathlib.PurePosixPath(path).parent
+    for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] in ("系統", "使う知識", "足す知識"):
+            for p in re.findall(r"`([^`]+\.md)`", cells[1]):
+                required(p if p.startswith(("steps/", "knowledge/")) else str(base / p), found)
+    return found
 
 
 def read_mark(text):
@@ -76,16 +95,16 @@ def check_text(text, flows):
             for lab in ["対象", "分からなかった中身"]:
                 if not label(lab).search(text):
                     problems.append(f"段1 の言い直しに、見出し「{lab}：」が無い（steps/confirm-intent.md の進め方2）")
-            seg = re.search(r"対象(\*\*)?\s*[：:](.*?)(分からなかった中身|$)", text, flags=re.S)
-            if seg and not re.search(r"[「“\"]|^\s*>", seg.group(2), flags=re.M):
+            seg = re.search(r"対象" + SUFFIX + r"(?P<body>.*?)(分からなかった中身|$)", text, flags=re.S)
+            if seg and not re.search(r"[「“\"]|^\s*>", seg.group("body"), flags=re.M):
                 problems.append("段1 の「対象：」に、原文の引用（「」か >）が無い")
         if 5 in nums and 8 not in nums:
             for lab in ["欠けていた項目", "置き換える範囲", "置き換えた後の文"]:
                 if not label(lab).search(text):
                     problems.append(f"段5 の提案に、見出し「{lab}：」が無い（steps/propose-fix.md の進め方4）")
-            pat = re.compile(r"置き換える範囲(\*\*)?\s*[：:](.*?)置き換えた後の文(\*\*)?\s*[：:](.*?)(?=置き換える範囲(\*\*)?\s*[：:]|$)", re.S)
+            pat = re.compile(r"置き換える範囲" + SUFFIX + r"(?P<before>.*?)置き換えた後の文" + SUFFIX + r"(?P<after>.*?)(?=置き換える範囲" + SUFFIX + r"|$)", re.S)
             for m in pat.finditer(text):
-                before, after = norm(m.group(2)), norm(m.group(4))
+                before, after = norm(m.group("before")), norm(m.group("after"))
                 if len(before) >= 15 and before in after:
                     problems.append("段5 の「置き換えた後の文」が、今の文を丸ごと含んでいる。足しただけで、前後の流れを慣らしていない。前後の文も直す（steps/propose-fix.md の「直し方の形」）")
     return problems
@@ -149,10 +168,19 @@ def check_hook(data, flows):
     problems += check_text(text, flows)
     name, nums = mark
     if name in flows:
+        told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
         for n in sorted(nums):
             path = flows[name][1].get(n)
-            if path and not any(p.endswith("/core/" + path) for p in all_reads):
+            if not path:
+                continue
+            missing = [q for q in required(path) if q not in told and not any(p.endswith("/core/" + q) for p in all_reads)]
+            if path in missing:
+                told.add(path)
                 problems.append(f"段{n} のファイル core/{path} を開いていない。開いて、書いてあるとおりに行う")
+            elif missing:
+                told.update(missing)
+                files = "、".join(f"core/{q}" for q in missing)
+                problems.append(f"段{n}（core/{path}）で読むファイル {files} を開いていない（段のファイルの表の「系統」「使う知識」「足す知識」）。開いて、書いてあるとおりに行う")
     return problems
 
 
