@@ -12,7 +12,9 @@ Claude Code・Copilot の PostToolUse の hook（ファイルを読む道具の�
   この応答で開いた段は、会話の記録から読む
 - 1回に渡せる文の量には上限があるので、入りきらないファイルは中身を入れず、開くように書く
 - あわせて、この段を終えた後に進む段を、流れの表の出口から名指しで書く（段の名前とファイル、同じ応答で続けるか）。
-  段のファイルを開かずに次の段を行ってしまうのを防ぐため。知識の無い段でも書く
+  段のファイルを開かずに次の段を行ってしまうのを防ぐため。知識の無い段でも書く。ただし、書くのは、その会話でその流れの
+  ファイルを開いているときだけにする。流れの外で段を使うとき（解説を新しく書く書き手のサブエージェントなど）に、
+  流れの次の段へ進ませないため
 
 渡す文を人が確かめるときは `give_knowledge.py --show steps/write/chat.md` のように、段のファイルを core/ からのパスで渡す。
 点検する段は、その応答でそれより前に開いた段のファイルを続けて渡す（`--show steps/check.md steps/write/paper.md`）。
@@ -23,7 +25,7 @@ import json
 import re
 import sys
 
-from harness import context_output, current_reads, opened_file, transcript_of
+from harness import context_output, current_reads, opened_file, session_reads, transcript_of
 from parts import CORE, cell, core_path, next_steps, positions, required, same_response
 
 LIMIT = 9000  # Claude Code は1回1万字を超えると中身をファイルに逃がすので、それより少なくする（Copilot は道具の結果と合わせて約30KB で切る）
@@ -54,9 +56,12 @@ def check_targets(step):
     return scope or [q for q in required(step) if q.startswith("knowledge/")]
 
 
-def next_text(step):
-    """段のファイルを開いたときに、この段を終えた後に進む段を名指しで書いた文。流れの段でなければ None"""
+def next_text(step, opened=None):
+    """段のファイルを開いたときに、この段を終えた後に進む段を名指しで書いた文。流れの段でなければ None。
+    opened は、その会話で開いたファイル（core/ からのパス）。与えられたら、その中に流れのファイルがある流れだけを書く"""
     places = positions(step)
+    if opened is not None:
+        places = [(f, n) for f, n in places if core_path(f.file) in opened]
     if not places:
         return None
     lines, onward = [], False
@@ -137,14 +142,15 @@ def compose_checks(step, earlier):
     return head, [f"===== core/{q} の「点検の項目」 =====\n{body}" for q, body in parts], []
 
 
-def compose(step, earlier=None):
+def compose(step, earlier=None, opened=None):
     """段のファイル（core/ からのパス）を開いたときに渡す文と、中身を入れたファイルの一覧。
-    earlier は、この応答でそれより前に開いたファイル（core/ からのパス）で、点検する段でだけ使う"""
+    earlier は、この応答でそれより前に開いたファイル（core/ からのパス）で、点検する段でだけ使う。
+    opened は、その会話で開いたファイル（core/ からのパス）で、次の段の案内を、開いた流れに絞るのに使う"""
     if gives_checks(step):
         head, parts, given = compose_checks(step, earlier)
     else:
         head, parts, given = compose_knowledge(step)
-    nxt = next_text(step)
+    nxt = next_text(step, opened)
     if nxt:
         head += "\n\n" + nxt
     return "\n\n".join([head] + parts), given
@@ -154,12 +160,13 @@ def give(data):
     step = core_path(opened_file(data))
     if not (step and step.startswith("steps/")):
         return None
-    earlier = None
-    if gives_checks(step):
-        transcript = transcript_of(data)
-        if transcript:
+    earlier, opened = None, None
+    transcript = transcript_of(data)
+    if transcript:
+        opened = {q for q in (core_path(p) for p in session_reads(transcript)) if q}
+        if gives_checks(step):
             earlier = [q for q in (core_path(p) for p in current_reads(transcript)) if q]
-    return compose(step, earlier)[0]
+    return compose(step, earlier, opened)[0]
 
 
 def main():

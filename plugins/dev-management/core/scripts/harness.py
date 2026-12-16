@@ -42,6 +42,17 @@ def transcript_of(data):
     return str(path) if sid and path.is_file() else None
 
 
+def session_reads(transcript):
+    """会話の記録から、会話の全体で、ファイルを読む道具で開いたファイル（失敗した呼び出しを除く）"""
+    calls, failed = [], set()
+    for e in events(transcript):
+        if e[0] == "call" and e[2] == "reads":
+            calls.append((e[1], e[3]))
+        elif e[0] == "result" and e[2]:
+            failed.add(e[1])
+    return [path for cid, path in calls if cid not in failed]
+
+
 def current_reads(transcript):
     """会話の記録から、今の応答（最後のユーザーの発言の後。Stop の hook が止めた後の続きも含む）で、ファイルを読む道具で
     開いたファイルを、呼んだ順に並べたもの。失敗した呼び出しは除く。結果がまだ記録に無い呼び出し（同時に呼んだ道具）は含める"""
