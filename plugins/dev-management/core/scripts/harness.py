@@ -10,6 +10,7 @@ give_knowledge.py・check_response.py・hooks/entry.sh が使う。どちらの�
 """
 import json
 import re
+import time
 
 # ファイルを読む道具と、書き換える道具の名前（Claude Code と Copilot）
 READ_TOOLS = {"Read", "view"}
@@ -90,3 +91,28 @@ def events(transcript):
                 if x.get("type") == "tool_use":
                     for kind, path in _files(x.get("name"), x.get("input")):
                         yield ("call", x.get("id"), kind, path)
+
+
+def wait_written(transcript, limit=5.0):
+    """Copilot は、最後の応答の文を会話の記録に書き終える前に Stop の hook を動かすことがある。最後の発言の後に、
+    道具を呼ばない文（応答を終える文）が書かれるまで待つ（最大 limit 秒）。Claude Code の記録では待たない
+    （Claude Code は最後の文を last_assistant_message で渡す）"""
+    end = time.time() + limit
+    while True:
+        done, copilot = False, False
+        for ln in open(transcript, encoding="utf-8"):
+            try:
+                d = json.loads(ln)
+            except ValueError:
+                continue
+            t = d.get("type", "")
+            copilot = copilot or "." in t
+            if t == "user.message":
+                done = False
+            elif t == "assistant.message":
+                data = d.get("data") or {}
+                done = bool(data.get("content")) and not data.get("toolRequests")
+        if done or not copilot or time.time() >= end:
+            return
+        time.sleep(0.1)
+

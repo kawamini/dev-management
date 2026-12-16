@@ -34,7 +34,7 @@ import re
 import sys
 
 from give_knowledge import compose
-from harness import events
+from harness import events, wait_written
 from parts import core_path, load_flows, required, successors, traces
 
 MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
@@ -256,6 +256,8 @@ def opened_now(reads):
 
 def check_hook(data, flows):
     """問題の一覧。問題は (文, これから行う段の番号の集合)"""
+    if not data.get("last_assistant_message"):
+        wait_written(data["transcript_path"])
     rs = responses(data["transcript_path"])
     if not rs:
         return []
