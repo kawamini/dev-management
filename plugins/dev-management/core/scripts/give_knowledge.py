@@ -9,6 +9,8 @@ Claude Code の PostToolUse の hook（道具の名前が Read のとき）か�
   additionalContext で渡す。前の段で読んだ知識でも、段ごとに毎回渡す
 - 1回に渡せる文の量には上限があるので、入りきらないファイルは中身を入れず、開くように書く
 
+渡す文を人が確かめるときは `give_knowledge.py --show steps/write/chat.md` のように、段のファイルを core/ からのパスで渡す。
+
 段のファイルの中身は変えない。段が知識を指し、知識は1か所にだけ書く形は、そのまま保つ。
 """
 import json
@@ -17,6 +19,29 @@ import sys
 from parts import CORE, core_path, load_record, required, save_record
 
 LIMIT = 9000  # Claude Code は1回1万字を超えると中身をファイルに逃がすので、それより少なくする
+
+
+def compose(step):
+    """段のファイル（core/ からのパス）を開いたときに渡す文と、中身を入れたファイルの一覧。渡すものが無ければ (None, [])"""
+    parts, given, rest, size = [], [], [], 0
+    for q in required(step)[1:]:
+        body = (CORE / q).read_text(encoding="utf-8")
+        if size + len(body) > LIMIT:
+            rest.append(q)
+            continue
+        parts.append(f"===== core/{q} =====\n{body}")
+        given.append(q)
+        size += len(body)
+    if not (parts or rest):
+        return None, []
+    head = (f"段のファイル core/{step} を開いたので、この段で読むファイル（段のファイルの表の「系統」「使う知識」「足す知識」）"
+            "の中身を、次に入れる。ここに入れたファイルは開き直さなくてよい。"
+            "段を行う前に読み、書いてあるとおりに行う。\n"
+            "入れたのは、この段で使うファイルだけである。次の段に進むときは、流れの表のとおり、その段のファイルを自分で開く。"
+            "段のファイルは、hook では渡さない。")
+    if rest:
+        head += "\n次のファイルは、入りきらないので中身を入れていない。開いて読む：" + "、".join(f"core/{q}" for q in rest)
+    return "\n\n".join([head] + parts), given
 
 
 def give(data):
@@ -30,30 +55,18 @@ def give(data):
     step = core_path(path)
     text = None
     if step and step.startswith("steps/"):
-        parts, rest, size = [], [], 0
-        for q in required(step)[1:]:
-            body = (CORE / q).read_text(encoding="utf-8")
-            if size + len(body) > LIMIT:
-                rest.append(q)
-                continue
-            parts.append(f"===== core/{q} =====\n{body}")
-            size += len(body)
-            if q not in rec["given"]:
-                rec["given"].append(q)
-        if parts or rest:
-            head = (f"段のファイル core/{step} を開いたので、この段で読むファイル（段のファイルの表の「系統」「使う知識」「足す知識」）"
-                    "の中身を、次に入れる。ここに入れたファイルは開き直さなくてよい。"
-                    "段を行う前に読み、書いてあるとおりに行う。\n"
-                    "入れたのは、この段で使うファイルだけである。次の段に進むときは、流れの表のとおり、その段のファイルを自分で開く。"
-                    "段のファイルは、hook では渡さない。")
-            if rest:
-                head += "\n次のファイルは、入りきらないので中身を入れていない。開いて読む：" + "、".join(f"core/{q}" for q in rest)
-            text = "\n\n".join([head] + parts)
+        text, given = compose(step)
+        rec["given"] += [q for q in given if q not in rec["given"]]
     save_record(session, rec)
     return text
 
 
 def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--show":
+        # 段のファイルを開いたときに渡す文を、そのまま出す（会話の記録には何も書かない）。人が中身を確かめるため
+        text, _ = compose(sys.argv[2])
+        print(text or f"core/{sys.argv[2]} を開いても、渡すものは無い")
+        return 0
     try:
         text = give(json.load(sys.stdin))
     except Exception:
