@@ -32,7 +32,8 @@
 説明を含むものを書くなら、書く前に段「書く」の種類のファイルを読み、書いた後に段「点検する」（`steps/check.md`）を通す。発言の直後に書くときも、作業の途中で書くときも、流れの中で書くときも同じである。チャットの回答は、この問いのほかに書き方を読む経路が無い。
 
 - 説明を含むチャットの回答 → `steps/write/chat.md`
-- 論文の解説 → `steps/write/paper.md`
+- 論文の解説を新しく書く → 先に `steps/structure.md`（構成を決める）、続けて `steps/write/paper.md`
+- 今ある論文の解説を直す → `steps/write/paper.md`
 - 試行のレポート → project-rules の Skill
 - スライド → slide-ops の Skill
 - 上のどれでもない文書（議論の文書など）→ `steps/write/FAMILY.md` と `knowledge/doc-structure.md`

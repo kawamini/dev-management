@@ -106,6 +106,17 @@ def required(path, found=None):
     return found
 
 
+def cell(path, name):
+    """段のファイル（core/ からのパス）の表で、項目が name の行の中身。行が無ければ None"""
+    if not (CORE / path).is_file():
+        return None
+    for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] == name:
+            return cells[1]
+    return None
+
+
 def core_path(path):
     """絶対パスが core/ の下なら、core/ からのパス。そうでなければ None"""
     path = str(path).replace("\\", "/")

@@ -4,11 +4,14 @@ give_knowledge.py・check_response.py・hooks/entry.sh が使う。どちらの�
 - hook がエージェントに文を渡すとき：Claude Code は hookSpecificOutput の中の additionalContext を、Copilot は一番上の
   additionalContext を読み、どちらも相手の形は読み飛ばす。そのため両方を1つの JSON に入れて出す
 - 開いたファイル：Claude Code は tool_input.file_path、Copilot は tool_input.path に入る
+- 会話の記録の場所：Claude Code はどの hook にも transcript_path を渡す。Copilot は Stop の hook にだけ渡し、
+  道具の後の hook には session_id だけを渡す。記録は ~/.copilot/session-state/<session_id>/events.jsonl にある
 - 会話の記録：Claude Code は各行が発言か道具の結果（type が user・assistant）、Copilot は各行が出来事
   （type が user.message・assistant.message・tool.execution_complete・hook.end など）。どちらも events() で
   同じ並びに直す
 """
 import json
+import pathlib
 import re
 import time
 
@@ -28,6 +31,29 @@ def opened_file(data):
     """ファイルを読む道具の後の hook の入力から、開いたファイルのパス"""
     inp = data.get("tool_input") or {}
     return str(inp.get("file_path") or inp.get("path") or "")
+
+
+def transcript_of(data):
+    """hook の入力から、会話の記録のファイルのパス。分からなければ None"""
+    if data.get("transcript_path"):
+        return data["transcript_path"]
+    sid = data.get("session_id")
+    path = pathlib.Path.home() / ".copilot" / "session-state" / str(sid) / "events.jsonl"
+    return str(path) if sid and path.is_file() else None
+
+
+def current_reads(transcript):
+    """会話の記録から、今の応答（最後のユーザーの発言の後。Stop の hook が止めた後の続きも含む）で、ファイルを読む道具で
+    開いたファイルを、呼んだ順に並べたもの。失敗した呼び出しは除く。結果がまだ記録に無い呼び出し（同時に呼んだ道具）は含める"""
+    calls, failed = [], set()
+    for e in events(transcript):
+        if e[0] == "prompt":
+            calls, failed = [], set()
+        elif e[0] == "call" and e[2] == "reads":
+            calls.append((e[1], e[3]))
+        elif e[0] == "result" and e[2]:
+            failed.add(e[1])
+    return [path for cid, path in calls if cid not in failed]
 
 
 def _files(name, args):
