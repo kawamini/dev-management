@@ -19,7 +19,7 @@ import re
 import sys
 
 CORE = pathlib.Path(__file__).resolve().parent.parent
-MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)[］\]]")  # 半角の括弧も受ける
+MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
 SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ。括弧の補いと太字を挟んでもよい
 
 
@@ -30,7 +30,7 @@ def label(name):
 
 
 def load_flows():
-    """流れの名前 → {段の番号: そのファイル（1つに決まるときだけ）}、最後の段の番号"""
+    """流れの名前 → (流れのファイル, {段の番号: そのファイル（1つに決まるときだけ）})"""
     flows = {}
     for f in sorted((CORE / "flows").glob("*.md")):
         lines = f.read_text(encoding="utf-8").splitlines()
@@ -43,7 +43,7 @@ def load_flows():
             if len(cells) >= 3 and cells[0].isdigit():
                 paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[2])
                 steps[int(cells[0])] = paths[0] if len(paths) == 1 else None
-        flows[m.group(1).strip()] = (f, steps, max(steps) if steps else 0)
+        flows[m.group(1).strip()] = (f, steps)
     return flows
 
 
@@ -64,13 +64,13 @@ def required(path, found=None):
 
 
 def read_mark(text):
-    """最後に出てくる流れの印（流れの名前, 段の番号の集合）。無ければ None"""
+    """最後に出てくる流れの印（流れの名前, 段の番号の集合, 流れが終わったか）。無ければ None"""
     found = list(MARK.finditer(text or ""))
     if not found:
         return None
     m = found[-1]
     nums = {int(x) for x in re.split(r"[,，、\s]+", m.group("steps")) if x.strip().isdigit()}
-    return m.group("flow").strip(), nums
+    return m.group("flow").strip(), nums, bool(m.group("end"))
 
 
 def norm(s):
@@ -84,7 +84,7 @@ def check_text(text, flows):
     mark = read_mark(text)
     if mark is None:
         return problems
-    name, nums = mark
+    name, nums, _ = mark
     if name not in flows:
         return [f"流れの印の名前「{name}」に当たる流れのファイルが無い（core/flows/ の見出しの名前を使う）"]
 
@@ -160,13 +160,13 @@ def check_hook(data, flows):
     if mark is None:
         entered = any("/core/flows/" in p.replace("\\", "/") for p in reads_now)
         prev = read_mark(ts[-2][0]) if len(ts) >= 2 else None
-        ongoing = prev is not None and prev[0] in flows and flows[prev[0]][2] not in prev[1]
+        ongoing = prev is not None and prev[0] in flows and not prev[2]
         if entered or ongoing:
             problems.append("流れの中の応答なのに、最後の行に流れの印（［流れ：…｜段：…］）が無い。流れのファイルの「流れの印」の形で付ける")
         return problems
 
     problems += check_text(text, flows)
-    name, nums = mark
+    name, nums, _ = mark
     if name in flows:
         told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
         for n in sorted(nums):
