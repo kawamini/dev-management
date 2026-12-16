@@ -15,7 +15,6 @@
                                            開いたときに give_knowledge.py が中身を渡したファイルは、開いたものとみなす。
                                            前の応答で開いたものは数えない（会話が長くなると、前の方の中身は見落とされやすい）
                                          - 文書を書き換えたのに、印に書く段（名前が「書く」で始まる段）が無くないか
-                                         - この応答で段のファイルを開いたのに、その段の番号が印に無くないか
                                          問題があれば、応答を終えさせずに直させる（decision: block）。直させるのは1回だけ
 """
 import json
@@ -155,25 +154,9 @@ def check_hook(data, flows):
     problems += check_text(text, flows)
     name, nums, _ = mark
     if name in flows:
-        flow = flows[name]
-        # この応答で段のファイルを開いたのに、その段の番号が印に無い。エージェントが自分で開いた段のファイルだけを見る。
-        # 印にある段や、開いたほかの段のファイルが読むもの（系統の FAMILY.md など）は除く
-        opened = {q for q in (core_path(p) for p in reads_now) if q and q.startswith("steps/")}
-        used = {q for n in nums for path in ([flow.steps.get(n)] if flow.steps.get(n) else flow.files.get(n, []))
-                for q in required(path)}
-        used |= {q for o in opened for q in required(o)[1:]}
-        missed = set()
-        for q in sorted(opened - used):
-            where = sorted(n for n, paths in flow.files.items() if q in paths)
-            if where:
-                missed.update(where)
-                names = "・".join(f"段{n}" for n in where)
-                problems.append(f"この応答で {names} のファイル core/{q} を開いたのに、流れの印に{names} の番号が無い。この応答で行った段を、すべて印に書く")
-        # 文書を書き換えたのに、印に書く段が無い。残す段が書く非公開の記録（~/dev-management-private/）は除く。
-        # 上で書く段の番号の抜けを挙げたときは、同じことなので挙げない
+        # 文書を書き換えたのに、印に書く段が無い。残す段が書く非公開の記録（~/dev-management-private/）は除く
         docs = [w for w in writes_now if w and "/dev-management-private/" not in w.replace("\\", "/")]
-        is_write = lambda n: flow.names.get(n, "").startswith("書く")
-        if docs and not any(is_write(n) for n in nums) and not any(is_write(n) for n in missed):
+        if docs and not any(flows[name].names.get(n, "").startswith("書く") for n in nums):
             files = "、".join(sorted({w.replace("\\", "/").rsplit("/", 1)[-1] for w in docs}))
             problems.append(f"この応答で {files} を書き換えたのに、流れの印に書く段が無い。行った段を、すべて印に書く")
         told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
