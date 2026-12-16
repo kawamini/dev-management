@@ -5,8 +5,8 @@ Claude Code の PostToolUse の hook（道具の名前が Read のとき）か�
 （tool_input.file_path）と会話の ID（session_id）を読む。
 
 - 開いたファイルは、毎回、会話ごとの記録に足す（check_response.py が、読んだかを確かめるのに使う）
-- 開いたのが段のファイル（core/steps/ の下）なら、その表の「系統」「使う知識」「足す知識」が指すファイルのうち、
-  この会話でまだ読んでおらず、まだ渡してもいないものの中身を、additionalContext で渡す。同じ知識を2回渡さない
+- 開いたのが段のファイル（core/steps/ の下）なら、その表の「系統」「使う知識」「足す知識」が指すファイルの中身を、
+  additionalContext で渡す。前の段で読んだ知識でも、段ごとに毎回渡す
 - 1回に渡せる文の量には上限があるので、入りきらないファイルは中身を入れず、開くように書く
 
 段のファイルの中身は変えない。段が知識を指し、知識は1か所にだけ書く形は、そのまま保つ。
@@ -30,20 +30,19 @@ def give(data):
     step = core_path(path)
     text = None
     if step and step.startswith("steps/"):
-        have = {core_path(p) for p in rec["read"]} | set(rec["given"])
-        todo = [q for q in required(step)[1:] if q not in have]
         parts, rest, size = [], [], 0
-        for q in todo:
+        for q in required(step)[1:]:
             body = (CORE / q).read_text(encoding="utf-8")
             if size + len(body) > LIMIT:
                 rest.append(q)
                 continue
             parts.append(f"===== core/{q} =====\n{body}")
             size += len(body)
-            rec["given"].append(q)
+            if q not in rec["given"]:
+                rec["given"].append(q)
         if parts or rest:
             head = (f"段のファイル core/{step} を開いたので、この段で読むファイル（段のファイルの表の「系統」「使う知識」「足す知識」）"
-                    "のうち、この会話でまだ読んでいないものの中身を、次に入れる。ここに入れたファイルは開き直さなくてよい。"
+                    "の中身を、次に入れる。ここに入れたファイルは開き直さなくてよい。"
                     "段を行う前に読み、書いてあるとおりに行う。\n"
                     "入れたのは、この段で使うファイルだけである。次の段に進むときは、流れの表のとおり、その段のファイルを自分で開く。"
                     "段のファイルは、hook では渡さない。")
