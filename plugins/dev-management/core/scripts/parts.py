@@ -94,3 +94,52 @@ def core_path(path):
     """絶対パスが core/ の下なら、core/ からのパス。そうでなければ None"""
     path = str(path).replace("\\", "/")
     return path.split("/core/", 1)[1] if "/core/" in path else None
+
+
+def _split(text, sep):
+    """括弧（（）と「」）の外にある sep で区切る"""
+    out, depth, cur, i = [], 0, "", 0
+    while i < len(text):
+        if depth == 0 and text.startswith(sep, i):
+            out.append(cur); cur = ""; i += len(sep); continue
+        ch = text[i]
+        depth += ch in "（「"
+        depth -= ch in "）」"
+        cur += ch; i += 1
+    return out + [cur]
+
+
+def traces(path):
+    """段のファイルの表の「行った跡」を読む。跡の組の一覧で、組は (種類, 名前の並び, 欄の文) の一覧。
+    組どうしは「。または、」で区切る。種類は次の4つ。読めない跡は ("?", [], 文) にする
+
+    - heading：応答に、名前の見出しがすべてある
+    - quote：名前の見出しの中に、引用（「」か >）がある
+    - not_contain：1つ目の名前の見出しの中に、2つ目の名前の見出しの中の文を丸ごと含まない
+    - write：文書のファイル（~/dev-management-private/ の外）を書き換えた
+    """
+    if not (CORE / path).is_file():
+        return []
+    for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] == "行った跡":
+            alts = []
+            for alt in _split(cells[1], "。または、"):
+                items = []
+                for item in (x.strip() for x in _split(alt, "。")):
+                    if not item:
+                        continue
+                    names = re.findall(r"「([^」]+)」", item)
+                    if "丸ごと含まない" in item and len(names) >= 2:
+                        items.append(("not_contain", names[:2], item))
+                    elif "の中に引用" in item and names:
+                        items.append(("quote", names[:1], item))
+                    elif "見出し" in item and names:
+                        items.append(("heading", names, item))
+                    elif "書き換え" in item:
+                        items.append(("write", [], item))
+                    else:
+                        items.append(("?", [], item))
+                alts.append(items)
+            return alts
+    return []

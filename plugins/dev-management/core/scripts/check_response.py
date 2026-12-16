@@ -1,36 +1,42 @@
 #!/usr/bin/env python3
 """流れの中の応答が、段のとおりにできているかを確かめる。
 
-応答の最後の行の流れの印（［流れ：<名前>｜段：<番号>,...］）から、行った段を読み取り、
-段ごとに決まった確かめをする。流れの表（core/flows/*.md）から、段の番号とファイルの対応を読む。
+応答の最後の行の流れの印（［流れ：<名前>｜段：<番号>,...］）から、行った段を読み取って確かめる。
+段ごとの決まりはこのスクリプトに書かない。流れのファイル（core/flows/*.md）の表と「応答の区切り」、
+段のファイルの表の「行った跡」「系統」「使う知識」「足す知識」を読んで決める。
+
+確かめること:
+  - 印の番号が、流れの「応答の区切り」の表のどれか1つの応答に収まるか
+  - 「行った跡」のある段は、印の番号と跡が合っているか（番号があるのに跡が無い／跡があるのに番号が無い）。
+    跡があるかどうかまでを見て、中身が正しいかは見ない
+  - 印にある段のファイルと、それが指すファイル（parts.required）を、この応答の中で開いたか（--hook のときだけ）。
+    段のファイルを開いたときに give_knowledge.py が中身を渡したファイルは、開いたものとみなす。前の応答で
+    開いたものは数えない（会話が長くなると、前の方の中身は見落とされやすい）
 
 使い方:
   check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
+                                         ファイルを開いたかと、ファイルの書き換えの跡は確かめない。
                                          問題があれば一覧を出して終了コード 1
   check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
-                                         last_assistant_message（最後の応答の文）を確かめ、transcript_path の会話の
-                                         記録から、この応答の中で次の2つができているかを見る。
-                                         - 印にある段ごとに、段のファイルと、その表の「系統」「使う知識」「足す知識」が
-                                           指すファイル（parts.required）を、この応答の中で開いたか。段のファイルを
-                                           開いたときに give_knowledge.py が中身を渡したファイルは、開いたものとみなす。
-                                           前の応答で開いたものは数えない（会話が長くなると、前の方の中身は見落とされやすい）
-                                         - 文書を書き換えたのに、印に書く段（名前が「書く」で始まる段）が無くないか
-                                         問題があれば、応答を終えさせずに直させる（decision: block）。直させるのは1回だけ
+                                         last_assistant_message（最後の応答の文）と、transcript_path の会話の記録の
+                                         この応答の部分を確かめる。問題があれば、応答を終えさせずに直させる
+                                         （decision: block）。直させるのは1回だけ
 """
 import json
 import re
 import sys
 
 from give_knowledge import compose
-from parts import core_path, load_flows, required
+from parts import core_path, load_flows, required, traces
 
 MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
 SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ。括弧の補いと太字を挟んでもよい
 
 
 def label(name):
-    """見出し（`対象：` など）。太字でもよい。「置き換える範囲（1つ目）：」のように、括弧の補いを挟んでもよい"""
-    return re.compile(r"(\*\*)?" + re.escape(name) + SUFFIX)
+    """行の頭にある見出し（`対象：` など）。箇条書きの記号・引用の > ・太字が前にあってもよい。
+    「置き換える範囲（1つ目）：」のように、括弧の補いを挟んでもよい"""
+    return re.compile(r"^[ \t>*#`\-・\d.)）]*(\*\*)?" + re.escape(name) + SUFFIX, re.M)
 
 
 def read_mark(text):
@@ -48,35 +54,84 @@ def norm(s):
     return re.sub(r"[\s*$`「」]", "", s)
 
 
-def check_text(text, flows):
-    """応答の文だけで分かる問題の一覧"""
-    problems = []
+def sections(text, names):
+    """names の見出しで文を区切った (見出しの名前, その中の文) の一覧。出てくる順"""
+    found = sorted((m.start(), m.end(), n) for n in set(names) for m in label(n).finditer(text))
+    return [(n, text[e:(found[i + 1][0] if i + 1 < len(found) else len(text))]) for i, (_, e, n) in enumerate(found)]
+
+
+def holds(kind, names, text, writes):
+    """跡が1つあるか。確かめられないときは None"""
+    if kind == "heading":
+        return all(label(n).search(text) for n in names)
+    if kind == "write":
+        if writes is None:
+            return None
+        return any(w and "/dev-management-private/" not in w.replace("\\", "/") for w in writes)
+    return None
+
+
+def holds_in(kind, names, secs):
+    """見出しの中についての跡（quote・not_contain）があるか"""
+    if kind == "quote":
+        bodies = [b for n, b in secs if n == names[0]]
+        return bool(bodies) and all(re.search(r"[「“\"]|^\s*>", b, flags=re.M) for b in bodies)
+    if kind == "not_contain":
+        after, before = names
+        last = None
+        for n, b in secs:
+            if n == before:
+                last = norm(b)
+            elif n == after and last and len(last) >= 15 and last in norm(b):
+                return False
+        return True
+    return None
+
+
+def unmet(alt, text, writes):
+    """跡の組のうち、無い跡の文の一覧。確かめられない跡があれば None"""
+    names = [n for _, ns, _ in alt for n in ns]
+    secs = sections(text, names)
+    out = []
+    for kind, ns, item in alt:
+        ok = holds_in(kind, ns, secs) if kind in ("quote", "not_contain") else holds(kind, ns, text, writes)
+        if ok is None:
+            return None
+        if not ok:
+            out.append(item)
+    return out
+
+
+def check_text(text, flows, writes=None):
+    """応答の文と、この応答で書き換えたファイル（writes。分からなければ None）で分かる問題の一覧"""
     mark = read_mark(text)
     if mark is None:
-        return problems
+        return []
     name, nums, _ = mark
     if name not in flows:
         return [f"流れの印の名前「{name}」に当たる流れのファイルが無い（core/flows/ の見出しの名前を使う）"]
+    flow, problems = flows[name], []
 
-    if name == "止まった質問に答える":
-        if 1 in nums and nums - {1}:
-            problems.append("段1（意図を確かめる）の応答に、ほかの段が入っている。段1 の応答は言い直しだけで終え、返事を待つ")
-        if 1 in nums:
-            for lab in ["対象", "分からなかった中身"]:
-                if not label(lab).search(text):
-                    problems.append(f"段1 の言い直しに、見出し「{lab}：」が無い（steps/confirm-intent.md の進め方2）")
-            seg = re.search(r"対象" + SUFFIX + r"(?P<body>.*?)(分からなかった中身|$)", text, flags=re.S)
-            if seg and not re.search(r"[「“\"]|^\s*>", seg.group("body"), flags=re.M):
-                problems.append("段1 の「対象：」に、原文の引用（「」か >）が無い")
-        if 5 in nums and 8 not in nums:
-            for lab in ["欠けていた項目", "置き換える範囲", "置き換えた後の文"]:
-                if not label(lab).search(text):
-                    problems.append(f"段5 の提案に、見出し「{lab}：」が無い（steps/propose-fix.md の進め方4）")
-            pat = re.compile(r"置き換える範囲" + SUFFIX + r"(?P<before>.*?)置き換えた後の文" + SUFFIX + r"(?P<after>.*?)(?=置き換える範囲" + SUFFIX + r"|$)", re.S)
-            for m in pat.finditer(text):
-                before, after = norm(m.group("before")), norm(m.group("after"))
-                if len(before) >= 15 and before in after:
-                    problems.append("段5 の「置き換えた後の文」が、今の文を丸ごと含んでいる。足しただけで、前後の流れを慣らしていない。前後の文も直す（steps/propose-fix.md の「直し方の形」）")
+    if flow.responses and not any(nums <= r for r in flow.responses):
+        problems.append(f"印の段（{','.join(map(str, sorted(nums)))}）が、流れの「応答の区切り」の表のどの応答にも収まらない。"
+                        "返事を待つところで応答を終え、その応答で行った段だけを印に書く")
+
+    for n, paths in sorted(flow.files.items()):
+        for path in paths:
+            alts = traces(path)
+            if not alts:
+                continue
+            results = [unmet(alt, text, writes) for alt in alts]
+            if any(r is None for r in results):
+                continue
+            seen = any(not r for r in results)
+            if n in nums and not seen:
+                best = min(results, key=len)
+                problems.append(f"段{n} を印に書いたのに、行った跡が揃っていない（core/{path} の表の「行った跡」）。"
+                                f"足りないもの：{'、'.join(best)}。段{n} を行い、跡を揃える。行っていない段なら、印に書かない")
+            elif n not in nums and seen:
+                items = "、".join(item for alt, r in zip(alts, results) if not r for _, _, item in alt)
+                problems.append(f"段{n} を行った跡（{items}）があるのに、流れの印に段{n} の番号が無い。この応答で行った段を、すべて印に書く")
     return problems
 
 
@@ -151,14 +206,9 @@ def check_hook(data, flows):
             problems.append("流れの中の応答なのに、最後の行に流れの印（［流れ：…｜段：…］）が無い。流れのファイルの「流れの印」の形で付ける")
         return problems
 
-    problems += check_text(text, flows)
+    problems += check_text(text, flows, writes_now)
     name, nums, _ = mark
     if name in flows:
-        # 文書を書き換えたのに、印に書く段が無い。残す段が書く非公開の記録（~/dev-management-private/）は除く
-        docs = [w for w in writes_now if w and "/dev-management-private/" not in w.replace("\\", "/")]
-        if docs and not any(flows[name].names.get(n, "").startswith("書く") for n in nums):
-            files = "、".join(sorted({w.replace("\\", "/").rsplit("/", 1)[-1] for w in docs}))
-            problems.append(f"この応答で {files} を書き換えたのに、流れの印に書く段が無い。行った段を、すべて印に書く")
         told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
         for n in sorted(nums):
             path = flows[name].steps.get(n)
