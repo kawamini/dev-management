@@ -2,9 +2,8 @@
 """エージェントが段のファイルを開いた直後に、その段で使う知識の中身をエージェントに渡す。
 
 Claude Code の PostToolUse の hook（道具の名前が Read のとき）から使う。標準入力の JSON から、開いたファイル
-（tool_input.file_path）と会話の ID（session_id）を読む。
+（tool_input.file_path）を読む。
 
-- 開いたファイルは、毎回、会話ごとの記録に足す（check_response.py が、読んだかを確かめるのに使う）
 - 開いたのが段のファイル（core/steps/ の下）なら、その表の「系統」「使う知識」「足す知識」が指すファイルの中身を、
   additionalContext で渡す。前の段で読んだ知識でも、段ごとに毎回渡す
 - 1回に渡せる文の量には上限があるので、入りきらないファイルは中身を入れず、開くように書く
@@ -18,7 +17,7 @@ Claude Code の PostToolUse の hook（道具の名前が Read のとき）か�
 import json
 import sys
 
-from parts import CORE, core_path, load_record, next_steps, positions, required, same_response, save_record
+from parts import CORE, core_path, next_steps, positions, required, same_response
 
 LIMIT = 9000  # Claude Code は1回1万字を超えると中身をファイルに逃がすので、それより少なくする
 
@@ -80,20 +79,10 @@ def compose(step):
 
 
 def give(data):
-    session = data.get("session_id", "")
-    path = str(data.get("tool_input", {}).get("file_path", ""))
-    if not path:
-        return None
-    rec = load_record(session)
-    if path not in rec["read"]:
-        rec["read"].append(path)
-    step = core_path(path)
-    text = None
+    step = core_path(str(data.get("tool_input", {}).get("file_path", "")))
     if step and step.startswith("steps/"):
-        text, given = compose(step)
-        rec["given"] += [q for q in given if q not in rec["given"]]
-    save_record(session, rec)
-    return text
+        return compose(step)[0]
+    return None
 
 
 def main():

@@ -8,18 +8,21 @@
   check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
                                          問題があれば一覧を出して終了コード 1
   check_response.py --hook               Claude Code の Stop の hook から使う。標準入力の JSON の
-                                         last_assistant_message（最後の応答の文）を確かめ、会話の中で読んだ
-                                         ファイルが揃っているかを見る。読んだファイルは、transcript_path の会話の
-                                         記録と、give_knowledge.py の会話ごとの記録（hook が渡した知識を含む）から取る。
-                                         読むべきファイルは、段のファイルと、その表の「系統」「使う知識」「足す知識」が
-                                         指すファイル（parts.required）。問題があれば、応答を終えさせずに直させる
-                                         （decision: block）。直させるのは1回だけ
+                                         last_assistant_message（最後の応答の文）を確かめ、transcript_path の会話の
+                                         記録から、この応答の中で次の2つができているかを見る。
+                                         - 印にある段ごとに、段のファイルと、その表の「系統」「使う知識」「足す知識」が
+                                           指すファイル（parts.required）を、この応答の中で開いたか。段のファイルを
+                                           開いたときに give_knowledge.py が中身を渡したファイルは、開いたものとみなす。
+                                           前の応答で開いたものは数えない（会話が長くなると、前の方の中身は見落とされやすい）
+                                         - 文書を書き換えたのに、印に書く段（名前が「書く」で始まる段）が無くないか
+                                         問題があれば、応答を終えさせずに直させる（decision: block）。直させるのは1回だけ
 """
 import json
 import re
 import sys
 
-from parts import core_path, load_flows, read_files, required
+from give_knowledge import compose
+from parts import core_path, load_flows, required
 
 MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
 SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ。括弧の補いと太字を挟んでもよい
@@ -77,17 +80,21 @@ def check_text(text, flows):
     return problems
 
 
+WRITE_TOOLS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
+
+
 def is_prompt(d):
+    """ユーザーの発言か。Stop の hook が止めたときに入る文（Stop hook feedback）は、同じ応答の続きとして扱う"""
     if d.get("type") != "user" or d.get("isMeta"):
         return False
     c = d.get("message", {}).get("content")
     if isinstance(c, str):
-        return True
+        return not c.startswith("Stop hook feedback")
     return isinstance(c, list) and any(x.get("type") == "text" for x in c) and not any(x.get("type") == "tool_result" for x in c)
 
 
 def turns(transcript):
-    """発言ごとに区切った (応答の最後の文, その発言の中で読んだファイル) の一覧"""
+    """発言ごとに区切った (応答の最後の文, その発言の中で読んだファイル, 書き換えたファイル) の一覧"""
     out = []
     for ln in open(transcript, encoding="utf-8"):
         try:
@@ -95,7 +102,7 @@ def turns(transcript):
         except ValueError:
             continue
         if is_prompt(d):
-            out.append({"text": [], "reads": []})
+            out.append({"text": [], "reads": [], "writes": []})
             continue
         if not out:
             continue
@@ -108,19 +115,30 @@ def turns(transcript):
                     out[-1]["text"].append(x.get("text", ""))
                 if x.get("type") == "tool_use" and x.get("name") == "Read":
                     out[-1]["reads"].append(str(x.get("input", {}).get("file_path", "")))
-    return [("\n".join(t["text"]), t["reads"]) for t in out]
+                if x.get("type") == "tool_use" and x.get("name") in WRITE_TOOLS:
+                    inp = x.get("input", {})
+                    out[-1]["writes"].append(str(inp.get("file_path") or inp.get("notebook_path") or ""))
+    return [("\n".join(t["text"]), t["reads"], t["writes"]) for t in out]
+
+
+def opened_now(reads):
+    """この応答の中で読んだことになる、core/ の下のファイル。開いたものと、段のファイルを開いたときに hook が渡したもの"""
+    done = {q for q in (core_path(p) for p in reads) if q}
+    for q in list(done):
+        if q.startswith("steps/"):
+            done |= set(compose(q)[1])
+    return done
 
 
 def check_hook(data, flows):
     ts = turns(data["transcript_path"])
     if not ts:
         return []
-    text, reads_now = ts[-1]
+    text, reads_now, writes_now = ts[-1]
     # hook が動く時点では、最後の応答の文が会話の記録にまだ書かれていないことがある。hook に渡された文を使う
     if data.get("last_assistant_message"):
         text = data["last_assistant_message"]
-    # 会話の記録で開いたファイルと、give_knowledge.py の記録（開いたファイルと、hook が渡した知識）を合わせる
-    done = {q for _, r in ts for q in (core_path(p) for p in r) if q} | read_files(data.get("session_id", ""))
+    done = opened_now(reads_now)
     problems = []
     mark = read_mark(text)
 
@@ -136,19 +154,28 @@ def check_hook(data, flows):
     problems += check_text(text, flows)
     name, nums, _ = mark
     if name in flows:
+        # 文書を書き換えたのに、印に書く段が無い。残す段が書く非公開の記録（~/dev-management-private/）は除く
+        docs = [w for w in writes_now if w and "/dev-management-private/" not in w.replace("\\", "/")]
+        if docs and not any(flows[name].names.get(n, "").startswith("書く") for n in nums):
+            files = "、".join(sorted({w.replace("\\", "/").rsplit("/", 1)[-1] for w in docs}))
+            problems.append(f"この応答で {files} を書き換えたのに、流れの印に書く段が無い。行った段を、すべて印に書く")
         told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
         for n in sorted(nums):
             path = flows[name].steps.get(n)
+            if not path:
+                # 直す対象の種類でファイルが分かれる段は、この応答で開いたものを確かめる。どれも開いていなければ、
+                # Skill に任せる種類（レポート・スライド）かもしれないので、確かめない
+                path = next((q for q in flows[name].files.get(n, []) if q in done), None)
             if not path:
                 continue
             missing = [q for q in required(path) if q not in told and q not in done]
             if path in missing:
                 told.add(path)
-                problems.append(f"段{n} のファイル core/{path} を開いていない。開いて、書いてあるとおりに行う")
+                problems.append(f"段{n} のファイル core/{path} を、この応答の中で開いていない。前の応答で開いていても、行う段のファイルは応答ごとに開く。開いて、書いてあるとおりに行う")
             elif missing:
                 told.update(missing)
                 files = "、".join(f"core/{q}" for q in missing)
-                problems.append(f"段{n}（core/{path}）で読むファイル {files} を開いていない（段のファイルの表の「系統」「使う知識」「足す知識」）。開いて、書いてあるとおりに行う")
+                problems.append(f"段{n}（core/{path}）で読むファイル {files} を、この応答の中で開いていない（段のファイルの表の「系統」「使う知識」「足す知識」）。開いて、書いてあるとおりに行う")
     return problems
 
 

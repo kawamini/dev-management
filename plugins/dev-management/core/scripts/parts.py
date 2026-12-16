@@ -1,12 +1,6 @@
-"""流れ・段・知識のファイルを読み取る部分と、会話ごとの記録。check_response.py と give_knowledge.py が使う。
-
-会話ごとの記録は、一時フォルダの dev-management/<会話の ID>.json に置く。中身は、エージェントが開いたファイル
-（read、絶対パス）と、hook がエージェントに渡した知識のファイル（given、core/ からのパス）。
-"""
-import json
+"""流れ・段・知識のファイルを読み取る部分。check_response.py と give_knowledge.py が使う。"""
 import pathlib
 import re
-import tempfile
 
 CORE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -100,27 +94,3 @@ def core_path(path):
     """絶対パスが core/ の下なら、core/ からのパス。そうでなければ None"""
     path = str(path).replace("\\", "/")
     return path.split("/core/", 1)[1] if "/core/" in path else None
-
-
-def _record_file(session_id):
-    d = pathlib.Path(tempfile.gettempdir()) / "dev-management"
-    d.mkdir(exist_ok=True)
-    return d / (re.sub(r"[^0-9A-Za-z_-]", "_", str(session_id)) + ".json")
-
-
-def load_record(session_id):
-    try:
-        return json.loads(_record_file(session_id).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {"read": [], "given": []}
-
-
-def save_record(session_id, record):
-    _record_file(session_id).write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
-
-
-def read_files(session_id):
-    """この会話で読んだことになっている、core/ の下のファイル（core/ からのパス）。
-    エージェントが開いたものと、hook が渡したもの"""
-    rec = load_record(session_id)
-    return {q for q in (core_path(p) for p in rec["read"]) if q} | set(rec["given"])
