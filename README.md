@@ -12,17 +12,19 @@ dev-management/
 ├── decisions/                          このリポジトリのルールを方針から変えたときの理由
 └── plugins/dev-management/             プラグイン本体
     ├── .claude-plugin/plugin.json      プラグインの名前・版・説明
+    ├── hooks/                          発言のたび・段のファイルを開いた後・応答を終えるときに動く hook（Claude Code と GitHub Copilot）
+    ├── core/                           入口・流れ・段・知識のファイル。解説の書き方と、止まった質問への答え方はここにある（core/README.md）
     ├── skills/
     │   ├── project-rules/              管理ルール（Git、trials/ のノード、INDEX、複数プロジェクト）
     │   │   └── templates/              新しいプロジェクトとノードのひな形
-    │   ├── research-explainer-style/   解説の書き方（文章。論文の解説にも技術の質問への回答にも使う。出力前の読み返しを含む）
+    │   ├── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
     │   ├── research-citation/          解説の書き方（出典）
     │   ├── research-structure/         解説の書き方（構成。既定は1ファイル）
     │   └── slide-ops/                  図を使った解説スライドを、作るエージェントに作らせ、確かめ、指摘で直す運用
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
 ```
 
-`.claude-plugin/` の2つの JSON は Claude がプラグインとして読み込むための目印で、中身の Skill やひな形はすべて普通の Markdown ファイルである。Claude 以外の環境では、`skills/` 以下をファイルとして使う。
+`.claude-plugin/` の2つの JSON は Claude がプラグインとして読み込むための目印で、中身の Skill・ひな形・`core/` のファイルはすべて普通の Markdown ファイルである。Claude 以外の環境では、`skills/` 以下をファイルとして使う。
 
 ## 導入
 

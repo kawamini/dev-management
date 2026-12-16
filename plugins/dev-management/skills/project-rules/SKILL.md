@@ -343,7 +343,7 @@ img/
 
 1. 結果と知見の節を書き、status を更新する
 2. `outputs/figs/` の図が3.9の置き方で置かれているかを確かめ、合わなければ組み直す。文書で使う図を `report/img/` にコピーする
-3. `report/02_results.md` を、`guides/02_results.md` を読んでから、ひな形の各節の注意書きに従って埋める。それまでに作った解説スライドがあれば、その図と説明を使う。文章の書き方は research-explainer-style に従う
+3. `report/02_results.md` を、`guides/02_results.md` を読んでから、ひな形の各節の注意書きに従って埋める。それまでに作った解説スライドがあれば、その図と説明を使う。文章はこのプラグインの `core/steps/write/FAMILY.md`（書く段の共通の部分）と `core/knowledge/doc-structure.md`（文書の組み立て）に従って書き、書いた後に `core/steps/check.md`（点検する）を通す
 4. `report/00_summary.md` を更新する（状態、結論、見てほしいもの、判断してほしいこと、前回から変わったこと、ツリー）
 5. ほかの試行でも効くツールの知見が分かったら、参照している共通の知見の文書に書き足す（9節）。読むだけの PC では、プロジェクトの `knowledge/` に書く
 6. `trials/INDEX.md` の末端ノードとレビュー待ちを更新する
@@ -445,7 +445,7 @@ git tag -f kg-reviewed HEAD                             # ユーザーが確認�
 - 書き足すのは push できる PC だけである。読むだけの PC（`.read-only` がある PC）は読むだけにする
 - 読むだけの PC で得た知見は、そのプロジェクトのリポジトリの `knowledge/` に書き、`dev-management-private` には持ち込まない。会社のプロジェクトの知見を、会社の外に出さないためである。逆に、push できる PC で書いた共通の知見は、読むだけの PC でも読む
 
-`writing-loop/` には、読み手が止まった質問・指摘への対応手順と、そこで残す事例集（`records/`）と表現の辞書（`expressions.md`）がある。`dictionary/` には概念の辞書がある。どちらも research-explainer-style の原則3・原則9 から参照される。プロジェクトの会話で生まれたものでも、作業中のプロジェクトではなく `dev-management-private` にコミットする。Skill の改訂（ルール化）はユーザーが始めたときだけ行う。
+`writing-loop/` には、読み手が止まった質問・指摘への対応手順と、そこで残す事例集（`records/`）と表現の辞書（`expressions.md`）がある。`dictionary/` には概念の辞書がある。どちらも、このプラグインの `core/knowledge/refdata.md`（書くときの引き方）と `core/steps/record.md`（残す段）から参照される。プロジェクトの会話で生まれたものでも、作業中のプロジェクトではなく `dev-management-private` にコミットする。Skill の改訂（ルール化）はユーザーが始めたときだけ行う。
 
 ## 10. Claude Code を使う場合
 

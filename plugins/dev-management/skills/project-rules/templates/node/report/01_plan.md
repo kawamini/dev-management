@@ -5,7 +5,7 @@ trials/<ID>/report/01_plan.md のひな形（project-rules の 3.9 と 5節「�
 
 - 理由は、ユーザーが議論の中で言った言葉を「」で引いて書く。エージェントの言い換えに置き換えない。ユーザーの言葉が無い理由（エージェントが提案し、ユーザーが同意したもの）は、提案の内容と「ユーザーが同意した」ことを書く
 - 議論の流れ（質問と答えのやり取り）は書かない
-- 文章の書き方は research-explainer-style と、~/dev-management-private の概念の辞書・教訓・表現の辞書に従う
+- 文章の書き方は、dev-management のプラグインの core/steps/write/FAMILY.md（書く段の共通の部分）と core/knowledge/doc-structure.md（文書の組み立て）に従い、書いた後に core/steps/check.md（点検する）を通す
 -->
 
 # T<ID> 試行の前に決めたこと

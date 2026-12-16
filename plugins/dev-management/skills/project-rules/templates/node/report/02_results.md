@@ -4,7 +4,7 @@ trials/<ID>/report/02_results.md のひな形（project-rules の 3.9 と 5節�
 使い方：ノード本体の結果と知見を書き終えたら、このファイルを trials/<ID>/report/02_results.md に写す。
 書く前に guides/02_results.md（project-rules のフォルダの中）を読む。何をどの順に作るか（主張と図の対応表 → 図 → 本文 → 読み返し）と、図・表・文の決まりはそこにある。
 各節の注意書き（HTML のコメント）を読みながら埋め、埋め終えたら注意書きは消す。
-文章の書き方は research-explainer-style・research-citation と、~/dev-management-private の概念の辞書・教訓・表現の辞書に従う。
+文章の書き方は guides/02_results.md の 6.5 に従う（dev-management のプラグインの core/ の書く段と知識）。
 
 ■ 読み手と、ノード本体との違い
 - 読み手はユーザー。ノード本体・論文・コードを開かずに、この文書だけを読む

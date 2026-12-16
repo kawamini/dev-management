@@ -159,8 +159,8 @@ RULE = {
 
 
 def writing_is_current():
-    """WRITING.md が、いまの Skill から作られたものかを確かめる。"""
-    import hashlib, re
+    """WRITING.md が、いまの core/ の知識のファイルから作られたものかを確かめる。"""
+    import re
     from pathlib import Path
     import make_writing as mw
     root = Path(__file__).resolve().parent.parent
@@ -168,11 +168,11 @@ def writing_is_current():
     if not w.exists():
         print("[知らせ] WRITING.md が無い．python3 tools/make_writing.py で作る")
         return
-    m = re.search(r"skill-sha=(\w+)", w.read_text(encoding="utf-8"))
-    if not mw.DEFAULT_SKILL.exists():
+    m = re.search(r"src-sha=(\w+)", w.read_text(encoding="utf-8"))
+    if not all((mw.CORE / f).exists() for f in mw.SOURCES):
         return
-    if not m or m.group(1) != mw.sha(mw.DEFAULT_SKILL):
-        print("[知らせ] WRITING.md が，いまの Skill より古い．python3 tools/make_writing.py で作り直す")
+    if not m or m.group(1) != mw.source_sha():
+        print("[知らせ] WRITING.md が，いまの core/ の知識より古い．python3 tools/make_writing.py で作り直す")
 
 
 def main(argv):

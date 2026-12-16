@@ -124,7 +124,7 @@
 
 ### 6.5 文章の書き方
 
-research-explainer-style と、`~/dev-management-private` の概念の辞書・教訓・表現の辞書に従う。
+このプラグインの `core/steps/write/FAMILY.md`（書く段の共通の部分）と `core/knowledge/doc-structure.md`（文書の組み立て）、`core/knowledge/citation.md`（出典の規則）に従う。概念の辞書・教訓・表現の辞書の引き方は、`FAMILY.md` が指す知識にある。書いた後に `core/steps/check.md`（点検する）を通す。
 
 ## 7. 読み返し
 

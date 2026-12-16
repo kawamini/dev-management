@@ -1,105 +1,120 @@
 #!/usr/bin/env python3
-"""スライド用の文の書き方（WRITING.md）を、Skill の research-explainer-style から作る。
+"""スライド用の文の書き方（WRITING.md）を、プラグインの core/ の知識のファイルから作る。
 
-Skill から次の部分を写す。
-- 想定する読み手、到達基準
-- 原則1〜5（「教訓」の行と、改訂の経緯の行は除く）
-- 出力前セルフチェックのうち、作るエージェントに要る項目（1〜5、8）
-- 禁止事項のうち、スライドの文に効くもの
+作るエージェント（サブエージェント）は Skill も段のファイルも読まないので、文の書き方の規則を写して渡す。
+知識のファイルから、次の節を写す。
 
-教訓（lessons.md）、表現の辞書、概念の辞書は写さない。個人設定（~/.claude/CLAUDE.md）が、
+- 文書の組み立て（core/knowledge/doc-structure.md）：想定する読み手と目指す理解、到達基準、前提を補う、
+  論理の流れを示す、文の書き方、書かないもの、点検の項目
+- 語の規則（core/knowledge/terms.md）：言い換え、説明しない語、抽象的な語の扱い、英語の用語の添え方、
+  合成語の分解、点検の項目
+- 辞書・表現の辞書・教訓（core/knowledge/refdata.md）：点検の項目
+- 出典の規則（共通、core/knowledge/citation.md）：主張を広げない
+- 点検する段（core/steps/check.md）：読み返しの手順（進め方の3）
+
+教訓（lessons.md）、表現の辞書、概念の辞書の中身は写さない。個人設定（~/.claude/CLAUDE.md）が、
 説明を書く前にそれらを読ませるので、写すと重なる。
 
-Skill を直したら、このスクリプトを動かして WRITING.md を作り直す。
-WRITING.md が古いかどうかは、check.py が知らせる（Skill の中身のハッシュを比べる）。
+知識のファイルを直したら、このスクリプトを動かして WRITING.md を作り直す。
+WRITING.md が古いかどうかは、check.py が知らせる（写した元のファイルの中身のハッシュを比べる）。
 
-使い方：python3 tools/make_writing.py [--skill <SKILL.md のパス>]
+使い方：python3 tools/make_writing.py
 """
-import argparse
 import hashlib
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# 同じプラグインの skills/ に並んでいる research-explainer-style を使う
-DEFAULT_SKILL = ROOT.parent / "research-explainer-style" / "SKILL.md"
+CORE = ROOT.parent.parent / "core"  # 同じプラグインの core/
 OUT = ROOT / "WRITING.md"
 
-SELF_CHECK_ITEMS = [1, 2, 3, 4, 5, 8]
-PROHIBIT_KEEP = ["拡大解釈", "断片的な単語列", "合成語を未定義", "既にイメージできる語", "個人事情", "必要以上に長く", "セルフチェックを飛ばさない"]
+# (ファイル, 写す節の見出し) の並び。見出しは「## 」の後ろの文
+TAKE = [
+    ("knowledge/doc-structure.md", ["想定する読み手と、目指す理解", "到達基準", "前提を補う", "論理の流れを示す", "文の書き方"]),
+    ("knowledge/terms.md", ["言い換え", "説明しない語", "抽象的な語の扱い", "英語の用語の添え方", "合成語の分解"]),
+]
+CHECKS = ["knowledge/terms.md", "knowledge/refdata.md", "knowledge/doc-structure.md"]
+DONT = [("knowledge/doc-structure.md", "書かないもの"), ("knowledge/citation.md", "主張を広げない")]
+READ_BACK = "steps/check.md"
+SOURCES = sorted({f for f, _ in TAKE} | set(CHECKS) | {f for f, _ in DONT} | {READ_BACK})
 
 
-def sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+def source_sha() -> str:
+    h = hashlib.sha256()
+    for f in SOURCES:
+        h.update((CORE / f).read_bytes())
+    return h.hexdigest()[:16]
 
 
-def section(text: str, start: str, end: str) -> str:
-    """start の見出しから end の見出しの手前までを返す。見つからなければ止まる。"""
-    a = text.find(start)
-    b = text.find(end, a + 1)
-    if a < 0 or b < 0:
-        sys.exit(f"Skill の中に「{start}」か「{end}」が見つからない。Skill の見出しが変わったので、このスクリプトを直す")
-    return text[a:b].strip()
+def sections(path: str) -> dict:
+    """知識のファイルの「## 」の節を、見出し → 本文（見出しの行を除く）に分ける。コードの囲みの中の見出しは数えない"""
+    out, name, buf, fence = {}, None, [], False
+    for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
+        if ln.startswith("```"):
+            fence = not fence
+        if not fence and ln.startswith("## "):
+            if name:
+                out[name] = "\n".join(buf).strip()
+            name, buf = ln[3:].strip(), []
+        elif name:
+            buf.append(ln)
+    if name:
+        out[name] = "\n".join(buf).strip()
+    return out
+
+
+def take(path: str, name: str) -> str:
+    s = sections(path)
+    if name not in s:
+        sys.exit(f"core/{path} に「## {name}」の節が見つからない。知識の見出しが変わったので、このスクリプトを直す")
+    return s[name]
+
+
+def checklist(path: str) -> str:
+    body = take(path, "点検の項目")
+    return "\n".join(l for l in body.splitlines() if l.startswith("- "))
+
+
+def read_back() -> str:
+    text = (CORE / READ_BACK).read_text(encoding="utf-8")
+    m = re.search(r"^3\. 読み手の立場で読み返す。.*?(?=^4\. )", text, flags=re.S | re.M)
+    if not m:
+        sys.exit(f"core/{READ_BACK} の進め方の3（読み返し）が見つからない。段のファイルが変わったので、このスクリプトを直す")
+    return re.sub(r"^ +- ", "- ", re.sub(r"^3\. ", "", m.group(0).strip()), flags=re.M)
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--skill", type=Path, default=DEFAULT_SKILL)
-    args = ap.parse_args()
-    skill = args.skill.read_text(encoding="utf-8")
-
-    reader = section(skill, "## 想定する読み手", "## 読み手に合わせた参照データ")
-    reader = re.sub(r"\n\n読み手が\*\*どの語を.*$", "", reader, flags=re.S)
-    goal = section(skill, "## 到達基準", "## コア原則")
-
-    # 原則1〜5
-    principles = section(skill, "### 原則1", "### 原則6")
-    principles = re.sub(r"^\*\*教訓\*\*：.*\n?", "", principles, flags=re.M)
-    principles = re.sub(r"^（\d{4}-\d\d-\d\d.*）\n?", "", principles, flags=re.M)
-    parts = re.split(r"(?=^### 原則\d)", principles, flags=re.M)
-    parts = [p.strip() for p in parts if p.strip()]
-
-    body = parts
-
-    # セルフチェック
-    sc = section(skill, "## 出力前セルフチェック", "## 禁止事項")
-    items = {int(m.group(1)): m.group(0).strip()
-             for m in re.finditer(r"^(\d)\. \*\*.*?(?=^\d\. \*\*|\Z)", sc, flags=re.S | re.M)}
-    missing = [i for i in SELF_CHECK_ITEMS if i not in items]
-    if missing:
-        sys.exit(f"セルフチェックの項目 {missing} が見つからない。Skill の番号が変わったので、このスクリプトを直す")
-    checks = "\n".join(items[i] for i in SELF_CHECK_ITEMS)
-
-    # 禁止事項
-    pro = section(skill, "## 禁止事項", "## このSkillの改訂方針")
-    keep = [l for l in pro.splitlines() if l.startswith("- ") and any(k in l for k in PROHIBIT_KEEP)]
-    if len(keep) != len(PROHIBIT_KEEP):
-        sys.exit("禁止事項の行が変わった。このスクリプトの PROHIBIT_KEEP を直す")
+    body = []
+    for path, names in TAKE:
+        for name in names:
+            body.append(f"### {name}\n\n{take(path, name)}")
+    checks = "\n".join(checklist(p) for p in CHECKS)
+    dont = "\n\n".join(f"### {name}\n\n{take(p, name)}" for p, name in DONT)
 
     out = f"""# スライドの文の書き方
 
-<!-- tools/make_writing.py が作る。手で直さない。skill-sha={sha(args.skill)} -->
+<!-- tools/make_writing.py が作る。手で直さない。src-sha={source_sha()} -->
 
-スライドの文を書くときに従う書き方である。Skill の research-explainer-style の原則1〜5と、出力前セルフチェック、禁止事項のうちスライドの文に効くものを写した。教訓・表現の辞書・概念の辞書は、個人設定に従って読むので、ここには写していない。
+スライドの文を書くときに従う書き方である。プラグインの `core/` の知識のファイル（文書の組み立て・語の規則・辞書・出典の規則）と、点検する段から、スライドの文に要るところを写した。教訓・表現の辞書・概念の辞書の中身は、個人設定に従って読むので、ここには写していない。文の中に出てくる `refdata.md`・`terms.md` などは、写した元の知識のファイルの名前である。
 
-{reader}
-
-{goal}
-
-## 原則
+## 書き方
 
 {chr(10).join(chr(10) + b for b in body).strip()}
 
-## 出力前セルフチェック
+## しないこと
 
-書き終えたら、次の項目を順に確かめる。番号は Skill のものである。6（検証マーク）と7（指摘への対応）は、作るエージェントには要らないので写していない。
+{dont}
+
+## 書き終えたら確かめること
+
+次の項目を順に確かめる。
 
 {checks}
 
-## しないこと
+続けて、次のとおりに読み返す。
 
-{chr(10).join(keep)}
+{read_back()}
 """
     OUT.write_text(out, encoding="utf-8")
     print(f"{OUT.relative_to(ROOT)} を作った（{len(out.encode())} バイト）")

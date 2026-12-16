@@ -113,7 +113,7 @@ slide-ops/
 ```
 
 - **ほかのファイルは、slide-ops からのパスで指す**（`11_concept-definition/02_maximum-likelihood.html`）。
-- **文の書き方の規則は書き写さない。** research-explainer-style にあるものは `WRITING.md` に、教訓にあるものは個人設定に従って lessons.md に従わせる。
+- **文の書き方の規則は書き写さない。** プラグインの `core/` の知識にあるものは `WRITING.md` に、教訓にあるものは個人設定に従って lessons.md に従わせる。
 
 規則を書き足す手順は `FEEDBACK.md` にある。書き足すのは、ユーザーが合意したときだけである。
 
@@ -146,8 +146,8 @@ check.py と shoot.py は、Python 3、Firefox、geckodriver（Firefox を外か
 
 ## 7. ほかの文書との関係
 
-- 文の書き方（前提の補い方、論理の流れ、言い換え、英語の語、合成語）は、`WRITING.md` に従う。`WRITING.md` は、`tools/make_writing.py` が Skill の research-explainer-style から作る。写すのは、原則1〜5と、出力前セルフチェックの1〜5と8、禁止事項のうちスライドの文に効くものである。教訓・表現の辞書・概念の辞書は写さない。個人設定（`~/.claude/CLAUDE.md`）がサブエージェントにも読み込まれ、説明を書く前にそれらを読ませるので、写すと重なる。
-- Skill を直したら、`python3 tools/make_writing.py` を動かして `WRITING.md` を作り直す。作り直していなければ、check.py が「WRITING.md が古い」と知らせる。Skill の見出しやセルフチェックの番号が変わって写せないときは、make_writing.py が止まるので、スクリプトを直す。
+- 文の書き方（前提の補い方、論理の流れ、言い換え、英語の語、合成語）は、`WRITING.md` に従う。`WRITING.md` は、`tools/make_writing.py` がプラグインの `core/` の知識のファイル（文書の組み立て・語の規則・辞書・出典の規則）と点検する段から作る。写すのは、書き方の節、しないこと、点検の項目と読み返しの手順である。教訓・表現の辞書・概念の辞書は写さない。個人設定（`~/.claude/CLAUDE.md`）がサブエージェントにも読み込まれ、説明を書く前にそれらを読ませるので、写すと重なる。
+- 写した元の知識のファイルを直したら、`python3 tools/make_writing.py` を動かして `WRITING.md` を作り直す。作り直していなければ、check.py が「WRITING.md が古い」と知らせる。知識の節の見出しが変わって写せないときは、make_writing.py が止まるので、スクリプトを直す。
 - 作るエージェントは Claude で考えている。会社のPCで GitHub Copilot などから使うときの形は、別に決める。
 
 ## 8. まだ決まっていないこと
