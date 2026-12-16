@@ -138,7 +138,7 @@ def check_hook(data, flows):
     if name in flows:
         told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
         for n in sorted(nums):
-            path = flows[name][1].get(n)
+            path = flows[name].steps.get(n)
             if not path:
                 continue
             missing = [q for q in required(path) if q not in told and q not in done]

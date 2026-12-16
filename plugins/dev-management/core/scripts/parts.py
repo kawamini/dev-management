@@ -11,22 +11,73 @@ import tempfile
 CORE = pathlib.Path(__file__).resolve().parent.parent
 
 
+class Flow:
+    """流れのファイルから読み取ったもの。
+
+    - steps：段の番号 → 段のファイル（core/ からのパス。1つに決まるときだけ。決まらなければ None）
+    - files：段の番号 → ファイルの欄に書かれた段のファイルすべて（直す対象の種類で分かれる段では複数）
+    - names：段の番号 → 段の名前
+    - exits：段の番号 → 出口の欄の文（「`合意した` → 6。…」）
+    - responses：応答の区切りの表の「含む段」。応答ごとの段の番号の集合
+    """
+
+    def __init__(self, name, file):
+        self.name, self.file = name, file
+        self.steps, self.files, self.names, self.exits, self.responses = {}, {}, {}, {}, []
+
+
+def _numbers(cell):
+    """「2〜5」「6〜8」「1」のような欄を、段の番号の集合にする"""
+    nums = set()
+    for a, b in re.findall(r"(\d+)\s*(?:[〜~～-]\s*(\d+))?", cell):
+        nums |= set(range(int(a), int(b or a) + 1))
+    return nums
+
+
 def load_flows():
-    """流れの名前 → (流れのファイル, {段の番号: そのファイル（1つに決まるときだけ）})"""
+    """流れの名前 → Flow"""
     flows = {}
     for f in sorted((CORE / "flows").glob("*.md")):
         lines = f.read_text(encoding="utf-8").splitlines()
         m = re.match(r"#\s*流れ：(.+)", lines[0]) if lines else None
         if not m:
             continue
-        steps = {}
+        flow = Flow(m.group(1).strip(), f)
         for ln in lines:
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            if len(cells) >= 3 and cells[0].isdigit():
+            if len(cells) >= 4 and cells[0].isdigit():
+                n = int(cells[0])
                 paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[2])
-                steps[int(cells[0])] = paths[0] if len(paths) == 1 else None
-        flows[m.group(1).strip()] = (f, steps)
+                flow.steps[n] = paths[0] if len(paths) == 1 else None
+                flow.files[n] = paths
+                flow.names[n] = cells[1]
+                flow.exits[n] = cells[3]
+            elif len(cells) >= 3 and re.fullmatch(r"\d+つ目", cells[0]):
+                flow.responses.append(_numbers(cells[1]))
+        flows[flow.name] = flow
     return flows
+
+
+def next_steps(flow, n):
+    """段n の出口の欄を、出口ごとに (出口の名前, 次の段の番号か None, 欄の → の後ろの文) に分ける"""
+    out = []
+    for part in re.split(r"。", flow.exits.get(n, "")):
+        if "→" not in part:
+            continue
+        label, target = (x.strip() for x in part.split("→", 1))
+        to = int(target) if target.isdigit() else None
+        out.append((label, to, target))
+    return out
+
+
+def positions(step):
+    """段のファイル（core/ からのパス）が、どの流れの何番の段で使われるか。(Flow, 番号) の一覧"""
+    return [(f, n) for f in load_flows().values() for n, paths in f.files.items() if step in paths]
+
+
+def same_response(flow, n, m):
+    """段n と段m が、応答の区切りの表で同じ応答に含まれるか"""
+    return any(n in r and m in r for r in flow.responses)
 
 
 def required(path, found=None):
