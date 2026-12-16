@@ -32,6 +32,8 @@ def opened_file(data):
 
 def _files(name, args):
     """道具の呼び出しから、("reads" か "writes", ファイル) の一覧。ファイルを読む・書き換える道具でなければ空"""
+    if isinstance(args, str):  # Copilot の apply_patch は、差分の文字列をそのまま引数にする
+        args = {"patch": args}
     args = args if isinstance(args, dict) else {}
     if name in READ_TOOLS:
         return [("reads", str(args.get("file_path") or args.get("path") or ""))]
