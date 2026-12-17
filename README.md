@@ -30,18 +30,19 @@ dev-management/
 
 ### claude.ai・Claude Desktop・Cowork
 
-1. **Customize > Plugins > Add > Add marketplace** で、このリポジトリ（`kawamini/dev-management`）を登録する
+1. **Customize > Plugins > Add > Add marketplace**（サイドバーに Customize が無い表示では **Plugins > Add > Add marketplace**）で、このリポジトリ（`kawamini/dev-management`）を登録する
 2. 登録したマーケットプレイスで **Sync automatically** を有効にする
 3. `dev-management` プラグインを追加する
 
 追加したプラグインはアカウントに保存され、同じアカウントでサインインした Claude Code でも使える。
 
-**更新するとき**：dev-management を push したあと、新しい版を各 PC の Claude Code に入れるには、次の2つを行う。
+**更新するとき**：新しい版は、GitHub → claude.ai → 各 PC の Claude Code の順に渡る。各 PC の Claude Code は GitHub を直接見ず、claude.ai のアカウントに登録されたプラグインをダウンロードする。そのため、次の3つを行う。
 
-1. Claude のデスクトップアプリで、プラグインを更新する
-2. 起動中の Claude Code で `/reload-plugins` を実行する（または Claude Code を起動し直す）
+1. `plugin.json` の `version` を上げてから push する。版が同じままだと、push しても新しい版として扱われない
+2. claude.ai で、マーケットプレイス dev-management の画面を開き、更新を押す。画面へは、サイドバーの **Customize > Plugins** から進む。サイドバーに Customize が無い表示では、**Plugins**（日本語の表示では「プラグイン」）から進む。**Sync automatically** を有効にしていても、push の直後には取り込まれないことがある（push の後10分たっても取り込まれなかった例がある）
+3. Claude Code を起動し直す。Claude Code は起動のたびに claude.ai からプラグインをダウンロードする。新しい版は別のフォルダに入り、起動中の会話は前の版のまま動き続ける
 
-入ったかどうかは、`/plugin` で dev-management の版（`plugin.json` の `version`）を見て確かめる。
+入ったかどうかは、`claude plugin list` で dev-management の版（`plugin.json` の `version`）を見て確かめる。
 
 以前に explainer 系・research 系の Skill を1つずつアップロードしていた場合は、プラグインの Skill（`dev-management:research-explainer-style` など）が一覧に出たことを確かめてから、アップロードした方をオフにする（削除ではなく、Skill の一覧の切り替えで無効にする）。両方が有効だと同じ Skill が2つ並び、どちらが読み込まれるか決まらないうえ、アップロードした方はプラグインを更新しても古いまま残る。先にオフにすると、プラグインが入るまでの間は Skill が1つも効かなくなる。
 
