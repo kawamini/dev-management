@@ -148,7 +148,7 @@ def check_text(text, flows, writes=None, done=None):
                 best = min(results, key=len)
                 problems.append((f"段{n} を印に書いたのに、行った跡が揃っていない（core/{path} の表の「行った跡」）。"
                                  f"足りないもの：{'、'.join(best)}。段{n} を行い、跡を揃える。行っていない段なら、印に書かない", {n}))
-            elif n not in done and seen:
+            elif n not in done and seen and n not in flow.others:  # サブエージェントが行う段は、主の印に書かない
                 items = "、".join(item for alt, r in zip(alts, results) if not r for _, _, item in alt)
                 problems.append((f"段{n} を行った跡（{items}）があるのに、流れの印に段{n} の番号が無い。行った段は、すべて印に書く", set()))
     return problems

@@ -10,7 +10,7 @@
 ページ数は知らせるだけで、誤りにしない（目安は1つの形につき3ページ以内。超えた訳は確かめる役が読む）。
 
 機械で分かるのは見た目の誤りだけである。説明の中身が正しいか、分かりやすいかは、
-主のエージェントが、段「確かめる」（core/steps/verify.md）で画像と文を読んで判断する。
+主のエージェントが、段「確かめる／スライド」（core/steps/verify/slide.md）で画像と文を読んで判断する。
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

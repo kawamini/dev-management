@@ -17,8 +17,7 @@ dev-management/
     ├── skills/
     │   ├── project-rules/              管理ルール（Git、trials/ のノード、INDEX、複数プロジェクト）
     │   │   └── templates/              新しいプロジェクトとノードのひな形
-    │   ├── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
-    │   └── research-structure/         解説の書き方（構成。既定は1ファイル）
+    │   └── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
 ```
 

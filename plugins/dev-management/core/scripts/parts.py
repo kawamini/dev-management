@@ -14,13 +14,14 @@ class Flow:
     - exits：段の番号 → 出口の欄の文（「`合意した` → 6。…」）
     - needs：段の番号 → 前提の段（その段が使うものを出す段）の番号の集合。表の「前提の段」の欄
     - responses：応答の区切りの表の「含む段」。応答ごとの段の番号の集合
+    - others：表の「行う」の欄が主のエージェントでない段（サブエージェントが行う段）の番号の集合。主の流れの印には書かない
     - starts：流れを始めてよい段の番号の集合。「**始まる段**：」の行に書いた番号。行が無ければ、いちばん小さい番号の段だけ
     """
 
     def __init__(self, name, file):
         self.name, self.file = name, file
         self.steps, self.files, self.names, self.exits, self.needs, self.responses = {}, {}, {}, {}, {}, []
-        self.starts = set()
+        self.starts, self.others = set(), set()
 
 
 def _numbers(cell):
@@ -55,6 +56,8 @@ def load_flows():
                 flow.names[n] = cells[cols["段"]]
                 flow.exits[n] = cells[cols["出口 → 次"]]
                 flow.needs[n] = _numbers(cells[cols["前提の段"]]) if "前提の段" in cols else set()
+                if "行う" in cols and not cells[cols["行う"]].startswith("主"):
+                    flow.others.add(n)
             elif len(cells) >= 3 and re.fullmatch(r"\d+つ目", cells[0]):
                 flow.responses.append(_numbers(cells[1]))
         flow.starts = (flow.starts & set(flow.names)) or ({min(flow.names)} if flow.names else set())
