@@ -11,7 +11,7 @@
 | 3 | 書く／チャット（回答を書く） | `steps/write/chat.md` | 1・2 | `書けた` → 4 |
 | 4 | 点検する | `steps/check.md` | 3 | `通った`・`残った` → 5 |
 | 5 | 直し方を提案する | `steps/propose-fix.md` | 1 | `合意した` → 6。`違う直し方を言われた` → 5。`直さない` → 8 |
-| 6 | 書く／直す対象の種類 | 論文解説：`steps/write/paper.md`。レポート：project-rules の Skill。スライド：小さな直し（1語、1つの値）は `steps/write/slide.md`。大きな直しは、設計書を直してから、流れ「スライドを作る」の段3〜6。そのほかの文書：`steps/write/FAMILY.md` と `knowledge/doc-structure.md` | 5 | `書けた` → 7 |
+| 6 | 書く／直す対象の種類 | 論文解説：`steps/write/paper.md`。レポート：`steps/write/report.md`。スライド：小さな直し（1語、1つの値）は `steps/write/slide.md`。大きな直しは、設計書を直してから、流れ「スライドを作る」の段3〜6。そのほかの文書：`steps/write/FAMILY.md` と `knowledge/doc-structure.md` | 5 | `書けた` → 7 |
 | 7 | 点検する | `steps/check.md` | 6 | `通った`・`残った` → 8 |
 | 8 | 残す | `steps/record.md` | 1・6・7 | `残した`・`残さない`・`残せない` → 終わり |
 

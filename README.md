@@ -13,15 +13,14 @@ dev-management/
 └── plugins/dev-management/             プラグイン本体
     ├── .claude-plugin/plugin.json      プラグインの名前・版・説明
     ├── hooks/                          発言のたび・段のファイルを開いた後・応答を終えるときに動く hook（Claude Code と GitHub Copilot）
-    ├── core/                           入口・流れ・段・知識のファイル。解説の書き方、止まった質問への答え方、スライドの作り方はここにある（core/README.md）
+    ├── core/                           入口・流れ・段・知識のファイル。解説の書き方、止まった質問への答え方、スライドの作り方、試行の進め方（Git、trials/ のノード、INDEX、複数プロジェクト）はここにある（core/README.md）
+    │   └── templates/                  新しいプロジェクトとノードと非公開リポジトリのひな形
     ├── skills/
-    │   ├── project-rules/              管理ルール（Git、trials/ のノード、INDEX、複数プロジェクト）
-    │   │   └── templates/              新しいプロジェクトとノードのひな形
     │   └── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
 ```
 
-`.claude-plugin/` の2つの JSON は Claude がプラグインとして読み込むための目印で、中身の Skill・ひな形・`core/` のファイルはすべて普通の Markdown ファイルである。Claude 以外の環境では、`skills/` 以下をファイルとして使う。
+`.claude-plugin/` の2つの JSON は Claude がプラグインとして読み込むための目印で、中身の Skill・ひな形・`core/` のファイルはすべて普通の Markdown ファイルである。Claude 以外の環境では、`skills/` と `core/` をファイルとして使う。
 
 ## 導入
 
@@ -52,7 +51,7 @@ claude plugin marketplace add kawamini/dev-management
 claude plugin install dev-management@dev-management
 ```
 
-Skill は `/dev-management:project-rules` のように、プラグイン名を前に付けて呼び出せる。
+Skill は `/dev-management:research-explainer-style` のように、プラグイン名を前に付けて呼び出せる。
 
 参考: [Claude Code: Plugins overview](https://code.claude.com/docs/en/plugins)
 
@@ -90,14 +89,14 @@ Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラ�
 
 | 環境 | 確かめること |
 |---|---|
-| Claude Code | Skill の一覧に `dev-management:project-rules` があり、同じ名前の Skill が2つ並んでいない。サブエージェントの一覧（`/agents`）に `implementer` がある |
-| Copilot・Codex | `~/.agents/skills/` に Skill が並んでいて、チャットで project-rules を使う依頼をすると Skill として読み込まれる |
+| Claude Code | 発言のたびに入口の文（見出し「dev-management の入口」）が入る。Skill の一覧に `dev-management:research-explainer-style` があり、同じ名前の Skill が2つ並んでいない。サブエージェントの一覧（`/agents`）に `implementer` がある |
+| Copilot・Codex | `~/.agents/skills/` に `research-explainer-style` があり、試行を始める依頼をすると Skill として読み込まれる |
 
-導入されていない環境では、エージェントは `AGENTS.md` の指示に従って GitHub 上のファイルを直接読み（本文がそのまま返る raw.githubusercontent.com の URL を使う）、Skill が導入されていないことをユーザーに伝える（`project-rules` の7.1）。ひな形の `AGENTS.md` を直しても、すでにコピーしたプロジェクトの `AGENTS.md` は変わらない。古いプロジェクトでは「管理ルール」の節を手で差し替える。
+導入されていない環境では、エージェントは `AGENTS.md` の指示に従って GitHub 上のファイルを直接読み（本文がそのまま返る raw.githubusercontent.com の URL を使う）、プラグインが導入されていないことをユーザーに伝える（知識 `core/knowledge/project-setup.md` の「プラグインが入っているかを確かめる」）。ひな形の `AGENTS.md` を直しても、すでにコピーしたプロジェクトの `AGENTS.md` は変わらない。古いプロジェクトでは「管理ルール」の節を手で差し替える。
 
 ### dev-management-private を作る
 
-`dev-management-private` は、サンプル・文章改善の事例集・表現の辞書・概念の辞書を置く非公開のリポジトリで、GitHub の非公開リポジトリを通して PC 間で共有する。事例集と辞書は、どの PC のエージェントも同じものを読む必要があるため。**push してよいのはユーザーが許可した PC だけ**で、会社の PC など企業の情報が漏れる恐れのある PC からは push しない（pull して使う）。許可したかどうかはシステムには定義されていないので、エージェントは自分からは push しない。中身の無いひな形を `plugins/dev-management/skills/project-rules/templates/private/` に置いてある。最初の1台はそこから作って GitHub の非公開リポジトリに push し、2台目以降はそれを clone する。
+`dev-management-private` は、サンプル・文章改善の事例集・表現の辞書・概念の辞書を置く非公開のリポジトリで、GitHub の非公開リポジトリを通して PC 間で共有する。事例集と辞書は、どの PC のエージェントも同じものを読む必要があるため。**push してよいのはユーザーが許可した PC だけ**で、会社の PC など企業の情報が漏れる恐れのある PC からは push しない（pull して使う）。許可したかどうかはシステムには定義されていないので、エージェントは自分からは push しない。中身の無いひな形を `plugins/dev-management/core/templates/private/` に置いてある。最初の1台はそこから作って GitHub の非公開リポジトリに push し、2台目以降はそれを clone する。
 
 作るのは ① で、そのあと、その PC で使うエージェントに合わせて ② か ③（両方使うなら両方）を行う。
 
@@ -224,7 +223,7 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 
 ## 新しいプロジェクトを始める
 
-`plugins/dev-management/skills/project-rules/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。詳しくは `project-rules/SKILL.md` の「新しいプロジェクトを作るとき」。
+`plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、段「プロジェクトを作る」（`core/steps/new-project.md`）で行う。
 
 ## 変更するとき
 

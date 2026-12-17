@@ -13,7 +13,9 @@ core/
 ├── flows/                        # 流れ：段を出口の名前でつなぎ、段ごとの前提の段を書いたもの
 │   ├── answer-stuck-question.md  # 止まった質問に答える
 │   ├── make-paper.md             # 解説を作る（論文の解説を新しく書く）
-│   └── make-slide.md             # スライドを作る
+│   ├── make-slide.md             # スライドを作る
+│   ├── start-trial.md            # 試行を始める（目的と方法を合わせ、指示書を書くまで）
+│   └── run-trial.md              # 試行を実行する（実行し、記録し、レポートを書くまで）
 ├── steps/                        # 段
 │   ├── confirm-intent.md         # 意図を確かめる
 │   ├── choose-answer.md          # 答え方を選ぶ
@@ -21,11 +23,26 @@ core/
 │   ├── paper-design.md           # 設計書を作る（論文解説）
 │   ├── slide-outline.md          # 筋を決める（スライドの全体の解説のとき）
 │   ├── slide-design.md           # 設計書を作る（スライド）
+│   ├── read-trials.md            # 前の試行を読む
+│   ├── agree-plan.md             # 目的と方法を合わせる
+│   ├── make-node.md              # ノードを作る
+│   ├── write-instructions.md     # 指示書を書く
+│   ├── ask-implementer.md        # 担当を尋ねる
+│   ├── commit.md                 # コミットする（流れの外でも使う）
+│   ├── execute.md                # 実行する
+│   ├── record-result.md          # 結果を記録する
+│   ├── update-index.md           # 入口と台帳を更新する
+│   ├── review-goal.md            # 目的の見直しを尋ねる
+│   ├── new-project.md            # プロジェクトを作る（流れの外）
+│   ├── revoke.md                 # 記録を取り消す（流れの外）
+│   ├── multi-project.md          # 複数のプロジェクトを扱う（流れの外）
 │   ├── write/                    # 「書く」の系統
 │   │   ├── FAMILY.md             # 系統の共通の部分
 │   │   ├── chat.md               # 種類：チャットの回答
 │   │   ├── paper.md              # 種類：論文解説
 │   │   ├── summary.md            # 種類：全体像（多ファイル解説の 99_summary）
+│   │   ├── plan.md               # 種類：計画（試行の 01_plan。書き手が行う）
+│   │   ├── report.md             # 種類：レポート（試行の 02_results）
 │   │   └── slide.md              # 種類：スライド（作るエージェントが行う）
 │   ├── check.md                  # 点検する
 │   ├── propose-fix.md            # 直し方を提案する
@@ -34,24 +51,34 @@ core/
 │   └── verify/                   # 「確かめる」の系統（サブエージェントが作ったものを）
 │       ├── FAMILY.md             # 系統の共通の部分
 │       ├── slide.md              # 種類：スライド
-│       └── paper.md              # 種類：論文解説
-└── knowledge/                    # 知識：段が書くときに読む規則と、その点検の項目
-    ├── terms.md                  # 語の規則
-    ├── doc-structure.md          # 文書の組み立て
-    ├── refdata.md                # 辞書・表現の辞書・教訓
-    ├── figures.md                # 図の規則
-    ├── citation.md               # 出典の規則（共通）
-    ├── citation-docs.md          # 出典の規則（公式ドキュメント）
-    ├── citation-paper.md         # 出典の規則（論文解説）
-    ├── doc-layout.md             # 文書の構成（主に論文解説。構成を決める段が読む）
-    ├── summary.md                # 全体像（書く／全体像）
-    ├── paper-design.md           # 論文解説の設計書（設計書を作る）
-    ├── paper-review.md           # 論文解説の確かめ方（確かめる／論文解説）
-    ├── slide-writing.md          # スライドの文と図（書く／スライド）
-    ├── slide-overall.md          # 全体の解説の部品の使い方（書く／スライド、全体の解説のとき）
-    ├── slide-request.md          # スライドの設計と依頼（筋を決める、設計書を作る）
-    ├── slide-review.md           # スライドの確かめ方（確かめる／スライド）
-    └── slide-upkeep.md           # スライドの規則と形の足し方（残す）
+│       ├── paper.md              # 種類：論文解説
+│       └── plan.md               # 種類：計画（試行の 01_plan）
+├── knowledge/                    # 知識：段が書くときに読む規則と、その点検の項目
+│   ├── terms.md                  # 語の規則
+│   ├── doc-structure.md          # 文書の組み立て
+│   ├── refdata.md                # 辞書・表現の辞書・教訓
+│   ├── figures.md                # 図の規則
+│   ├── citation.md               # 出典の規則（共通）
+│   ├── citation-docs.md          # 出典の規則（公式ドキュメント）
+│   ├── citation-paper.md         # 出典の規則（論文解説）
+│   ├── doc-layout.md             # 文書の構成（主に論文解説。構成を決める段が読む）
+│   ├── summary.md                # 全体像（書く／全体像）
+│   ├── paper-design.md           # 論文解説の設計書（設計書を作る）
+│   ├── paper-review.md           # 論文解説の確かめ方（確かめる／論文解説）
+│   ├── slide-writing.md          # スライドの文と図（書く／スライド）
+│   ├── slide-overall.md          # 全体の解説の部品の使い方（書く／スライド、全体の解説のとき）
+│   ├── slide-request.md          # スライドの設計と依頼（筋を決める、設計書を作る）
+│   ├── slide-review.md           # スライドの確かめ方（確かめる／スライド）
+│   ├── slide-upkeep.md           # スライドの規則と形の足し方（残す）
+│   ├── git.md                    # Git（コミットの時機と対象、種別、外のリポジトリ）
+│   ├── trial-node.md             # 試行のノード（定義、本体、つながり、status）
+│   ├── trial-index.md            # 試行の台帳（trials/INDEX.md）
+│   ├── trial-files.md            # 試行のプログラムと出力（code/、outputs/、片付け）
+│   ├── trial-report.md           # 試行の report/（文書の種類、00_summary、図の置き方）
+│   ├── trial-plan.md             # 試行の計画と指示書（01_plan、instructions.md）
+│   ├── report.md                 # 解説レポート（02_results）
+│   └── project-setup.md          # プロジェクトの作り方とつなぎ方、非公開リポジトリ
+├── templates/                    # 試行のひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、decision.md）
 └── slide/                        # スライドの資料と道具（形の骨組みと例、図の種類ごとの規則、部品、check.py・shoot.py）。中身は slide/README.md
 ```
 
@@ -70,7 +97,4 @@ core/
 
 ## まだ段の形に移していないもの
 
-次のものは、まだ Skill の中にある。入口と流れは、そこを Skill に向けている。
-
-- 試行のレポートを書く（project-rules）。書くときの知識（試行の記録の形）の本文を、まだ書いていない
 - 入口の問い1 のうち、「自分の理解の確認」と「知らない語の解説の依頼」の流れ。今は入口に直接書いている

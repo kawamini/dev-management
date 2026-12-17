@@ -1,6 +1,6 @@
 {
   "name": "dev-management",
-  "description": "AI エージェントと進める開発・研究の管理ルールと、解説文書の書き方・解説スライドの運用の Skill 集",
+  "description": "AI エージェントと進める開発・研究の管理ルール、解説文書の書き方、解説スライドの運用を、流れ・段・知識と hook で届けるプラグイン",
   "owner": {
     "name": "dev-management maintainers"
   },
@@ -8,7 +8,7 @@
     {
       "name": "dev-management",
       "source": "./plugins/dev-management",
-      "description": "管理ルール（project-rules）、解説文書の Skill（research 系）、実装担当サブエージェント"
+      "description": "試行の管理・解説文書・スライドの流れと段と知識（core/）、hook、入口の Skill、実装担当サブエージェント"
     }
   ]
 }

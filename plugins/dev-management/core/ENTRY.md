@@ -22,7 +22,9 @@
 
 作業を始めるときに、次の Skill やファイルを読む。
 
-- 実験・検証・環境構築の実行と記録、コミット、新しいプロジェクトを作る → project-rules の Skill
+- 試行を進めるプロジェクト（`trials/` があるプロジェクト）で、新しい探究（実験・検証・環境構築）を始める → 流れ `flows/start-trial.md` に入る。流れのファイルと、その最初の段のファイルを開き、段のファイルに書いてあるとおりに行う
+- 指示書のあるノードの実行を頼まれた、または会話の外で終わった実行の続きを頼まれた → 流れ `flows/run-trial.md` に入る。流れのファイルと、その始まる段のファイルを開き、段のファイルに書いてあるとおりに行う
+- コミットする → 段 `steps/commit.md`。新しいプロジェクトを作る → 段 `steps/new-project.md`。試行の記録を見直す・取り消す → 段 `steps/revoke.md`。プロジェクトどうしをつなぐ・休止や終了をする → 段 `steps/multi-project.md`
 - 解説スライドを作る（止まった質問の答え方がスライドに決まった、試行の実装前の準備が整った、ユーザーが試行の資料を「まとめて」と言った）→ 流れ `flows/make-slide.md` に入る。流れのファイルと、その始まる段のファイルを開き、段のファイルに書いてあるとおりに行う
 - 論文の解説を新しく作る → 流れ `flows/make-paper.md` に入る。流れのファイルと、その最初の段のファイルを開き、段のファイルに書いてあるとおりに行う
 - プロジェクト固有の作業（論文の閲読ガイドの決まりなど）→ そのプロジェクトの CLAUDE.md・AGENTS.md
@@ -35,7 +37,8 @@
 - 説明を含むチャットの回答 → `steps/write/chat.md`
 - 論文の解説を新しく書く → 流れ `flows/make-paper.md`（本文は書き手が `steps/write/paper.md` で、全体像は `steps/write/summary.md` で書く）
 - 今ある論文の解説を直す → `steps/write/paper.md`
-- 試行のレポート → project-rules の Skill
+- 試行の解説レポート → `steps/write/report.md`（新しく書くときは、流れ `flows/run-trial.md` の中で書く）
+- 試行の前に決めたこと（`01_plan.md`）→ 流れ `flows/start-trial.md`（書き手が `steps/write/plan.md` で書く）
 - スライド → 流れ `flows/make-slide.md`（スライドの文と図は、作るエージェントが `steps/write/slide.md` で書く。主のエージェントが小さく直すときは、自分で `steps/write/slide.md` を読む）
 - 上のどれでもない文書（議論の文書など）→ `steps/write/FAMILY.md` と `knowledge/doc-structure.md`
 - 説明を含まないもの（ファイル操作だけの報告、訳語1つの答えなど）→ 読むものは無い

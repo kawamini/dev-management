@@ -36,7 +36,7 @@ HTML の図は、次のように作る。
 | 番号の無い md（`sagemaker_overview.md`）の1枚目の HTML の図 | `figures/sagemaker_overview_fig1_<topic>.html` と `.png` | 図1 |
 | 一次資料から切り出した図と表 | `img/fig<N>.png`、`img/table<N>.png`（N は原文の番号） | Figure 2（原論文） |
 
-試行のレポートの図の置き場所と名前は、project-rules の Skill の決まりに従う。
+試行のレポートの図の置き場所と名前は、知識 `knowledge/trial-report.md` の決まりに従う。
 
 ## 本文での図の引き方
 
