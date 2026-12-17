@@ -14,6 +14,7 @@ core/
 │   ├── answer-stuck-question.md  # 止まった質問に答える
 │   ├── make-paper.md             # 解説を作る（論文の解説を新しく書く）
 │   ├── make-slide.md             # スライドを作る
+│   ├── retrospect.md             # 会話を振り返る
 │   ├── start-trial.md            # 試行を始める（目的と方法を合わせ、指示書を書くまで）
 │   └── run-trial.md              # 試行を実行する（実行し、記録し、レポートを書くまで）
 ├── steps/                        # 段
@@ -43,6 +44,7 @@ core/
 │   │   ├── summary.md            # 種類：全体像（多ファイル解説の 99_summary）
 │   │   ├── plan.md               # 種類：計画（試行の 01_plan。書き手が行う）
 │   │   ├── report.md             # 種類：レポート（試行の 02_results）
+│   │   ├── retrospect.md         # 種類：会話の振り返り
 │   │   └── slide.md              # 種類：スライド（作るエージェントが行う）
 │   ├── check.md                  # 点検する
 │   ├── propose-fix.md            # 直し方を提案する
@@ -63,6 +65,7 @@ core/
 │   ├── citation-paper.md         # 出典の規則（論文解説）
 │   ├── doc-layout.md             # 文書の構成（主に論文解説。構成を決める段が読む）
 │   ├── summary.md                # 全体像（書く／全体像）
+│   ├── retrospect.md             # 会話の振り返り（書く／会話の振り返り）
 │   ├── paper-design.md           # 論文解説の設計書（設計書を作る）
 │   ├── paper-review.md           # 論文解説の確かめ方（確かめる／論文解説）
 │   ├── slide-writing.md          # スライドの文と図（書く／スライド）
