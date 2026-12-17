@@ -16,7 +16,7 @@ description: "研究解説の「構造設計」を定義するSkill。ファイ�
 5. ガイドそのものについての説明（目的・扱う範囲・レビューの結果）は、文書に書かない（原則5）
 
 研究解説の **「構造設計」** を定義する Skill。
-文章の書き方は、このプラグインの `core/knowledge/`（語の規則・文書の組み立て）に、出典は `research-citation` にある。
+文章の書き方は、このプラグインの `core/knowledge/`（語の規則・文書の組み立て）に、出典は `core/knowledge/` の出典の規則（`citation.md`・`citation-paper.md`・`citation-docs.md`）にある。
 本Skillは「どう配置するか」「どう分割するか」「どんなテンプレートを使うか」を扱う。
 
 ## なぜこのSkillが必要か
@@ -47,7 +47,7 @@ description: "研究解説の「構造設計」を定義するSkill。ファイ�
 #### 事前ステップの順序
 
 1. **公式ガイドの章構造の確認**
-   - 解説対象が公式ドキュメントを持つ場合、その章構造を先に確認する（詳細は `research-citation` 原則1）
+   - 解説対象が公式ドキュメントを持つ場合、その章構造を先に確認する（詳細は `core/knowledge/citation-docs.md` の「章の構造を確かめる」）
    - 確認できない場合は推定せず、ユーザーに尋ねる
 
 2. **全体マップを最初に作る**
@@ -95,7 +95,7 @@ HTML は md に埋め込まない。多くの md のビューアは、md の中�
 | 多ファイルガイドの一部 | `<NN>_<topic>.md`（連番つき、例：`05_model_training.md`） |
 | 全体マップ | `00_MAP.md` |
 | 全体像（多ファイル解説） | `99_summary.html`（本体）、`99_summary.md`（入口）。原則7 |
-| 参照箇所のまとめ（多ファイル解説） | `98_sources.md`（`research-citation` 原則2） |
+| 参照箇所のまとめ（多ファイル解説） | `98_sources.md`（`core/knowledge/citation-paper.md` の「論文の主張に出典を付ける」） |
 | 一次資料から切り出した図・表 | `img/fig<N>.png`、`img/table<N>.png`（原文の番号） |
 | HTML の図と、その画像 | `<所属md番号>_fig<N>_<topic>.html` と `.png`（`figures/` 配下。原則3） |
 | 作業途中・破棄予定 | `_draft_<topic>.md` |
@@ -140,7 +140,7 @@ md の本文に置く図（Mermaid、HTML の図の画像、一次資料から�
 
 論文などの一次資料に図や表があり、それが理解を助けるなら、該当部分を画像に切り出して載せ、本文で説明する（PDF なら `pdftoppm` で該当ページを画像にして切り出す）。画像はガイドのフォルダの `img/` に置き、原文の番号で名付ける（`img/fig2.png`、`img/table3.png`）。題は「Figure 2（原論文）：<題の訳>」とする。
 
-- 本文で「Figure 2」「Table 3」と番号を出すのは、その図や表を載せて説明するときだけにする。載せないなら番号は本文に出さず、場所は参照箇所のまとめ（`research-citation` 原則2）にだけ書く
+- 本文で「Figure 2」「Table 3」と番号を出すのは、その図や表を載せて説明するときだけにする。載せないなら番号は本文に出さず、場所は参照箇所のまとめ（`core/knowledge/citation-paper.md`）にだけ書く
 - 切り出した図だけでは読み取りにくいとき（読み手が図について質問したときなど）は、説明のための図を Mermaid か HTML で足す
 
 ### 原則7：全体像（99_summary.html と 99_summary.md）

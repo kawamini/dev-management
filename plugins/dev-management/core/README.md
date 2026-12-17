@@ -52,4 +52,4 @@ core/
 
 - 試行のレポートを書く（project-rules）、スライドを作る（slide-ops）。どちらも、書くときの知識（試行の記録の形、スライドの作り方）の本文をまだ書いていない
 - 入口の問い1 のうち、「自分の理解の確認」と「知らない語の解説の依頼」の流れ。今は入口に直接書いている
-- 書き方の規範の Skill（research-explainer-style・research-citation・research-structure）の中身。知識に移した項目の写しが、まだ Skill に残っている
+- 構造の Skill（research-structure）の中身。知識に移した項目の写しが、まだ Skill に残っている。論文の解説を作る流れのファイルを作ってから消す

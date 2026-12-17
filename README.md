@@ -18,7 +18,6 @@ dev-management/
     │   ├── project-rules/              管理ルール（Git、trials/ のノード、INDEX、複数プロジェクト）
     │   │   └── templates/              新しいプロジェクトとノードのひな形
     │   ├── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
-    │   ├── research-citation/          解説の書き方（出典）
     │   ├── research-structure/         解説の書き方（構成。既定は1ファイル）
     │   └── slide-ops/                  図を使った解説スライドを、作るエージェントに作らせ、確かめ、指摘で直す運用
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
