@@ -5,7 +5,7 @@
 | 項目 | 中身 |
 |---|---|
 | 系統 | 確かめる（先に `FAMILY.md` を読む） |
-| 足す知識 | `knowledge/slide-review.md`、`knowledge/slide-writing.md`、`knowledge/slide-overall.md`（部品の使い方は、全体の解説のときだけ当てる） |
+| 足すノウハウ | `knowledge/slide-review.md`、`knowledge/slide-writing.md`、`knowledge/slide-overall.md`（部品の使い方は、全体の解説のときだけ当てる） |
 | 出すもの | ユーザーへ：`slide-review.md` の「ユーザーに渡すもの」 |
 
 ## 進め方

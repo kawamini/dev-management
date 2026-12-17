@@ -1,12 +1,12 @@
-# 段：結果を記録する
+# 工程：結果を記録する
 
-実行の結果を、ノード本体と `report/img/` に記録する段。
+実行の結果を、ノード本体と `report/img/` に記録する工程。
 
 | 項目 | 中身 |
 |---|---|
 | 受け取るもの | `outputs/` の成果物と `outputs/figs/` の図。サブエージェントの報告 |
 | 出すもの | ノード本体の結果・知見と status。`report/img/` に写した図 |
-| 使う知識 | `knowledge/trial-node.md`、`knowledge/trial-report.md` |
+| 使うノウハウ | `knowledge/trial-node.md`、`knowledge/trial-report.md` |
 | 終わる条件 | 結果と知見の節が埋まり、status を更新し、文書で使う図を `report/img/` に写した |
 | 出口 | `書けた` |
 

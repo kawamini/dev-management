@@ -1,12 +1,12 @@
-# 段：入口と台帳を更新する
+# 工程：入口と台帳を更新する
 
-結果を記録した後に、レポートの入口、共通の知見、プロジェクトの台帳を最新にし、記録をコミットする段。
+結果を記録した後に、レポートの入口、共通の知見、プロジェクトの台帳を最新にし、記録をコミットする工程。
 
 | 項目 | 中身 |
 |---|---|
 | 受け取るもの | 結果を記録したノード。書いた `02_results.md` |
 | 出すもの | `report/00_summary.md`、`trials/INDEX.md` の更新。あれば共通の知見への書き足し。`exp` 種別のコミット |
-| 使う知識 | `knowledge/trial-report.md`、`knowledge/trial-index.md`、`knowledge/git.md` |
+| 使うノウハウ | `knowledge/trial-report.md`、`knowledge/trial-index.md`、`knowledge/git.md` |
 | 終わる条件 | 入口と台帳を更新し、記録をコミットした |
 | 出口 | `した` |
 

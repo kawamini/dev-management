@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""流れの中の応答が、段のとおりにできているかを確かめる。
+"""工程表の中の応答が、工程のとおりにできているかを確かめる。
 
-応答の最後の行の流れの印（［流れ：<名前>｜段：<番号>,...］）から、行った段を読み取って確かめる。
-段ごとの決まりはこのスクリプトに書かない。流れのファイル（core/flows/*.md）の表と「応答の区切り」、
-段のファイルの表の「行った跡」「系統」「使う知識」「足す知識」を読んで決める。
+応答の最後の行の工程表の印（［工程表：<名前>｜工程：<番号>,...］）から、行った工程を読み取って確かめる。
+工程ごとの決まりはこのスクリプトに書かない。工程表のファイル（core/flows/*.md）の表と「応答の区切り」、
+工程のファイルの表の「行った跡」「系統」「使うノウハウ」「足すノウハウ」を読んで決める。
 
 確かめること:
-  - 印の番号が、流れの「応答の区切り」の表のどれか1つの応答に収まるか
-  - 印の番号が、流れの表の「出口 → 次」のとおりにつながっているか。前の応答の印の最後の段から、番号の小さい順に
-    たどる（--hook のときだけ）。たどれないときは、間の段が抜けている
-  - 「行った跡」のある段は、印の番号と跡が合っているか（番号があるのに跡が無い／跡があるのに番号が無い）。
+  - 印の番号が、工程表の「応答の区切り」の表のどれか1つの応答に収まるか
+  - 印の番号が、工程表の表の「出口 → 次」のとおりにつながっているか。前の応答の印の最後の工程から、番号の小さい順に
+    たどる（--hook のときだけ）。たどれないときは、間の工程が抜けている
+  - 「行った跡」のある工程は、印の番号と跡が合っているか（番号があるのに跡が無い／跡があるのに番号が無い）。
     跡があるかどうかまでを見て、中身が正しいかは見ない
-  - 印にある段のファイルと、それが指すファイル（parts.required）を、この応答の中で開いたか（--hook のときだけ）。
-    段のファイルを開いたときに give_knowledge.py が中身を渡したファイルは、開いたものとみなす。前の応答で
+  - 印にある工程のファイルと、それが指すファイル（parts.required）を、この応答の中で開いたか（--hook のときだけ）。
+    工程のファイルを開いたときに give_knowledge.py が中身を渡したファイルは、開いたものとみなす。前の応答で
     開いたものは数えない（会話が長くなると、前の方の中身は見落とされやすい）
 
-印は「前に印を付けてから、この印を付けるまでに行った段」を書くので、同じ応答の中で Stop の hook に止められる前と後に
-付けた印は、合わせて1つの応答の印として見る。止めるときは、行う段と、流れの表の「前提の段」から決まるやり直す段を伝える。
-止められた後に、前提の段を行って文書を書き換えたのに、それを前提にする段をその後にやり直していなければ、それも問題にする。
+印は「前に印を付けてから、この印を付けるまでに行った工程」を書くので、同じ応答の中で Stop の hook に止められる前と後に
+付けた印は、合わせて1つの応答の印として見る。止めるときは、行う工程と、工程表の表の「前提の工程」から決まるやり直す工程を伝える。
+止められた後に、前提の工程を行って文書を書き換えたのに、それを前提にする工程をその後にやり直していなければ、それも問題にする。
 
 使い方:
-  check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の段から使う）。
+  check_response.py --text <ファイル|->   応答の文だけを確かめる（hook の無い環境で、点検の工程から使う）。
                                          ファイルを開いたかと、ファイルの書き換えの跡は確かめない。
                                          問題があれば一覧を出して終了コード 1
   check_response.py --hook               Claude Code・Copilot の Stop の hook から使う。標準入力の JSON の
@@ -38,7 +38,7 @@ from give_knowledge import compose
 from harness import events, wait_written
 from parts import core_path, load_flows, required, successors, traces
 
-MARK = re.compile(r"[［\[]流れ[：:](?P<flow>[^｜|］\]]+)[｜|]段[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける
+MARK = re.compile(r"[［\[](?:工程表|流れ)[：:](?P<flow>[^｜|］\]]+)[｜|](?:工程|段)[：:](?P<steps>[0-9,，、\s]+)(?P<end>[｜|]\s*終わり\s*)?[］\]]")  # 半角の括弧も受ける。版 1.1.0 までの「流れ」「段」の印も受ける
 SUFFIX = r"(（[^）\n]*）|\([^)\n]*\))?(\*\*)?\s*[：:]"  # 見出しの後ろ。括弧の補いと太字を挟んでもよい
 
 
@@ -49,7 +49,7 @@ def label(name):
 
 
 def read_mark(text):
-    """最後に出てくる流れの印（流れの名前, 段の番号の集合, 流れが終わったか）。無ければ None"""
+    """最後に出てくる工程表の印（工程表の名前, 工程の番号の集合, 工程表が終わったか）。無ければ None"""
     found = list(MARK.finditer(text or ""))
     if not found:
         return None
@@ -69,9 +69,13 @@ def sections(text, names):
     return [(n, text[e:(found[i + 1][0] if i + 1 < len(found) else len(text))]) for i, (_, e, n) in enumerate(found)]
 
 
+SCRATCH = ("/tmp/", "/private/tmp/", "/var/folders/", "/scratchpad/")  # 作業用の一時フォルダ
+
+
 def doc_writes(writes):
-    """書き換えたファイルのうち、文書のファイル（~/dev-management-private/ の外）"""
-    return [w for w in writes if w and "/dev-management-private/" not in w.replace("\\", "/")]
+    """書き換えたファイルのうち、文書のファイル（~/dev-management-private/ と作業用の一時フォルダの外）"""
+    return [w for w in writes if w and "/dev-management-private/" not in w.replace("\\", "/")
+            and not any(s in w.replace("\\", "/") for s in SCRATCH)]
 
 
 def holds(kind, names, text, writes):
@@ -116,47 +120,57 @@ def unmet(alt, text, writes):
     return out
 
 
-def check_text(text, flows, writes=None, done=None):
-    """応答の文で分かる問題の一覧。問題は (文, これから行う段の番号の集合)
+def check_text(text, flows, writes=None, done=None, body=None, creates=None):
+    """応答の文で分かる問題の一覧。問題は (文, これから行う工程の番号の集合)
 
-    - text：最後の文。その印の段の跡（見出しなど）は、この文の中で探す
-    - writes：この応答の中で書き換えたファイル（分からなければ None）
-    - done：同じ応答の中の印を合わせた段の番号（省けば text の印の段）
+    - text：最後の文。印は、この文から読む
+    - writes：この応答の中で書き換えた、前からあるファイル（分からなければ None）
+    - done：同じ応答の中の印を合わせた工程の番号（省けば text の印の工程）
+    - body：工程の跡（見出しなど）を探す文。止められる前と後の文を合わせたもの（省けば text）。
+      止められた後に印だけを付け直したときも、止められる前に書いた見出しを数えるため
+    - creates：この応答の中で新しく作ったファイル。印にある工程の跡には数えるが、印に無い工程の跡には数えない。
+      直し方を提案するときの下書き（図の下書きなど）を、文書を直したと取り違えないため
     """
+    body = text if body is None else body
     mark = read_mark(text)
     if mark is None:
         return []
     name, nums, _ = mark
     if name not in flows:
-        return [(f"流れの印の名前「{name}」に当たる流れのファイルが無い（core/flows/ の見出しの名前を使う）", set())]
+        return [(f"工程表の印の名前「{name}」に当たる工程表のファイルが無い（core/flows/ の見出しの名前を使う）", set())]
     flow, problems = flows[name], []
     done = nums if done is None else done
 
     if flow.responses and not any(done <= r for r in flow.responses):
-        problems.append((f"印の段（{','.join(map(str, sorted(done)))}）が、流れの「応答の区切り」の表のどの応答にも収まらない。"
-                         "返事を待つところで応答を終え、その応答で行った段だけを印に書く", set()))
+        problems.append((f"印の工程（{','.join(map(str, sorted(done)))}）が、工程表の「応答の区切り」の表のどの応答にも収まらない。"
+                         "返事を待つところで応答を終え、その応答で行った工程だけを印に書く", set()))
 
     for n, paths in sorted(flow.files.items()):
         for path in paths:
             alts = traces(path)
             if not alts:
                 continue
-            results = [unmet(alt, text, writes) for alt in alts]
+            results = [unmet(alt, body, writes) for alt in alts]
             if any(r is None for r in results):
                 continue
             seen = any(not r for r in results)
+            if n in nums and not seen and creates:
+                with_new = [unmet(alt, body, writes + creates) for alt in alts]
+                if any(r is not None and not r for r in with_new):
+                    continue
             if n in nums and not seen:
                 best = min(results, key=len)
-                problems.append((f"段{n} を印に書いたのに、行った跡が揃っていない（core/{path} の表の「行った跡」）。"
-                                 f"足りないもの：{'、'.join(best)}。段{n} を行い、跡を揃える。行っていない段なら、印に書かない", {n}))
-            elif n not in done and seen and n not in flow.others:  # サブエージェントが行う段は、主の印に書かない
+                problems.append((f"工程{n} を印に書いたのに、行った跡が揃っていない（core/{path} の表の「行った跡」）。"
+                                 f"足りないもの：{'、'.join(best)}。工程{n} を行い、跡を揃える。行っていない工程なら、印に書かない", {n}))
+            elif n not in done and seen and n not in flow.others:  # サブエージェントが行う工程は、主の印に書かない
                 items = "、".join(item for alt, r in zip(alts, results) if not r for _, _, item in alt)
-                problems.append((f"段{n} を行った跡（{items}）があるのに、流れの印に段{n} の番号が無い。行った段は、すべて印に書く", set()))
-    return problems
+                problems.append((f"工程{n} を行った跡（{items}）があるのに、工程表の印に工程{n} の番号が無い。行った工程は、すべて印に書く", set()))
+    # 直す対象の種類でファイルが分かれる工程では、同じ文が種類の数だけ出るので、1つにする
+    return [p for i, p in enumerate(problems) if p[0] not in [q[0] for q in problems[:i]]]
 
 
 def between(flow, start, goal):
-    """段start から段goal まで、出口をたどる最短の道の間の段（両端を含まない）。道が無ければ None"""
+    """工程start から工程goal まで、出口をたどる最短の道の間の工程（両端を含まない）。道が無ければ None"""
     route, queue = {start: []}, [start]
     while queue:
         a = queue.pop(0)
@@ -170,7 +184,7 @@ def between(flow, start, goal):
 
 
 def gap(flow, start, goal):
-    """段start から段goal へ進むときに、間に通る段の数。同じ段なら 0、道が無ければ大きな数"""
+    """工程start から工程goal へ進むときに、間に通る工程の数。同じ工程なら 0、道が無ければ大きな数"""
     if start == goal:
         return 0
     mid = between(flow, start, goal)
@@ -178,20 +192,20 @@ def gap(flow, start, goal):
 
 
 def check_order(flow, done, prev):
-    """印の段が、流れの表の「出口 → 次」のとおりにつながっているか。prev は前の応答の印（無ければ None）"""
-    names = lambda ns: "・".join(f"段{m}（{flow.names[m]}）" for m in ns)
+    """印の工程が、工程表の表の「出口 → 次」のとおりにつながっているか。prev は前の応答の印（無ければ None）"""
+    names = lambda ns: "・".join(f"工程{m}（{flow.names[m]}）" for m in ns)
     steps, problems = sorted(done), []
     if prev and prev[0] == flow.name and not prev[2]:
         last = max(prev[1])
         pairs = [(last, steps[0])] if steps[0] != last else []
     else:
         last, pairs = None, []
-        # 始めてよい段のうち、印の最初の段へ、間の段がいちばん少なく進めるもの
+        # 始めてよい工程のうち、印の最初の工程へ、間の工程がいちばん少なく進めるもの
         first = min(sorted(flow.starts), key=lambda s: gap(flow, s, steps[0]))
         if steps[0] not in flow.starts:
             mid = between(flow, first, steps[0])
-            where = "・".join(f"段{m}" for m in sorted(flow.starts))
-            problems.append((f"流れは{where} から始まるのに、印が段{steps[0]} から始まっている。"
+            where = "・".join(f"工程{m}" for m in sorted(flow.starts))
+            problems.append((f"工程表は{where} から始まるのに、印が工程{steps[0]} から始まっている。"
                              f"{names([first] + (mid or []))} を行っていないなら行う。行ったのに書き漏らしたなら、印に書く",
                              {first, *(mid or [])}))
     pairs += list(zip(steps, steps[1:]))
@@ -199,25 +213,25 @@ def check_order(flow, done, prev):
         if b in successors(flow, a):
             continue
         mid = between(flow, a, b)
-        where = f"前の応答は段{a} で返事を待っていた。" if a == last and b == steps[0] else ""
+        where = f"前の応答は工程{a} で返事を待っていた。" if a == last and b == steps[0] else ""
         if mid:
-            problems.append((f"{where}段{a} から段{b} へは、流れの表の「出口 → 次」では {names(mid)} を通って進むのに、"
+            problems.append((f"{where}工程{a} から工程{b} へは、工程表の表の「出口 → 次」では {names(mid)} を通って進むのに、"
                              f"印にその番号が無い。行っていないなら行う。行ったのに書き漏らしたなら、印に書く", set(mid)))
         else:
-            problems.append((f"{where}段{a} から段{b} へは、流れの表の「出口 → 次」で進めない。流れの表のとおりに段を行う", set()))
+            problems.append((f"{where}工程{a} から工程{b} へは、工程表の表の「出口 → 次」で進めない。工程表の表のとおりに工程を行う", set()))
     return problems
 
 
 def redo_text(flow, todo, done):
-    """これから行う段 todo と、その出したものが変わったときにやり直す段（todo を前提にする、すでに行った段）を書いた文"""
-    out = f"行う段：{'・'.join(f'段{n}' for n in sorted(todo))}。"
+    """これから行う工程 todo と、その出したものが変わったときにやり直す工程（todo を前提にする、すでに行った工程）を書いた文"""
+    out = f"行う工程：{'・'.join(f'工程{n}' for n in sorted(todo))}。"
     pairs = [(p, sorted(q for q in done - todo if p in flow.needs.get(q, set()))) for p in sorted(todo)]
     pairs = [(p, qs) for p, qs in pairs if qs]
     if not pairs:
-        return out + "この応答ですでに行った段に、これらを前提にする段は無いので、ほかの段はやり直さない（流れの表の「前提の段」）"
-    out += "行った段の出したものが変わったら（文書なら、書き換えたら）、それを前提にする段をやり直す："
-    out += "、".join(f"段{p} が変わったら段{'・'.join(map(str, qs))}" for p, qs in pairs)
-    return out + "。やり直した段の出したものが変わったら、その先も同じようにする。出したものが変わらなければ、やり直さない（流れの表の「前提の段」）"
+        return out + "この応答ですでに行った工程に、これらを前提にする工程は無いので、ほかの工程はやり直さない（工程表の表の「前提の工程」）"
+    out += "行った工程の出したものが変わったら（文書なら、書き換えたら）、それを前提にする工程をやり直す："
+    out += "、".join(f"工程{p} が変わったら工程{'・'.join(map(str, qs))}" for p, qs in pairs)
+    return out + "。やり直した工程の出したものが変わったら、その先も同じようにする。出したものが変わらなければ、やり直さない（工程表の表の「前提の工程」）"
 
 
 def responses(transcript):
@@ -225,15 +239,16 @@ def responses(transcript):
     部分は (その部分の最後の文, 読んだファイル, 書き換えたファイル)"""
     out = []
     pending = {}  # 結果を待っている道具の呼び出し：id → [(部分, "reads" か "writes", ファイル)]
+    blank = lambda: {"text": [], "reads": [], "writes": [], "creates": []}
     for e in events(transcript):
         if e[0] == "prompt":
-            out.append([{"text": [], "reads": [], "writes": []}])
+            out.append([blank()])
             continue
         if not out:
             continue
         part = out[-1][-1]
         if e[0] == "feedback":
-            out[-1].append({"text": [], "reads": [], "writes": []})
+            out[-1].append(blank())
         elif e[0] == "text":
             part["text"].append(e[1])
         elif e[0] == "call":
@@ -243,13 +258,14 @@ def responses(transcript):
             # 読んだ・書き換えたとするのは、道具が失敗しなかったときだけ（許可が無くて断られた書き換えなど）
             for got in pending.pop(e[1], []):
                 if not e[2]:
-                    got[0][got[1]].append(got[2])
-    return [[("\n".join(p["text"]), p["reads"], p["writes"]) for p in r] for r in out]
+                    kind = "creates" if got[1] == "writes" and len(e) > 3 and e[3] else got[1]
+                    got[0][kind].append(got[2])
+    return [[("\n".join(p["text"]), p["reads"], p["writes"], p["creates"]) for p in r] for r in out]
 
 
 def joined_mark(parts):
-    """応答の中の印を合わせたもの（流れの名前, 段の番号の集合, 終わったか）。印が無ければ None"""
-    marks = [m for m in (read_mark(t) for t, _, _ in parts) if m]
+    """応答の中の印を合わせたもの（工程表の名前, 工程の番号の集合, 終わったか）。印が無ければ None"""
+    marks = [m for m in (read_mark(p[0]) for p in parts) if m]
     if not marks:
         return None
     name = marks[-1][0]
@@ -257,7 +273,7 @@ def joined_mark(parts):
 
 
 def opened_now(reads):
-    """この応答の中で読んだことになる、core/ の下のファイル。開いたものと、段のファイルを開いたときに hook が渡したもの"""
+    """この応答の中で読んだことになる、core/ の下のファイル。開いたものと、工程のファイルを開いたときに hook が渡したもの"""
     done = {q for q in (core_path(p) for p in reads) if q}
     for q in list(done):
         if q.startswith("steps/"):
@@ -266,7 +282,7 @@ def opened_now(reads):
 
 
 def check_hook(data, flows, info=None):
-    """問題の一覧。問題は (文, これから行う段の番号の集合)。info に dict を与えたら、試用のログのために、確かめた応答の中身を書き込む"""
+    """問題の一覧。問題は (文, これから行う工程の番号の集合)。info に dict を与えたら、試用のログのために、確かめた応答の中身を書き込む"""
     info = {} if info is None else info
     if not data.get("last_assistant_message"):
         wait_written(data["transcript_path"])
@@ -279,33 +295,35 @@ def check_hook(data, flows, info=None):
     if data.get("last_assistant_message"):
         parts[-1] = (data["last_assistant_message"], *parts[-1][1:])
     text = parts[-1][0]
-    reads = [p for _, rd, _ in parts for p in rd]
-    writes = [w for _, _, wr in parts for w in wr]
+    body = "\n".join(p[0] for p in parts)
+    reads = [q for p in parts for q in p[1]]
+    writes = [w for p in parts for w in p[2]]
+    creates = [w for p in parts for w in p[3]]
     done = opened_now(reads)
     prev = joined_mark(rs[-2]) if len(rs) >= 2 else None
     mark, joined = read_mark(text), joined_mark(parts)
     info.update(response=text, part=len(parts), mark=trial_log.mark(mark), joined=trial_log.mark(joined),
-                prev=trial_log.mark(prev), reads=reads, writes=writes, opened_core=sorted(done))
+                prev=trial_log.mark(prev), reads=reads, writes=writes, creates=creates, opened_core=sorted(done))
 
-    # 流れに入った、または流れの途中なのに、印が無い
+    # 工程表に入った、または工程表の途中なのに、印が無い
     if mark is None:
         entered = any("/core/flows/" in p.replace("\\", "/") for p in reads)
         ongoing = prev is not None and prev[0] in flows and not prev[2]
         if entered or ongoing:
-            return [("流れの中の応答なのに、最後の行に流れの印（［流れ：…｜段：…］）が無い。流れのファイルの「流れの印」の形で付ける", set())]
+            return [("工程表の中の応答なのに、最後の行に工程表の印（［工程表：…｜工程：…］）が無い。工程表のファイルの「工程表の印」の形で付ける", set())]
         return []
 
     name, nums, _ = mark
-    problems = check_text(text, flows, writes, joined[1])
+    problems = check_text(text, flows, writes, joined[1], body, creates)
     if name not in flows:
         return problems
     flow = flows[name]
     problems += check_order(flow, joined[1], prev)
-    told = set()  # 2つの段が同じ知識を使うとき、1回だけ挙げる
+    told = set()  # 2つの工程が同じノウハウを使うとき、1回だけ挙げる
     for n in sorted(joined[1]):
         path = flow.steps.get(n)
         if not path:
-            # 直す対象の種類でファイルが分かれる段は、この応答で開いたものを確かめる。どれも開いていなければ、
+            # 直す対象の種類でファイルが分かれる工程は、この応答で開いたものを確かめる。どれも開いていなければ、
             # Skill に任せる種類（レポート・スライド）かもしれないので、確かめない
             path = next((q for q in flow.files.get(n, []) if q in done), None)
         if not path:
@@ -313,13 +331,13 @@ def check_hook(data, flows, info=None):
         missing = [q for q in required(path) if q not in told and q not in done]
         if path in missing:
             told.add(path)
-            problems.append((f"段{n} のファイル core/{path} を、この応答の中で開いていない。前の応答で開いていても、行う段のファイルは応答ごとに開く。開いて、書いてあるとおりに行う", {n}))
+            problems.append((f"工程{n} のファイル core/{path} を、この応答の中で開いていない。前の応答で開いていても、行う工程のファイルは応答ごとに開く。開いて、書いてあるとおりに行う", {n}))
         elif missing:
             told.update(missing)
             files = "、".join(f"core/{q}" for q in missing)
-            problems.append((f"段{n}（core/{path}）で読むファイル {files} を、この応答の中で開いていない（段のファイルの表の「系統」「使う知識」「足す知識」）。開いて、書いてあるとおりに行う", {n}))
-    # 止められた後に前提の段を行って文書を書き換えたのに、それを前提にする段を、その後にやり直していない
-    at = [m[1] if m and m[0] == name else set() for m in (read_mark(t) for t, _, _ in parts)]
+            problems.append((f"工程{n}（core/{path}）で読むファイル {files} を、この応答の中で開いていない（工程のファイルの表の「系統」「使うノウハウ」「足すノウハウ」）。開いて、書いてあるとおりに行う", {n}))
+    # 止められた後に前提の工程を行って文書を書き換えたのに、それを前提にする工程を、その後にやり直していない
+    at = [m[1] if m and m[0] == name else set() for m in (read_mark(p[0]) for p in parts)]
     for i in range(1, len(parts)):
         if not doc_writes(parts[i][2]):
             continue
@@ -327,8 +345,8 @@ def check_hook(data, flows, info=None):
         for q in sorted(set().union(*at[:i]) - later):
             ps = sorted(flow.needs.get(q, set()) & at[i])
             if ps:
-                problems.append((f"止められた後に{'・'.join(f'段{p}' for p in ps)} を行って文書を書き換えたのに、それを前提にする段{q} を、"
-                                 f"その後にやり直していない（流れの表の「前提の段」）。段{q} をやり直す", {q}))
+                problems.append((f"止められた後に{'・'.join(f'工程{p}' for p in ps)} を行って文書を書き換えたのに、それを前提にする工程{q} を、"
+                                 f"その後にやり直していない（工程表の表の「前提の工程」）。工程{q} をやり直す", {q}))
     todo = set().union(*(t for _, t in problems)) if problems else set()
     if todo:
         problems.append((redo_text(flow, todo, joined[1]), set()))
@@ -359,8 +377,8 @@ def main():
         trial_log.write("check", data, decision=decision, blocked_before=n, problems=trial_log.problems(problems),
                         last_message_given=bool(data.get("last_assistant_message")), **info)
         if problems and n < MAX_BLOCKS:
-            reason = ("流れの点検で、次の問題が見つかった。直してから応答を終える。直した後の印には、止められた後に行った段の番号を書く"
-                      "（流れのファイルの「流れの印」）。"
+            reason = ("工程表の点検で、次の問題が見つかった。直してから応答を終える。直した後の印には、止められた後に行った工程の番号を書く"
+                      "（工程表のファイルの「工程表の印」）。"
                       + ("止めるのはこれが最後なので、直した後は確かめない。" if n + 1 == MAX_BLOCKS else "")
                       + "\n" + "\n".join(f"- {p}" for p, _ in problems))
             print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))

@@ -4,13 +4,13 @@
 
 - 目的：
 - 外に提供するもの（他のプロジェクトから使われる場合。関数名・使い方・対応する版を数行で）：
-- 参照する共通の知見（`~/dev-management-private/knowledge/` のうち、このプロジェクトで読む文書。dev-management の知識 `core/knowledge/project-setup.md`）：
+- 参照する共通の知見（`~/dev-management-private/knowledge/` のうち、このプロジェクトで読む文書。dev-management のノウハウ `core/knowledge/project-setup.md`）：
 
 ## 管理ルール
 
-このプロジェクトは、dev-management のプラグインの `core/` の流れ・段・知識に従う。試行を始めるときは流れ「試行を始める」（`core/flows/start-trial.md`）、実行するときは流れ「試行を実行する」（`core/flows/run-trial.md`）に入る。どの流れや段に入るかは、プラグインの hook が発言のたびに入れる入口の文（見出し「dev-management の入口」）が決める。
+このプロジェクトは、dev-management のプラグインの `core/` の工程表・工程・ノウハウに従う。試行を始めるときは工程表「試行を始める」（`core/flows/start-trial.md`）、実行するときは工程表「試行を実行する」（`core/flows/run-trial.md`）に入る。どの工程表や工程に入るかは、プラグインの hook が発言のたびに入れる依頼の判定の文（見出し「dev-management の依頼の判定」）が決める。
 
-発言に入口の文が入っていなければ、dev-management の `research-explainer-style` の Skill を読み、それが指す入口の文に従う。Skill も使えない環境では、次の URL のファイルを取得して読み、そのとおりに進める。入口の文や段のファイルに書かれたパス（`flows/start-trial.md` など）は、この URL の `core/` からのパスとして取得する。あわせて、この環境にプラグインが導入されていないことを、ユーザーに1回伝える。
+発言に依頼の判定の文が入っていなければ、dev-management の `research-explainer-style` の Skill を読み、それが指す依頼の判定の文に従う。Skill も使えない環境では、次の URL のファイルを取得して読み、そのとおりに進める。依頼の判定の文や工程のファイルに書かれたパス（`flows/start-trial.md` など）は、この URL の `core/` からのパスとして取得する。あわせて、この環境にプラグインが導入されていないことを、ユーザーに1回伝える。
 
 https://raw.githubusercontent.com/kawamini/dev-management/main/plugins/dev-management/core/ENTRY.md
 

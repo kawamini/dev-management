@@ -5,9 +5,9 @@
   trial_report.py [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--session <会話の番号の先頭>] [--full] [--dir <ログのフォルダ>]
 
 出すもの（Markdown。標準出力）:
-  - 集計：機械で数えられるもの（止めた回数と理由ごとの内訳、止めた後に通った割合、知識が入りきらなかった回数、
-    hook のエラー、段1 を続けてやり直した回数など）
-  - 会話ごとの表：発言ごとに、開いた段、流れの印、応答の確かめの結果を並べる。「判定」「原因」の列は空けてある。
+  - 集計：機械で数えられるもの（止めた回数と理由ごとの内訳、止めた後に通った割合、ノウハウが入りきらなかった回数、
+    hook のエラー、工程1 を続けてやり直した回数など）
+  - 会話ごとの表：発言ごとに、開いた工程、工程表の印、応答の確かめの結果を並べる。「判定」「原因」の列は空けてある。
     振り分けや止め方が正しかったかは人にしか決められないので、エージェントが案を書き、ユーザーが確かめて埋める
   - --full を付けると、表の後に、発言と最後の応答の全文を並べる
 """
@@ -114,15 +114,15 @@ def summary(sessions):
             for r in t["error"]:
                 errors[r.get("where")] += 1
     out = ["## 集計", ""]
-    out.append(f"- 発言：{c['prompts']}（会話 {len(sessions)}）。応答を確かめた応答：{c['responses']}。そのうち流れの印があったもの：{c['in_flow']}")
+    out.append(f"- 発言：{c['prompts']}（会話 {len(sessions)}）。応答を確かめた応答：{c['responses']}。そのうち工程表の印があったもの：{c['in_flow']}")
     out.append(f"- 応答の確かめ：通した {c['decision_pass']}、止めた {c['decision_block']}、問題があったが上限で通した {c['decision_limit']}")
     if c["blocked_responses"]:
         out.append(f"- 止めた応答のうち、直して通ったもの：{c['fixed_after_block']} / {c['blocked_responses']}")
     if kinds:
         out.append("- 止めた（上限で通したものを含む）問題の種類：" + "、".join(f"{k} {n}" for k, n in kinds.most_common()))
-    out.append(f"- 段1 を、前の応答に続けてやり直した応答：{c['step1_redo']}")
-    out.append(f"- 知識を渡した回数：{c['knowledge']}（サブエージェントの中 {c['knowledge_subagent']}）。入りきらないファイルがあった回：{c['knowledge_omitted']}。"
-               f"次の段の案内を付けた回：{c['knowledge_next']}。渡した文の最大の字数：{biggest}")
+    out.append(f"- 工程1 を、前の応答に続けてやり直した応答：{c['step1_redo']}")
+    out.append(f"- ノウハウを渡した回数：{c['knowledge']}（サブエージェントの中 {c['knowledge_subagent']}）。入りきらないファイルがあった回：{c['knowledge_omitted']}。"
+               f"次の工程の案内を付けた回：{c['knowledge_next']}。渡した文の最大の字数：{biggest}")
     out.append("- hook のエラー：" + ("、".join(f"{k} {n}" for k, n in errors.items()) if errors else "なし"))
     return out
 
@@ -131,7 +131,7 @@ def table(sid, turns, full):
     first = next((r for t in turns for r in ([t["entry"]] if t["entry"] else []) + t["check"] + t["knowledge"]), {})
     out = ["", f"### 会話 {sid}", "",
            f"作業フォルダ：`{first.get('cwd')}`。道具：{first.get('tool')}。版：{first.get('version')}。会話の記録：`{first.get('transcript')}`", "",
-           "| # | 時刻 | 発言 | 開いた段 | 流れの印 | 応答の確かめ | 判定 | 原因 |", "|---|---|---|---|---|---|---|---|"]
+           "| # | 時刻 | 発言 | 開いた工程 | 工程表の印 | 応答の確かめ | 判定 | 原因 |", "|---|---|---|---|---|---|---|---|"]
     for i, t in enumerate(turns, 1):
         e = t["entry"] or {}
         time = (e.get("time") or (t["check"] or t["knowledge"] or [{}])[0].get("time") or "")[11:19]

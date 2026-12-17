@@ -12,10 +12,10 @@
 
 1日1ファイル（YYYY-MM-DD.jsonl）に、hook が動くたびに1行の JSON を書き足す。どの行にも共通の項目
 （time・event・tool・session・agent_id・agent_type・version・root・cwd・transcript）があり、event ごとに次を足す。
-  - entry：ユーザーの発言（prompt）と、渡した入口の文の字数
-  - knowledge：開いた core/ のファイル、渡した知識のファイルと字数、入りきらなかったファイル、点検の項目を渡したか、
-    次の段の案内を渡したか（どの流れの案内か）
-  - check：応答の文、流れの印（この応答と前の応答）、この応答で開いた・書き換えたファイル、見つけた問題（種類と文）、
+  - entry：ユーザーの発言（prompt）と、渡した依頼の判定の文の字数
+  - knowledge：開いた core/ のファイル、渡したノウハウのファイルと字数、入りきらなかったファイル、点検の項目を渡したか、
+    次の工程の案内を渡したか（どの工程表の案内か）
+  - check：応答の文、工程表の印（この応答と前の応答）、この応答で開いた・書き換えたファイル、見つけた問題（種類と文）、
     判定（pass：問題なし／block：止めた／limit：問題があったが止める上限で通した）と、それまでに止めた回数
   - error：hook の中で起きたエラー（hook はエラーでもエージェントを止めないので、ここにしか残らない）
 
@@ -31,18 +31,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]  # プラグインのフォ�
 
 # check の問題の文から、問題の種類を決める（check_response.py の文の言い回しに合わせる）。上から順に見て、最初に合ったもの
 KINDS = [
-    ("no_mark", "流れの印（［流れ：…｜段：…］）が無い"),
-    ("unknown_flow", "に当たる流れのファイルが無い"),
+    ("no_mark", "工程表の印（［工程表：…｜工程：…］）が無い"),
+    ("unknown_flow", "に当たる工程表のファイルが無い"),
     ("split", "「応答の区切り」の表のどの応答にも収まらない"),
     ("trace_missing", "行った跡が揃っていない"),
-    ("trace_unmarked", "があるのに、流れの印に段"),
+    ("trace_unmarked", "があるのに、工程表の印に工程"),
     ("wrong_start", "から始まっている"),
     ("skipped_steps", "を通って進むのに"),
     ("bad_transition", "で進めない"),
     ("step_not_opened", "を、この応答の中で開いていない。前の応答で"),
-    ("knowledge_not_opened", "を、この応答の中で開いていない（段のファイルの表"),
+    ("knowledge_not_opened", "を、この応答の中で開いていない（工程のファイルの表"),
     ("redo_missing", "その後にやり直していない"),
-    ("todo_summary", "行う段："),
+    ("todo_summary", "行う工程："),
 ]
 
 
@@ -115,7 +115,7 @@ def error(where, data):
 
 
 def problems(items):
-    """check の問題 (文, 段の番号の集合) の並びを、ログに書く形にする"""
+    """check の問題 (文, 工程の番号の集合) の並びを、ログに書く形にする"""
     return [{"kind": kind_of(t), "steps": sorted(s), "text": t} for t, s in items]
 
 

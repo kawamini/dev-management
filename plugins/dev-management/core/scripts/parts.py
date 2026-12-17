@@ -1,4 +1,4 @@
-"""流れ・段・知識のファイルを読み取る部分。check_response.py と give_knowledge.py が使う。"""
+"""工程表・工程・ノウハウのファイルを読み取る部分。check_response.py と give_knowledge.py が使う。"""
 import pathlib
 import re
 
@@ -6,16 +6,16 @@ CORE = pathlib.Path(__file__).resolve().parent.parent
 
 
 class Flow:
-    """流れのファイルから読み取ったもの。
+    """工程表のファイルから読み取ったもの。
 
-    - steps：段の番号 → 段のファイル（core/ からのパス。1つに決まるときだけ。決まらなければ None）
-    - files：段の番号 → ファイルの欄に書かれた段のファイルすべて（直す対象の種類で分かれる段では複数）
-    - names：段の番号 → 段の名前
-    - exits：段の番号 → 出口の欄の文（「`合意した` → 6。…」）
-    - needs：段の番号 → 前提の段（その段が使うものを出す段）の番号の集合。表の「前提の段」の欄
-    - responses：応答の区切りの表の「含む段」。応答ごとの段の番号の集合
-    - others：表の「行う」の欄が主のエージェントでない段（サブエージェントが行う段）の番号の集合。主の流れの印には書かない
-    - starts：流れを始めてよい段の番号の集合。「**始まる段**：」の行に書いた番号。行が無ければ、いちばん小さい番号の段だけ
+    - steps：工程の番号 → 工程のファイル（core/ からのパス。1つに決まるときだけ。決まらなければ None）
+    - files：工程の番号 → ファイルの欄に書かれた工程のファイルすべて（直す対象の種類で分かれる工程では複数）
+    - names：工程の番号 → 工程の名前
+    - exits：工程の番号 → 出口の欄の文（「`合意した` → 6。…」）
+    - needs：工程の番号 → 前提の工程（その工程が使うものを出す工程）の番号の集合。表の「前提の工程」の欄
+    - responses：応答の区切りの表の「含む工程」。応答ごとの工程の番号の集合
+    - others：表の「行う」の欄が主のエージェントでない工程（サブエージェントが行う工程）の番号の集合。主の工程表の印には書かない
+    - starts：工程表を始めてよい工程の番号の集合。「**始まる工程**：」の行に書いた番号。行が無ければ、いちばん小さい番号の工程だけ
     """
 
     def __init__(self, name, file):
@@ -25,7 +25,7 @@ class Flow:
 
 
 def _numbers(cell):
-    """「2〜5」「6〜8」「1」のような欄を、段の番号の集合にする"""
+    """「2〜5」「6〜8」「1」のような欄を、工程の番号の集合にする"""
     nums = set()
     for a, b in re.findall(r"(\d+)\s*(?:[〜~～-]\s*(\d+))?", cell):
         nums |= set(range(int(a), int(b or a) + 1))
@@ -33,17 +33,17 @@ def _numbers(cell):
 
 
 def load_flows():
-    """流れの名前 → Flow。段の表の欄は、見出しの行（「順」で始まる行）の欄の名前で探す"""
+    """工程表の名前 → Flow。工程の表の欄は、見出しの行（「順」で始まる行）の欄の名前で探す"""
     flows = {}
     for f in sorted((CORE / "flows").glob("*.md")):
         lines = f.read_text(encoding="utf-8").splitlines()
-        m = re.match(r"#\s*流れ：(.+)", lines[0]) if lines else None
+        m = re.match(r"#\s*工程表：(.+)", lines[0]) if lines else None
         if not m:
             continue
         flow, cols = Flow(m.group(1).strip(), f), None
         for ln in lines:
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            start = re.match(r"\*\*始まる段\*\*[：:](.+)", ln.strip())
+            start = re.match(r"\*\*始まる工程\*\*[：:](.+)", ln.strip())
             if start:
                 flow.starts = _numbers(start.group(1))
             elif cells and cells[0] == "順":
@@ -53,9 +53,9 @@ def load_flows():
                 paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[cols["ファイル"]])
                 flow.steps[n] = paths[0] if len(paths) == 1 else None
                 flow.files[n] = paths
-                flow.names[n] = cells[cols["段"]]
+                flow.names[n] = cells[cols["工程"]]
                 flow.exits[n] = cells[cols["出口 → 次"]]
-                flow.needs[n] = _numbers(cells[cols["前提の段"]]) if "前提の段" in cols else set()
+                flow.needs[n] = _numbers(cells[cols["前提の工程"]]) if "前提の工程" in cols else set()
                 if "行う" in cols and not cells[cols["行う"]].startswith("主"):
                     flow.others.add(n)
             elif len(cells) >= 3 and re.fullmatch(r"\d+つ目", cells[0]):
@@ -66,7 +66,7 @@ def load_flows():
 
 
 def next_steps(flow, n):
-    """段n の出口の欄を、出口ごとに (出口の名前, 次の段の番号か None, 欄の → の後ろの文) に分ける"""
+    """工程n の出口の欄を、出口ごとに (出口の名前, 次の工程の番号か None, 欄の → の後ろの文) に分ける"""
     out = []
     for part in re.split(r"。", flow.exits.get(n, "")):
         if "→" not in part:
@@ -78,7 +78,7 @@ def next_steps(flow, n):
 
 
 def successors(flow, n):
-    """段n の出口から進める段の番号の集合。→ の後ろが文のとき（「…、終わったら 5」）は、文の最後の番号を読む"""
+    """工程n の出口から進める工程の番号の集合。→ の後ろが文のとき（「…、終わったら 5」）は、文の最後の番号を読む"""
     out = set()
     for _, to, target in next_steps(flow, n):
         if to is None:
@@ -90,17 +90,17 @@ def successors(flow, n):
 
 
 def positions(step):
-    """段のファイル（core/ からのパス）が、どの流れの何番の段で使われるか。(Flow, 番号) の一覧"""
+    """工程のファイル（core/ からのパス）が、どの工程表の何番の工程で使われるか。(Flow, 番号) の一覧"""
     return [(f, n) for f in load_flows().values() for n, paths in f.files.items() if step in paths]
 
 
 def same_response(flow, n, m):
-    """段n と段m が、応答の区切りの表で同じ応答に含まれるか"""
+    """工程n と工程m が、応答の区切りの表で同じ応答に含まれるか"""
     return any(n in r and m in r for r in flow.responses)
 
 
 def required(path, found=None):
-    """段のファイルを行うときに読むファイル。段のファイル自身と、その表の「系統」「使う知識」「足す知識」の
+    """工程のファイルを行うときに読むファイル。工程のファイル自身と、その表の「系統」「使うノウハウ」「足すノウハウ」の
     欄が指すファイル（指された先の欄もたどる）。パスは core/ からのパス"""
     found = [] if found is None else found
     if path in found or not (CORE / path).is_file():
@@ -109,14 +109,14 @@ def required(path, found=None):
     base = pathlib.PurePosixPath(path).parent
     for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-        if len(cells) >= 2 and cells[0] in ("系統", "使う知識", "足す知識"):
+        if len(cells) >= 2 and cells[0] in ("系統", "使うノウハウ", "足すノウハウ"):
             for p in re.findall(r"`([^`]+\.md)`", cells[1]):
                 required(p if p.startswith(("steps/", "knowledge/")) else str(base / p), found)
     return found
 
 
 def cell(path, name):
-    """段のファイル（core/ からのパス）の表で、項目が name の行の中身。行が無ければ None"""
+    """工程のファイル（core/ からのパス）の表で、項目が name の行の中身。行が無ければ None"""
     if not (CORE / path).is_file():
         return None
     for ln in (CORE / path).read_text(encoding="utf-8").splitlines():
@@ -146,7 +146,7 @@ def _split(text, sep):
 
 
 def traces(path):
-    """段のファイルの表の「行った跡」を読む。跡の組の一覧で、組は (種類, 名前の並び, 欄の文) の一覧。
+    """工程のファイルの表の「行った跡」を読む。跡の組の一覧で、組は (種類, 名前の並び, 欄の文) の一覧。
     組どうしは「。または、」で区切る。種類は次の4つ。読めない跡は ("?", [], 文) にする
 
     - heading：応答に、名前の見出しがすべてある

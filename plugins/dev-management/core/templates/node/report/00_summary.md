@@ -1,5 +1,5 @@
 <!--
-trials/<ID>/report/00_summary.md のひな形（dev-management の段「入口と台帳を更新する」`core/steps/update-index.md` から使う）
+trials/<ID>/report/00_summary.md のひな形（dev-management の工程「入口と台帳を更新する」`core/steps/update-index.md` から使う）
 
 ユーザーがレビューで最初に開く入口。1画面で読める長さにする。詳しい説明は 02_results.md に書き、ここには書かない。
 結果が出たとき、図の構造を組み直したとき、片付けの後に更新する。埋め終えたら注意書きは消す。

@@ -1,12 +1,12 @@
-# 段：指示書を書く
+# 工程：指示書を書く
 
-実装・実行の担当に渡す `outputs/instructions.md` を書く段。担当がサブエージェントでも、この会話でも書く。
+実装・実行の担当に渡す `outputs/instructions.md` を書く工程。担当がサブエージェントでも、この会話でも書く。
 
 | 項目 | 中身 |
 |---|---|
 | 受け取るもの | ノード本体、`report/01_plan.md` |
 | 出すもの | `trials/<ID>/outputs/instructions.md`（ひな形 `templates/node/instructions.md`） |
-| 使う知識 | `knowledge/trial-plan.md`、`knowledge/trial-files.md` |
+| 使うノウハウ | `knowledge/trial-plan.md`、`knowledge/trial-files.md` |
 | 終わる条件 | 目的・読むもの・完了条件・触ってよい範囲・停止条件が埋まった |
 | 出口 | `書けた` |
 

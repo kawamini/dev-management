@@ -1,11 +1,11 @@
 # 種類：書く／計画
 
-試行の前に決めたことと、その理由を、`report/01_plan.md` に書く。流れ「試行を始める」では、書き手（小さめのモデルのサブエージェント）が、決めたことのスライドの設計書をもとに書く。
+試行の前に決めたことと、その理由を、`report/01_plan.md` に書く。工程表「試行を始める」では、書き手（小さめのモデルのサブエージェント）が、決めたことのスライドの設計書をもとに書く。
 
 | 項目 | 中身 |
 |---|---|
 | 系統 | 書く（先に `FAMILY.md` を読む） |
-| 足す知識 | `knowledge/doc-structure.md`、`knowledge/trial-plan.md` |
+| 足すノウハウ | `knowledge/doc-structure.md`、`knowledge/trial-plan.md` |
 | 出すもの | `trials/<ID>/report/01_plan.md`（ひな形 `templates/node/report/01_plan.md` の注意書きを消したもの）。依頼した側へ：書いたファイルと、設計書で足りなかったことの報告 |
 | 終わる条件の追加 | 設計書の決めたことが、すべて1項目ずつある |
 

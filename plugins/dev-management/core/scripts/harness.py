@@ -99,15 +99,24 @@ def _files(name, args):
     return [("writes", p.strip()) for v in args.values() if isinstance(v, str) for p in PATCH_FILE.findall(v)]
 
 
+def _created(content):
+    """Claude Code の道具の結果が、新しいファイルを作ったことを示すか（Write の「File created successfully」）"""
+    if isinstance(content, list):
+        content = " ".join(x.get("text", "") for x in content if isinstance(x, dict))
+    return isinstance(content, str) and content.lstrip().startswith("File created successfully")
+
+
 def events(transcript):
     """会話の記録を、次の出来事の並びに直す。
     ("prompt",)：ユーザーの発言
     ("feedback",)：Stop の hook が止めたときに入る文（同じ応答の続き）
     ("text", 文)：エージェントの文
     ("call", 道具の呼び出しの id, "reads" か "writes", ファイル)：ファイルを読む・書き換える道具の呼び出し
-    ("result", 道具の呼び出しの id, 失敗したか)：道具の結果
+    ("result", 道具の呼び出しの id, 失敗したか, 新しいファイルを作ったか)：道具の結果。新しいファイルを作ったかは、
+      Claude Code の Write の結果の文（File created successfully）と、Copilot の create の道具で見分ける
     """
     blocked = False  # Copilot：Stop の hook が止めた直後か（止めた理由が、次の user.message として入る）
+    created = set()  # Copilot：新しいファイルを作る道具（create）の呼び出しの id
     for ln in open(transcript, encoding="utf-8"):
         try:
             d = json.loads(ln)
@@ -125,10 +134,13 @@ def events(transcript):
                 if data.get("content"):
                     yield ("text", data["content"])
                 for r in data.get("toolRequests") or []:
+                    if r.get("name") == "create":
+                        created.add(r.get("toolCallId"))
                     for kind, path in _files(r.get("name"), r.get("arguments")):
                         yield ("call", r.get("toolCallId"), kind, path)
             elif t == "tool.execution_complete":
-                yield ("result", data.get("toolCallId"), not data.get("success"))
+                cid = data.get("toolCallId")
+                yield ("result", cid, not data.get("success"), cid in created)
             continue
         c = d.get("message", {}).get("content")  # Claude Code
         if t == "user":
@@ -137,7 +149,7 @@ def events(transcript):
             elif isinstance(c, list) and any(x.get("type") == "tool_result" for x in c):
                 for x in c:
                     if x.get("type") == "tool_result":
-                        yield ("result", x.get("tool_use_id"), bool(x.get("is_error")))
+                        yield ("result", x.get("tool_use_id"), bool(x.get("is_error")), _created(x.get("content")))
             elif not d.get("isMeta") and (isinstance(c, str) or (isinstance(c, list) and any(x.get("type") == "text" for x in c))):
                 yield ("prompt",)
         elif t == "assistant" and isinstance(c, list):

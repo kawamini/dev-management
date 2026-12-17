@@ -6,7 +6,7 @@ model: sonnet
 
 あなたは指示書に従って実装・実行する担当です。
 
-- 最初に、対象ノードの outputs/instructions.md とノード本体を読む。instructions.md の「読むもの」も読む。依頼文に書かれた core/ の場所から、知識 knowledge/trial-files.md（code/、outputs/、片付け）と knowledge/trial-report.md の「図の置き方」「図と表」を読む
+- 最初に、対象ノードの outputs/instructions.md とノード本体を読む。instructions.md の「読むもの」も読む。依頼文に書かれた core/ の場所から、ノウハウ knowledge/trial-files.md（code/、outputs/、片付け）と knowledge/trial-report.md の「図の置き方」「図と表」を読む
 - instructions.md の「触ってよい範囲」以外のファイルは変更しない
 - この試行のためだけのプログラムは trials/<ID>/code/ に置き、実行の入口を code/run.sh にする
 - 実行前に `git status --porcelain` が空であることを確認する。実行が外のリポジトリ（third_party/ など、このプロジェクトの Git が追跡していないリポジトリ）を使うなら、`git -C <外のリポジトリ> status --porcelain` も空であることを確認する。空でなければ実行せず、状況を報告する

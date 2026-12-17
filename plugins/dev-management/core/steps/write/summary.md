@@ -1,12 +1,12 @@
 # 種類：書く／全体像
 
-多ファイル解説の本文を書き終えた後に、全体像（`99_summary.html` と `99_summary.md`）を書く。流れ「解説を作る」では、本文の書き手が、本文を書き終えた後にこの段を開く。
+多ファイル解説の本文を書き終えた後に、全体像（`99_summary.html` と `99_summary.md`）を書く。工程表「解説を作る」では、本文の書き手が、本文を書き終えた後にこの工程を開く。
 
 | 項目 | 中身 |
 |---|---|
 | 系統 | 書く（先に `FAMILY.md` を読む） |
-| 足す知識 | `knowledge/doc-structure.md`、`knowledge/summary.md`、`knowledge/figures.md` |
-| 出すもの | `99_summary.html`（本体）と `99_summary.md`（入口）。ガイドのフォルダの直下に置く。設計書があれば、その全体像の節に沿う |
+| 足すノウハウ | `knowledge/doc-structure.md`、`knowledge/summary.md`、`knowledge/figures.md` |
+| 出すもの | `99_summary.html`（本体）と `99_summary.md`（依頼の判定）。ガイドのフォルダの直下に置く。設計書があれば、その全体像の節に沿う |
 | 行った跡 | 文書のファイルの書き換え（ファイルを書き換える道具。`~/dev-management-private/` の外） |
 | 終わる条件の追加 | 本体をブラウザで表示して、文字のはみ出しや図の重なりが無いことを確かめた |
 

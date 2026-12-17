@@ -12,11 +12,11 @@ dev-management/
 ├── decisions/                          このリポジトリのルールを方針から変えたときの理由
 └── plugins/dev-management/             プラグイン本体
     ├── .claude-plugin/plugin.json      プラグインの名前・版・説明
-    ├── hooks/                          発言のたび・段のファイルを開いた後・応答を終えるときに動く hook（Claude Code と GitHub Copilot）
-    ├── core/                           入口・流れ・段・知識のファイル。解説の書き方、止まった質問への答え方、スライドの作り方、会話の振り返りの書き方、試行の進め方（Git、trials/ のノード、INDEX、複数プロジェクト）はここにある（core/README.md）
+    ├── hooks/                          発言のたび・工程のファイルを開いた後・応答を終えるときに動く hook（Claude Code と GitHub Copilot）
+    ├── core/                           依頼の判定・工程表・工程・ノウハウのファイル。解説の書き方、止まった質問への答え方、スライドの作り方、会話の振り返りの書き方、試行の進め方（Git、trials/ のノード、INDEX、複数プロジェクト）はここにある（core/README.md）
     │   └── templates/                  新しいプロジェクトとノードと非公開リポジトリのひな形
     ├── skills/
-    │   └── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
+    │   └── research-explainer-style/   hook が動かない環境で、core/ の依頼の判定に案内する Skill
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
 ```
 
@@ -89,10 +89,10 @@ Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラ�
 
 | 環境 | 確かめること |
 |---|---|
-| Claude Code | 発言のたびに入口の文（見出し「dev-management の入口」）が入る。Skill の一覧に `dev-management:research-explainer-style` があり、同じ名前の Skill が2つ並んでいない。サブエージェントの一覧（`/agents`）に `implementer` がある |
+| Claude Code | 発言のたびに依頼の判定の文（見出し「dev-management の依頼の判定」）が入る。Skill の一覧に `dev-management:research-explainer-style` があり、同じ名前の Skill が2つ並んでいない。サブエージェントの一覧（`/agents`）に `implementer` がある |
 | Copilot・Codex | `~/.agents/skills/` に `research-explainer-style` があり、試行を始める依頼をすると Skill として読み込まれる |
 
-導入されていない環境では、エージェントは `AGENTS.md` の指示に従って GitHub 上のファイルを直接読み（本文がそのまま返る raw.githubusercontent.com の URL を使う）、プラグインが導入されていないことをユーザーに伝える（知識 `core/knowledge/project-setup.md` の「プラグインが入っているかを確かめる」）。ひな形の `AGENTS.md` を直しても、すでにコピーしたプロジェクトの `AGENTS.md` は変わらない。古いプロジェクトでは「管理ルール」の節を手で差し替える。
+導入されていない環境では、エージェントは `AGENTS.md` の指示に従って GitHub 上のファイルを直接読み（本文がそのまま返る raw.githubusercontent.com の URL を使う）、プラグインが導入されていないことをユーザーに伝える（ノウハウ `core/knowledge/project-setup.md` の「プラグインが入っているかを確かめる」）。ひな形の `AGENTS.md` を直しても、すでにコピーしたプロジェクトの `AGENTS.md` は変わらない。古いプロジェクトでは「管理ルール」の節を手で差し替える。
 
 ### dev-management-private を作る
 
@@ -106,7 +106,7 @@ Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラ�
 | ② | Claude Code の個人設定 `~/.claude/CLAUDE.md` に、`device-instructions.md` を読み込む1行を足す | Claude Code を使う PC |
 | ③ | Copilot の個人設定 `~/.copilot/copilot-instructions.md` に、`device-instructions.md` の中身を書き足す | GitHub Copilot を使う PC |
 
-`device-instructions.md` には、hook が動かない環境のための1行だけが書いてある。入口の文が入っていなければ、research-explainer-style の Skill から入口の文（`core/ENTRY.md`）を開く、という1行である。辞書・教訓の引き方と、止まった質問への答え方は `core/` にあり、hook が入れる入口の文から届く。サブエージェントは、この1行の対象から外している。サブエージェントには入口の文が届かず、要る知識は段のファイルを開いたときに hook から受け取るためである。②と③のどちらも、既存の個人設定は上書きせず、書き足すだけにしている。2回実行しても重ならない。
+`device-instructions.md` には、hook が動かない環境のための1行だけが書いてある。依頼の判定の文が入っていなければ、research-explainer-style の Skill から依頼の判定の文（`core/ENTRY.md`）を開く、という1行である。辞書・教訓の引き方と、止まった質問への答え方は `core/` にあり、hook が入れる依頼の判定の文から届く。サブエージェントは、この1行の対象から外している。サブエージェントには依頼の判定の文が届かず、要るノウハウは工程のファイルを開いたときに hook から受け取るためである。②と③のどちらも、既存の個人設定は上書きせず、書き足すだけにしている。2回実行しても重ならない。
 
 Linux / macOS:
 
@@ -223,17 +223,17 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 
 ## 試用のログ（試用の間だけ）
 
-流れ・段・知識と hook の仕組みが思ったとおりに働くかを確かめるため、試用の間は、3つの hook が動いた様子を各 PC の手元にログとして残せる。何が原因で何が起きたか、どれくらいの割合で働いたかを後から分析し、仕組みを直す手がかりにするためである。
+工程表・工程・ノウハウと hook の仕組みが思ったとおりに働くかを確かめるため、試用の間は、3つの hook が動いた様子を各 PC の手元にログとして残せる。何が原因で何が起きたか、どれくらいの割合で働いたかを後から分析し、仕組みを直す手がかりにするためである。
 
 - **始める・止める**：ログのフォルダ（既定は `~/.dev-management/trial-log/`。環境変数 `DEV_MANAGEMENT_TRIAL_LOG` で変えられる）に、空のファイル `on` を置いたときだけ記録する。始めるときは `mkdir -p ~/.dev-management/trial-log && touch ~/.dev-management/trial-log/on`、止めるときは `on` を消す。今の状態は `scripts/sync.sh --status` の「試用のログ」に出る
-- **残すもの**：1日1ファイル（`YYYY-MM-DD.jsonl`）に、hook が動くたびに1行を書き足す。発言の全文（入口の hook）、開いた段と渡した知識の内訳（知識を渡す hook）、応答の全文・流れの印・見つけた問題・止めたか（応答を確かめる hook）、hook の中で起きたエラー。項目の一覧は `core/scripts/trial_log.py` の冒頭にある
+- **残すもの**：1日1ファイル（`YYYY-MM-DD.jsonl`）に、hook が動くたびに1行を書き足す。発言の全文（依頼の判定の hook）、開いた工程と渡したノウハウの内訳（ノウハウを渡す hook）、応答の全文・工程表の印・見つけた問題・止めたか（応答を確かめる hook）、hook の中で起きたエラー。項目の一覧は `core/scripts/trial_log.py` の冒頭にある
 - **Git に入れない**：発言と応答を全文で残すので、ログは各 PC の手元にだけ置く。分析した結果だけを、必要なら非公開リポジトリに残す
-- **分析する**：`python3 plugins/dev-management/core/scripts/trial_report.py [--since 2026-12-18] [--session <会話の番号の先頭>] [--full]` で、集計（止めた回数と理由ごとの内訳、止めた後に直った割合、知識が入りきらなかった回数、hook のエラーなど）と、会話ごと・発言ごとの表を出す。表の「判定」「原因」の列は空けてあり、振り分けや止め方が正しかったかを、エージェントが案を書き、ユーザーが確かめて埋める
+- **分析する**：`python3 plugins/dev-management/core/scripts/trial_report.py [--since 2026-12-18] [--session <会話の番号の先頭>] [--full]` で、集計（止めた回数と理由ごとの内訳、止めた後に直った割合、ノウハウが入りきらなかった回数、hook のエラーなど）と、会話ごと・発言ごとの表を出す。表の「判定」「原因」の列は空けてあり、振り分けや止め方が正しかったかを、エージェントが案を書き、ユーザーが確かめて埋める
 - **正式運用に移るとき**：`core/scripts/trial_log.py` と `trial_report.py` を消し、`give_entry.py`・`give_knowledge.py`・`check_response.py` の `trial_log` を使う行と、`scripts/sync.sh`・`sync.ps1` の「試用のログ」の4行を消す
 
 ## 新しいプロジェクトを始める
 
-`plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、段「プロジェクトを作る」（`core/steps/new-project.md`）で行う。
+`plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、工程「プロジェクトを作る」（`core/steps/new-project.md`）で行う。
 
 ## 変更するとき
 

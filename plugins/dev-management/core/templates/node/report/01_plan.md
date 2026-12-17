@@ -1,11 +1,11 @@
 <!--
-trials/<ID>/report/01_plan.md のひな形（dev-management の段「書く／計画」`core/steps/write/plan.md` から使う）
+trials/<ID>/report/01_plan.md のひな形（dev-management の工程「書く／計画」`core/steps/write/plan.md` から使う）
 
 試行の前の議論で決めたことと、その理由を書く。instructions.md を書くのと同じときに書く。埋め終えたら注意書きは消す。
 
 - 理由は、ユーザーが議論の中で言った言葉を「」で引いて書く。エージェントの言い換えに置き換えない。ユーザーの言葉が無い理由（エージェントが提案し、ユーザーが同意したもの）は、提案の内容と「ユーザーが同意した」ことを書く
 - 議論の流れ（質問と答えのやり取り）は書かない
-- 書き手は、決めたことのスライドの設計書（report/.design/）から書く。決まりは dev-management の知識 `core/knowledge/trial-plan.md` の「01_plan.md」にあり、段のファイルを開くと hook が渡す
+- 書き手は、決めたことのスライドの設計書（report/.design/）から書く。決まりは dev-management のノウハウ `core/knowledge/trial-plan.md` の「01_plan.md」にあり、工程のファイルを開くと hook が渡す
 -->
 
 # T<ID> 試行の前に決めたこと
