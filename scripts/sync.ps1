@@ -211,6 +211,11 @@ function Show-Status {
   } else {
     Write-Output '- ファイルがありません'
   }
+  # 試用のログ（plugins/dev-management/core/scripts/trial_log.py）。正式運用に移るときは、この下の4行を消す
+  $log = if ($env:DEV_MANAGEMENT_TRIAL_LOG) { $env:DEV_MANAGEMENT_TRIAL_LOG } else { Join-Path $HOME '.dev-management\trial-log' }
+  Write-Output "## 試用のログ（$log）"
+  if (Test-Path (Join-Path $log 'on')) { Write-Output "- 記録: する（$(@(Get-ChildItem -Path $log -Filter *.jsonl -ErrorAction SilentlyContinue).Count) 日分）" }
+  else { Write-Output "- 記録: しない（始めるときは、フォルダ $log に空のファイル on を作る）" }
 }
 
 if ($Status) { Show-Status; exit 0 }

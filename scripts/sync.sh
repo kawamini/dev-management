@@ -196,6 +196,11 @@ status() {
   else
     echo "- device-instructions の読み込み: なし"
   fi
+  # 試用のログ（plugins/dev-management/core/scripts/trial_log.py）。正式運用に移るときは、この下の4行を消す
+  local log="${DEV_MANAGEMENT_TRIAL_LOG:-$HOME/.dev-management/trial-log}"
+  echo "## 試用のログ（${log}）"
+  if [ -f "$log/on" ]; then echo "- 記録: する（$(ls "$log"/*.jsonl 2>/dev/null | wc -l | tr -d ' ') 日分）"
+  else echo "- 記録: しない（始めるときは mkdir -p \"$log\" && touch \"$log/on\"）"; fi
 }
 
 case "${1:-}" in

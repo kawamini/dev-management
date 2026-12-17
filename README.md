@@ -221,6 +221,16 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 2. `git -C ~/dev-management-private fetch` を手で実行し、認証を求められたら新しいトークンを入れる。ユーザー名とパスワードを聞かれた場合は、パスワードの欄にトークンを入れる。Windows で Git Credential Manager のサインイン画面が開いた場合は、トークンで入る方を選ぶ（⚠️ 未検証：この画面の選択肢は会社 PC で確かめる）。入れたトークンは Git Credential Manager が覚えておく
 3. `--status` の「リモート」に「<認証情報を伏せた>」と出る場合は、トークンが URL に埋め込まれている。このときは聞かれないので、`git -C ~/dev-management-private remote set-url origin https://github.com/kawamini/dev-management-private.git` で URL から外してから 2 を行う
 
+## 試用のログ（試用の間だけ）
+
+流れ・段・知識と hook の仕組みが思ったとおりに働くかを確かめるため、試用の間は、3つの hook が動いた様子を各 PC の手元にログとして残せる。何が原因で何が起きたか、どれくらいの割合で働いたかを後から分析し、仕組みを直す手がかりにするためである。
+
+- **始める・止める**：ログのフォルダ（既定は `~/.dev-management/trial-log/`。環境変数 `DEV_MANAGEMENT_TRIAL_LOG` で変えられる）に、空のファイル `on` を置いたときだけ記録する。始めるときは `mkdir -p ~/.dev-management/trial-log && touch ~/.dev-management/trial-log/on`、止めるときは `on` を消す。今の状態は `scripts/sync.sh --status` の「試用のログ」に出る
+- **残すもの**：1日1ファイル（`YYYY-MM-DD.jsonl`）に、hook が動くたびに1行を書き足す。発言の全文（入口の hook）、開いた段と渡した知識の内訳（知識を渡す hook）、応答の全文・流れの印・見つけた問題・止めたか（応答を確かめる hook）、hook の中で起きたエラー。項目の一覧は `core/scripts/trial_log.py` の冒頭にある
+- **Git に入れない**：発言と応答を全文で残すので、ログは各 PC の手元にだけ置く。分析した結果だけを、必要なら非公開リポジトリに残す
+- **分析する**：`python3 plugins/dev-management/core/scripts/trial_report.py [--since 2026-12-18] [--session <会話の番号の先頭>] [--full]` で、集計（止めた回数と理由ごとの内訳、止めた後に直った割合、知識が入りきらなかった回数、hook のエラーなど）と、会話ごと・発言ごとの表を出す。表の「判定」「原因」の列は空けてあり、振り分けや止め方が正しかったかを、エージェントが案を書き、ユーザーが確かめて埋める
+- **正式運用に移るとき**：`core/scripts/trial_log.py` と `trial_report.py` を消し、`give_entry.py`・`give_knowledge.py`・`check_response.py` の `trial_log` を使う行と、`scripts/sync.sh`・`sync.ps1` の「試用のログ」の4行を消す
+
 ## 新しいプロジェクトを始める
 
 `plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、段「プロジェクトを作る」（`core/steps/new-project.md`）で行う。

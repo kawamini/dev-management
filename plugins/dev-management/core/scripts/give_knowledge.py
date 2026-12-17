@@ -25,6 +25,7 @@ import json
 import re
 import sys
 
+import trial_log
 from harness import agent_reads, context_output, current_reads, opened_file, session_reads, transcript_of
 from parts import CORE, cell, core_path, next_steps, positions, required, same_response
 
@@ -113,14 +114,14 @@ def compose_knowledge(step):
                 "段のファイルのほかに無い。段のファイルに書いてあるとおりに行う。")
     if rest:
         head += "\n次のファイルは、入りきらないので中身を入れていない。開いて読む：" + "、".join(f"core/{q}" for q in rest)
-    return head, [f"===== core/{q} =====\n{body}" for q, body in parts], given
+    return head, [f"===== core/{q} =====\n{body}" for q, body in parts], given, rest
 
 
 def compose_checks(step, earlier):
     """点検する段のファイルを開いたときに渡す、この応答でそれより前に開いた段が使う知識の「点検の項目」の節"""
     if earlier is None:
         return (f"段のファイル core/{step} を開いた。この応答でこれまでに行った段が分からないので、点検の項目は入れていない。"
-                "書く段で読んだ知識のファイルを開き、それぞれの「点検の項目」の節を使う。"), [], []
+                "書く段で読んだ知識のファイルを開き、それぞれの「点検の項目」の節を使う。"), [], [], []
     steps = [q for q in dict.fromkeys(earlier) if q.startswith("steps/") and not gives_checks(q)]
     knowledge = list(dict.fromkeys(k for q in steps for k in check_targets(q)))
     items = []
@@ -132,31 +133,39 @@ def compose_checks(step, earlier):
     if not items:
         head = (f"段のファイル core/{step} を開いた。この応答でこれまでに開いた段のファイル（{done}）が読む知識に、"
                 "「点検の項目」の節は無い。書く段の種類のファイルを開かずに書いたのなら、先にそれを開いて行う。")
-        return head, [], []
+        return head, [], [], []
     parts, _, rest = _fit(items)
     head = (f"段のファイル core/{step} を開いたので、この応答でこれまでに開いた段のファイル（{done}）が読む知識の"
             "「点検の項目」の節を、次に入れる。段のファイルの進め方のとおりに、これを順に通す。"
             "書く段の種類に「点検の範囲」があれば、それに従って絞ってある。")
     if rest:
         head += "\n次のファイルの点検の項目は、入りきらないので入れていない。開いて「点検の項目」の節を読む：" + "、".join(f"core/{q}" for q in rest)
-    return head, [f"===== core/{q} の「点検の項目」 =====\n{body}" for q, body in parts], []
+    return head, [f"===== core/{q} の「点検の項目」 =====\n{body}" for q, body in parts], [], rest
 
 
-def compose(step, earlier=None, opened=None):
+def compose(step, earlier=None, opened=None, info=None):
     """段のファイル（core/ からのパス）を開いたときに渡す文と、中身を入れたファイルの一覧。
     earlier は、この応答でそれより前に開いたファイル（core/ からのパス）で、点検する段でだけ使う。
-    opened は、その会話で開いたファイル（core/ からのパス）で、次の段の案内を、開いた流れに絞るのに使う"""
-    if gives_checks(step):
-        head, parts, given = compose_checks(step, earlier)
+    opened は、その会話で開いたファイル（core/ からのパス）で、次の段の案内を、開いた流れに絞るのに使う。
+    info に dict を与えたら、試用のログのために、渡したものの内訳を書き込む"""
+    checks = gives_checks(step)
+    if checks:
+        head, parts, given, rest = compose_checks(step, earlier)
     else:
-        head, parts, given = compose_knowledge(step)
+        head, parts, given, rest = compose_knowledge(step)
     nxt = next_text(step, opened)
     if nxt:
         head += "\n\n" + nxt
-    return "\n\n".join([head] + parts), given
+    text = "\n\n".join([head] + parts)
+    if info is not None:
+        info.update(step=step, given=given, omitted=rest, checks=checks, earlier=earlier,
+                    sections=[p.split("\n", 1)[0].strip("= ") for p in parts], next=bool(nxt),
+                    next_flows=[f.name for f, _ in positions(step) if opened is None or core_path(f.file) in opened] if nxt else [],
+                    chars=len(text), limit=LIMIT)
+    return text, given
 
 
-def give(data):
+def give(data, info=None):
     step = core_path(opened_file(data))
     seen = agent_reads(data, step)  # サブエージェントの中なら、それまでに開いた core/ のファイル（会話の記録からは読めない）
     if not (step and step.startswith("steps/")):
@@ -171,7 +180,9 @@ def give(data):
         opened = {q for q in (core_path(p) for p in session_reads(transcript)) if q}
         if gives_checks(step):
             earlier = [q for q in (core_path(p) for p in current_reads(transcript)) if q]
-    return compose(step, earlier, opened)[0]
+    if info is not None:
+        info["subagent_record"] = seen is not None
+    return compose(step, earlier, opened, info)[0]
 
 
 def main():
@@ -180,12 +191,17 @@ def main():
         text, _ = compose(sys.argv[2], sys.argv[3:])
         print(text)
         return 0
+    data, info = {}, {}
     try:
-        text = give(json.load(sys.stdin))
+        data = json.load(sys.stdin)
+        text = give(data, info)
     except Exception:
+        trial_log.error("knowledge", data)
         return 0  # 渡せないときも、エージェントの作業は止めない
     if text:
         print(context_output("PostToolUse", text))
+    if core_path(opened_file(data)):
+        trial_log.write("knowledge", data, opened=opened_file(data), **info)
     return 0
 
 

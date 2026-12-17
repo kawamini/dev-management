@@ -33,6 +33,7 @@ import json
 import re
 import sys
 
+import trial_log
 from give_knowledge import compose
 from harness import events, wait_written
 from parts import core_path, load_flows, required, successors, traces
@@ -264,8 +265,9 @@ def opened_now(reads):
     return done
 
 
-def check_hook(data, flows):
-    """問題の一覧。問題は (文, これから行う段の番号の集合)"""
+def check_hook(data, flows, info=None):
+    """問題の一覧。問題は (文, これから行う段の番号の集合)。info に dict を与えたら、試用のログのために、確かめた応答の中身を書き込む"""
+    info = {} if info is None else info
     if not data.get("last_assistant_message"):
         wait_written(data["transcript_path"])
     rs = responses(data["transcript_path"])
@@ -282,6 +284,8 @@ def check_hook(data, flows):
     done = opened_now(reads)
     prev = joined_mark(rs[-2]) if len(rs) >= 2 else None
     mark, joined = read_mark(text), joined_mark(parts)
+    info.update(response=text, part=len(parts), mark=trial_log.mark(mark), joined=trial_log.mark(joined),
+                prev=trial_log.mark(prev), reads=reads, writes=writes, opened_core=sorted(done))
 
     # 流れに入った、または流れの途中なのに、印が無い
     if mark is None:
@@ -343,13 +347,18 @@ def blocked(data):
 def main():
     flows = load_flows()
     if len(sys.argv) >= 2 and sys.argv[1] == "--hook":
+        data, info = {}, {}
         try:
             data = json.load(sys.stdin)
-            problems = check_hook(data, flows)
+            problems = check_hook(data, flows, info)
+            n = blocked(data)
         except Exception:
+            trial_log.error("check", data)
             return 0  # 確かめられないときは、応答を止めない
-        n = blocked(data) if problems else MAX_BLOCKS
-        if n < MAX_BLOCKS:
+        decision = "pass" if not problems else ("block" if n < MAX_BLOCKS else "limit")
+        trial_log.write("check", data, decision=decision, blocked_before=n, problems=trial_log.problems(problems),
+                        last_message_given=bool(data.get("last_assistant_message")), **info)
+        if problems and n < MAX_BLOCKS:
             reason = ("流れの点検で、次の問題が見つかった。直してから応答を終える。直した後の印には、止められた後に行った段の番号を書く"
                       "（流れのファイルの「流れの印」）。"
                       + ("止めるのはこれが最後なので、直した後は確かめない。" if n + 1 == MAX_BLOCKS else "")
