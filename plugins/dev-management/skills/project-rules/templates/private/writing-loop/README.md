@@ -79,7 +79,7 @@ writing-loop/
 
 | 置き場所 | 書いてあること | 読み込まれるとき |
 |---|---|---|
-| `../device-instructions.md`（個人設定から読み込む） | 止まった質問を受けたらこの README に従う、書く前に辞書と教訓を引く | 毎回（どのプロジェクトの会話でも） |
+| `../device-instructions.md`（個人設定から読み込む） | 入口の文が入っていない環境（hook が動かない環境）で、research-explainer-style の Skill から入口の文を開くこと。サブエージェントは除く | 毎回（どのプロジェクトの会話でも） |
 | 公開側のプラグインの `core/`（入口 `ENTRY.md`、知識 `knowledge/refdata.md`、流れ `flows/answer-stuck-question.md` と段） | 辞書・教訓・事例集の場所と引き方、止まった質問に答える手順、残す手順 | 発言のたび（入口の hook）、段のファイルを開いたとき |
 | project-rules の9節 | このリポジトリに `writing-loop/` と `dictionary/` があること | プロジェクトの作業で project-rules が読み込まれたとき |
 

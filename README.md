@@ -108,7 +108,7 @@ Claude Code は `~/.agents/skills/` を読まないので、同じ PC でプラ�
 | ② | Claude Code の個人設定 `~/.claude/CLAUDE.md` に、`device-instructions.md` を読み込む1行を足す | Claude Code を使う PC |
 | ③ | Copilot の個人設定 `~/.copilot/copilot-instructions.md` に、`device-instructions.md` の中身を書き足す | GitHub Copilot を使う PC |
 
-`device-instructions.md` には、文章改善ループと辞書の入口（止まった質問を受けたら `writing-loop/README.md` に従う、説明を書く前に辞書を引く、など）が書いてある。Skill の本文は依頼が説明文に合ったときにしか読まれないが、個人設定は毎回読まれるので、ここに書いたことは毎回届く。②と③のどちらも、既存の個人設定は上書きせず、書き足すだけにしている。2回実行しても重ならない。
+`device-instructions.md` には、hook が動かない環境のための1行だけが書いてある。入口の文が入っていなければ、research-explainer-style の Skill から入口の文（`core/ENTRY.md`）を開く、という1行である。辞書・教訓の引き方と、止まった質問への答え方は `core/` にあり、hook が入れる入口の文から届く。サブエージェントは、この1行の対象から外している。サブエージェントには入口の文が届かず、要る知識は段のファイルを開いたときに hook から受け取るためである。②と③のどちらも、既存の個人設定は上書きせず、書き足すだけにしている。2回実行しても重ならない。
 
 Linux / macOS:
 
