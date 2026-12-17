@@ -157,7 +157,7 @@ if (-not ((Test-Path $f) -and (Select-String -Path $f -SimpleMatch 'dev-manageme
 
 ### 更新を各 PC に届ける
 
-dev-management と dev-management-private は、自分の PC で編集して GitHub に push し、ほかの PC は GitHub から取り込む。Claude Code が使うプラグインは、上の「claude.ai・Claude Desktop・Cowork」の「更新するとき」の手順（デスクトップアプリで更新し、`/reload-plugins`）で入れる。それとは別に、次の3つは取り込む操作をしないと古いまま残る。
+dev-management と dev-management-private は、自分の PC で編集して GitHub に push し、ほかの PC は GitHub から取り込む。Claude Code が使うプラグインは、上の「claude.ai・Claude Desktop・Cowork」の「更新するとき」の手順（claude.ai のマーケットプレイスの画面で更新を押し、Claude Code を起動し直す）で入れる。それとは別に、次の3つは取り込む操作をしないと古いまま残る。
 
 - dev-management の clone（編集元。Copilot・Codex はリンク経由でここを読む）
 - `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
