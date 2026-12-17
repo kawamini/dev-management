@@ -168,6 +168,14 @@ def between(flow, start, goal):
     return None
 
 
+def gap(flow, start, goal):
+    """段start から段goal へ進むときに、間に通る段の数。同じ段なら 0、道が無ければ大きな数"""
+    if start == goal:
+        return 0
+    mid = between(flow, start, goal)
+    return 999 if mid is None else len(mid)
+
+
 def check_order(flow, done, prev):
     """印の段が、流れの表の「出口 → 次」のとおりにつながっているか。prev は前の応答の印（無ければ None）"""
     names = lambda ns: "・".join(f"段{m}（{flow.names[m]}）" for m in ns)
@@ -176,11 +184,13 @@ def check_order(flow, done, prev):
         last = max(prev[1])
         pairs = [(last, steps[0])] if steps[0] != last else []
     else:
-        last, first = None, min(flow.names)
-        pairs = []
-        if steps[0] != first:
+        last, pairs = None, []
+        # 始めてよい段のうち、印の最初の段へ、間の段がいちばん少なく進めるもの
+        first = min(sorted(flow.starts), key=lambda s: gap(flow, s, steps[0]))
+        if steps[0] not in flow.starts:
             mid = between(flow, first, steps[0])
-            problems.append((f"流れは段{first} から始まるのに、印が段{steps[0]} から始まっている。"
+            where = "・".join(f"段{m}" for m in sorted(flow.starts))
+            problems.append((f"流れは{where} から始まるのに、印が段{steps[0]} から始まっている。"
                              f"{names([first] + (mid or []))} を行っていないなら行う。行ったのに書き漏らしたなら、印に書く",
                              {first, *(mid or [])}))
     pairs += list(zip(steps, steps[1:]))

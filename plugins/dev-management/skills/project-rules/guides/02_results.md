@@ -1,6 +1,6 @@
 # 解説レポート（02_results）の作り方
 
-`report/02_results.md`（解説レポート）を書くときに読む。ひな形は `templates/node/report/02_results.md` で、このファイルは、ひな形の各節に何をどう書くかの理由と細部を定める。スライド（全体の解説の `03_slides.html` と、解説スライド）は slide-ops の Skill で作る。
+`report/02_results.md`（解説レポート）を書くときに読む。ひな形は `templates/node/report/02_results.md` で、このファイルは、ひな形の各節に何をどう書くかの理由と細部を定める。スライド（全体の解説の `03_slides.html` と、解説スライド）は、プラグインの流れ「スライドを作る」（`core/flows/make-slide.md`）で作る。
 
 ## 1. 役割
 

@@ -19,7 +19,7 @@
    |---|---|
    | 意味の問題 | 事例集（`writing-loop/records/`）に1件。あわせて教訓に当てはめる |
    | 表現の問題 | 表現の辞書（`writing-loop/expressions.md`）に1行 |
-   | スライドの見せ方への指摘 | slide-ops の `FEEDBACK.md` の記録 |
+   | スライドの見せ方への指摘 | `slide/FEEDBACK.md` の記録（書き方は `knowledge/slide-upkeep.md`） |
    | 知らない語の解説 | 概念の辞書（`dictionary/`）に1語1ファイル |
 
 3. 候補ごとに、似たものが既にないか探す

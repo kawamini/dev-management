@@ -13,13 +13,12 @@ dev-management/
 └── plugins/dev-management/             プラグイン本体
     ├── .claude-plugin/plugin.json      プラグインの名前・版・説明
     ├── hooks/                          発言のたび・段のファイルを開いた後・応答を終えるときに動く hook（Claude Code と GitHub Copilot）
-    ├── core/                           入口・流れ・段・知識のファイル。解説の書き方と、止まった質問への答え方はここにある（core/README.md）
+    ├── core/                           入口・流れ・段・知識のファイル。解説の書き方、止まった質問への答え方、スライドの作り方はここにある（core/README.md）
     ├── skills/
     │   ├── project-rules/              管理ルール（Git、trials/ のノード、INDEX、複数プロジェクト）
     │   │   └── templates/              新しいプロジェクトとノードのひな形
     │   ├── research-explainer-style/   入口（hook が動かない環境で、core/ の入口に案内する）
-    │   ├── research-structure/         解説の書き方（構成。既定は1ファイル）
-    │   └── slide-ops/                  図を使った解説スライドを、作るエージェントに作らせ、確かめ、指摘で直す運用
+    │   └── research-structure/         解説の書き方（構成。既定は1ファイル）
     └── agents/implementer.md           Claude Code 用の実装担当サブエージェント
 ```
 

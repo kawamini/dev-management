@@ -14,11 +14,13 @@ class Flow:
     - exits：段の番号 → 出口の欄の文（「`合意した` → 6。…」）
     - needs：段の番号 → 前提の段（その段が使うものを出す段）の番号の集合。表の「前提の段」の欄
     - responses：応答の区切りの表の「含む段」。応答ごとの段の番号の集合
+    - starts：流れを始めてよい段の番号の集合。「**始まる段**：」の行に書いた番号。行が無ければ、いちばん小さい番号の段だけ
     """
 
     def __init__(self, name, file):
         self.name, self.file = name, file
         self.steps, self.files, self.names, self.exits, self.needs, self.responses = {}, {}, {}, {}, {}, []
+        self.starts = set()
 
 
 def _numbers(cell):
@@ -40,7 +42,10 @@ def load_flows():
         flow, cols = Flow(m.group(1).strip(), f), None
         for ln in lines:
             cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            if cells and cells[0] == "順":
+            start = re.match(r"\*\*始まる段\*\*[：:](.+)", ln.strip())
+            if start:
+                flow.starts = _numbers(start.group(1))
+            elif cells and cells[0] == "順":
                 cols = {c: i for i, c in enumerate(cells)}
             elif cols and len(cells) >= len(cols) and cells[0].isdigit():
                 n = int(cells[0])
@@ -52,6 +57,7 @@ def load_flows():
                 flow.needs[n] = _numbers(cells[cols["前提の段"]]) if "前提の段" in cols else set()
             elif len(cells) >= 3 and re.fullmatch(r"\d+つ目", cells[0]):
                 flow.responses.append(_numbers(cells[1]))
+        flow.starts = (flow.starts & set(flow.names)) or ({min(flow.names)} if flow.names else set())
         flows[flow.name] = flow
     return flows
 
