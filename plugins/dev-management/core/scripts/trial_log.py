@@ -19,6 +19,19 @@
     判定（pass：問題なし／block：止めた／limit：問題があったが止める上限で通した）と、それまでに止めた回数
   - error：hook の中で起きたエラー（hook はエラーでもエージェントを止めないので、ここにしか残らない）
 
+entry と check の行（サブエージェントの中の行を除く。Claude Code だけ）には、さらにトークン数を足す。
+  - tokens：同じ会話の前の entry か check の行から、この行までに使ったトークン数。main はメインエージェントの、
+    モデルごとの呼び出しの回数（calls）と4種類のトークン数（input：キャッシュを使わなかった入力、cache_write：
+    キャッシュに書き込んだ入力、cache_read：キャッシュから読んだ入力、output：出力。思考の分を含む）。subagents は
+    サブエージェント1体ごとの番号・種類・説明と、同じ形のモデルごとの数。1トークンあたりの料金が種類ごとに違うので、
+    1つの合計にはまとめない。前の行に読んだ位置が無い（ログを始めた直後など）ときは null
+  - marks：会話の記録の各ファイルを、何バイト目まで数えたか（と、最後に数えた呼び出しの番号）。次の行はここから数える。
+    時刻で区切らないのは、Claude Code が Stop の hook の後に最後の行を書くことがあり、時刻で区切るとそれを落とすため
+  数えるもとは、Claude Code の会話の記録（transcript_path）のエージェントの行の message.usage と、同じ名前のフォルダの
+  subagents/agent-*.jsonl（種類と説明は同じ名前の .meta.json）。1回の呼び出しは複数の行に分かれ、どの行にも同じ使用量が
+  書かれるので、呼び出しの番号（message.id）ごとに1回だけ数える。Agent ツールの結果の totalTokens は最後の1回の呼び出しの
+  入力と出力の和で、サブエージェント全体の消費ではないので使わない。
+
 ログを書けなくても、hook の働きは変えない（ここで起きたエラーはすべて捨てる）。
 """
 import datetime
@@ -80,6 +93,104 @@ def kind_of(text):
     return "other"
 
 
+TOKEN_KEYS = (("input", "input_tokens"), ("cache_write", "cache_creation_input_tokens"),
+              ("cache_read", "cache_read_input_tokens"), ("output", "output_tokens"))
+
+
+def _transcript_files(transcript):
+    """会話の記録のファイル。メインは "main"、サブエージェントは agent-<番号> の名前で返す"""
+    main = pathlib.Path(transcript)
+    files = {"main": main}
+    for p in sorted((main.with_suffix("") / "subagents").glob("agent-*.jsonl")):
+        files[p.stem] = p
+    return files
+
+
+def _end_of_lines(path):
+    """書き終わった最後の行の直後の位置（バイト）。書きかけの行は、次に数える"""
+    with open(path, "rb") as f:
+        pos = f.seek(0, 2)
+        while pos > 0:
+            step = min(65536, pos)
+            pos -= step
+            f.seek(pos)
+            i = f.read(step).rfind(b"\n")
+            if i >= 0:
+                return pos + i + 1
+    return 0
+
+
+def _meta(path):
+    try:
+        m = json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8"))
+        return {"agent_type": m.get("agentType"), "description": m.get("description")}
+    except Exception:
+        return {}
+
+
+def usage_since(transcript, prev):
+    """prev（前の行の marks）の位置から今までのトークン数と、新しい marks。prev が無ければ、数えずに位置だけ返す"""
+    tokens = {"main": {}, "subagents": []} if prev is not None else None
+    marks = {}
+    for name, path in _transcript_files(transcript).items():
+        end = _end_of_lines(path)
+        start, skip = (prev or {}).get(name) or [0, None]
+        if prev is None:
+            marks[name] = [end, None]
+            continue
+        if start > end:  # ファイルが書き直された
+            start, skip = 0, None
+        with open(path, "rb") as f:
+            f.seek(start)
+            blob = f.read(end - start)
+        seen, last, models = {skip}, skip, {}
+        for ln in blob.splitlines():
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            m = r.get("message") if r.get("type") == "assistant" else None
+            if not isinstance(m, dict) or not m.get("id") or not isinstance(m.get("usage"), dict):
+                continue
+            last = m["id"]
+            if m["id"] in seen:
+                continue
+            seen.add(m["id"])
+            u = m["usage"]
+            nums = {k: int(u.get(src) or 0) for k, src in TOKEN_KEYS}
+            if not any(nums.values()):
+                continue  # エラーの通知など、API を呼んでいない行
+            acc = models.setdefault(m.get("model") or "?", {"calls": 0, **{k: 0 for k, _ in TOKEN_KEYS}})
+            acc["calls"] += 1
+            for k, v in nums.items():
+                acc[k] += v
+        marks[name] = [end, last]
+        if not models:
+            continue
+        if name == "main":
+            tokens["main"] = models
+        else:
+            tokens["subagents"].append({"agent_id": name[len("agent-"):], **_meta(path), "models": models})
+    return tokens, marks
+
+
+def _last_marks(session):
+    """同じ会話で最後に書いた行の marks（直近2日のファイルから探す）。無ければ None"""
+    if not session:
+        return None
+    for path in sorted(folder().glob("*.jsonl"))[-2:][::-1]:
+        for ln in reversed(path.read_text(encoding="utf-8").splitlines()):
+            if session not in ln or '"marks"' not in ln:
+                continue
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if r.get("session") == session and not r.get("agent_id") and r.get("marks") is not None:
+                return r["marks"]
+    return None
+
+
 def write(event, data, **fields):
     """1行を書き足す。data は hook の入力の JSON（無ければ {}）"""
     if not enabled():
@@ -101,6 +212,12 @@ def write(event, data, **fields):
             "input_keys": sorted(data.keys()),  # 道具ごとの入力の形の違いを、後から確かめるため
         }
         row.update(fields)
+        if event in ("entry", "check") and not row["agent_id"] and row["tool"] == "claude-code" and row["transcript"]:
+            try:
+                prev = _last_marks(row["session"])
+                row["tokens"], row["marks"] = usage_since(row["transcript"], prev)
+            except Exception:
+                row["tokens_error"] = traceback.format_exc()
         path = folder() / f"{now:%Y-%m-%d}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:

@@ -7,7 +7,7 @@
 出すもの（Markdown。標準出力）:
   - 集計：機械で数えられるもの（止めた回数と理由ごとの内訳、止めた後に通った割合、ノウハウが入りきらなかった回数、
     hook のエラー、工程1 を続けてやり直した回数など）
-  - 会話ごとの表：発言ごとに、開いた工程、工程表の印、応答の確かめの結果を並べる。「判定」「原因」の列は空けてある。
+  - 会話ごとの表：発言ごとに、開いた工程、工程表の印、応答の確かめの結果、使ったトークン数を並べる。「判定」「原因」の列は空けてある。
     振り分けや止め方が正しかったかは人にしか決められないので、エージェントが案を書き、ユーザーが確かめて埋める
   - --full を付けると、表の後に、発言と最後の応答の全文を並べる
 """
@@ -43,6 +43,9 @@ def turns_of(rows):
     sessions = collections.OrderedDict()
     for r in rows:
         ts = sessions.setdefault(r.get("session") or "?", [])
+        if r["event"] == "entry" and ts and r.get("tokens"):
+            # 発言の行のトークン数は、前の応答の後から発言までの分（バックグラウンドのサブエージェントなど）。前の発言に入れる
+            ts[-1].setdefault("carry", []).append(r)
         if r["event"] == "entry" or not ts:
             ts.append({"entry": None, "knowledge": [], "check": [], "error": []})
         if r["event"] == "entry":
@@ -65,6 +68,104 @@ def one_line(s, n=60):
 
 def cell(s):
     return str(s).replace("|", "\\|")
+
+
+def zero():
+    return {"calls": 0, "input": 0, "cache_write": 0, "cache_read": 0, "output": 0}
+
+
+def add(acc, v):
+    for k in acc:
+        acc[k] += int(v.get(k) or 0)
+    return acc
+
+
+def total(models):
+    """モデルごとの数を、モデルをまたいで足す"""
+    acc = zero()
+    for v in models.values():
+        add(acc, v)
+    return acc
+
+
+def turn_tokens(t):
+    """発言1回分のトークン数 (メインのモデルごとの数, サブエージェントの番号ごとの {種類, 説明, モデルごとの数}, 数えられたか)。
+    check の行（止めて直させた後の行も）と、次の発言の行に入った分を足す"""
+    main, subs = {}, {}
+    rows = [r for r in t["check"] if not r.get("agent_id")] + t.get("carry", [])
+    counted = bool(t["check"]) and all(r.get("tokens") is not None for r in rows)
+    for r in rows:
+        tk = r.get("tokens") or {}
+        for model, v in (tk.get("main") or {}).items():
+            add(main.setdefault(model, zero()), v)
+        for a in tk.get("subagents") or []:
+            s = subs.setdefault(a.get("agent_id"), {"agent_type": a.get("agent_type"), "description": a.get("description"), "models": {}})
+            for model, v in (a.get("models") or {}).items():
+                add(s["models"].setdefault(model, zero()), v)
+    return main, subs, counted
+
+
+def kilo(n):
+    if n >= 1000000:
+        return f"{n / 1000000:.1f}M"
+    return f"{n / 1000:.1f}k" if n < 100000 else f"{n / 1000:.0f}k"
+
+
+def fmt_tok(acc, detail=False):
+    """入力の合計/出力。detail なら、入力の内訳と呼び出しの回数も書く"""
+    inp = acc["input"] + acc["cache_write"] + acc["cache_read"]
+    if not detail:
+        return f"{kilo(inp)}/{kilo(acc['output'])}" if acc["calls"] else ""
+    return (f"入力 {kilo(inp)}（キャッシュなし {kilo(acc['input'])}、書き込み {kilo(acc['cache_write'])}、"
+            f"読み {kilo(acc['cache_read'])}）、出力 {kilo(acc['output'])}、呼び出し {acc['calls']} 回")
+
+
+def token_summary(sessions):
+    """トークン数の集計の行"""
+    main_all, sub_all, by_model, by_type, by_flow = zero(), zero(), {}, {}, {}
+    counted = missed = 0
+    for turns in sessions.values():
+        for t in turns:
+            if not t["entry"]:
+                continue
+            main, subs, ok = turn_tokens(t)
+            if not ok:
+                missed += 1
+                continue
+            counted += 1
+            m, s = total(main), zero()
+            add(main_all, m)
+            for model, v in main.items():
+                add(by_model.setdefault(model, zero()), v)
+            for a in subs.values():
+                at = total(a["models"])
+                add(s, at)
+                bt = by_type.setdefault(a.get("agent_type") or "?", {"agents": 0, **zero()})
+                bt["agents"] += 1
+                add(bt, at)
+                for model, v in a["models"].items():
+                    add(by_model.setdefault(model, zero()), v)
+            add(sub_all, s)
+            last = t["check"][-1] if t["check"] else {}
+            flow = (last.get("joined") or {}).get("flow") or "工程表なし"
+            f = by_flow.setdefault(flow, {"n": 0, "main": zero(), "sub": zero()})
+            f["n"] += 1
+            add(f["main"], m)
+            add(f["sub"], s)
+    out = [f"- トークン数を数えた発言：{counted}（数えられなかった発言 {missed}。Copilot の発言、発言の後にログを始めた発言、応答を確かめる hook が動かなかった発言）"]
+    if not counted:
+        return out
+    out.append(f"  - メインエージェント：{fmt_tok(main_all, True)}")
+    out.append(f"  - サブエージェント：{fmt_tok(sub_all, True)}")
+    for model, v in sorted(by_model.items()):
+        out.append(f"  - モデル {model}：{fmt_tok(v, True)}")
+    for at, v in sorted(by_type.items()):
+        out.append(f"  - サブエージェントの種類 {at}（{v['agents']} 体）：{fmt_tok(v, True)}")
+    for flow, f in sorted(by_flow.items(), key=lambda x: -x[1]["n"]):
+        n = f["n"]
+        avg = lambda acc: {k: v // n for k, v in acc.items()}
+        out.append(f"  - 発言1回あたりの平均（{flow}、{n} 回）：メイン {fmt_tok(avg(f['main']))}、サブ {fmt_tok(avg(f['sub'])) or '0'}（入力の合計/出力）")
+    return out
 
 
 def summary(sessions):
@@ -124,6 +225,7 @@ def summary(sessions):
     out.append(f"- ノウハウを渡した回数：{c['knowledge']}（サブエージェントの中 {c['knowledge_subagent']}）。入りきらないファイルがあった回：{c['knowledge_omitted']}。"
                f"次の工程の案内を付けた回：{c['knowledge_next']}。渡した文の最大の字数：{biggest}")
     out.append("- hook のエラー：" + ("、".join(f"{k} {n}" for k, n in errors.items()) if errors else "なし"))
+    out += token_summary(sessions)
     return out
 
 
@@ -131,7 +233,9 @@ def table(sid, turns, full):
     first = next((r for t in turns for r in ([t["entry"]] if t["entry"] else []) + t["check"] + t["knowledge"]), {})
     out = ["", f"### 会話 {sid}", "",
            f"作業フォルダ：`{first.get('cwd')}`。道具：{first.get('tool')}。版：{first.get('version')}。会話の記録：`{first.get('transcript')}`", "",
-           "| # | 時刻 | 発言 | 開いた工程 | 工程表の印 | 応答の確かめ | 判定 | 原因 |", "|---|---|---|---|---|---|---|---|"]
+           "トークンの列は、入力の合計（キャッシュの書き込みと読みを含む）/出力。サブは、その発言の間に動いたサブエージェントの合計", "",
+           "| # | 時刻 | 発言 | 開いた工程 | 工程表の印 | 応答の確かめ | トークン（メイン） | トークン（サブ） | 判定 | 原因 |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
     for i, t in enumerate(turns, 1):
         e = t["entry"] or {}
         time = (e.get("time") or (t["check"] or t["knowledge"] or [{}])[0].get("time") or "")[11:19]
@@ -148,8 +252,16 @@ def table(sid, turns, full):
             for r in t["check"])
         if t["error"]:
             checks += "、エラー " + ",".join(str(r.get("where")) for r in t["error"])
+        main, subs, ok = turn_tokens(t)
+        tok_main = fmt_tok(total(main)) if ok else "—"
+        if not ok:
+            tok_sub = "—"
+        elif subs:
+            tok_sub = f"{fmt_tok(total({k: total(a['models']) for k, a in subs.items()}))}（{len(subs)} 体）"
+        else:
+            tok_sub = ""
         out.append(f"| {i} | {time} | {cell(one_line(e.get('prompt')))} | {cell('、'.join(steps))} | "
-                   f"{cell(fmt_mark(last.get('joined')))} | {cell(checks)} |  |  |")
+                   f"{cell(fmt_mark(last.get('joined')))} | {cell(checks)} | {tok_main} | {tok_sub} |  |  |")
     if full:
         for i, t in enumerate(turns, 1):
             e = t["entry"] or {}
@@ -159,6 +271,14 @@ def table(sid, turns, full):
             for r in t["check"]:
                 for p in r.get("problems") or []:
                     out.append(f"- {r.get('decision')}：{p['text']}")
+            main, subs, ok = turn_tokens(t)
+            if ok:
+                out += ["", "トークン数："]
+                for model, v in main.items():
+                    out.append(f"- メイン（{model}）：{fmt_tok(v, True)}")
+                for aid, a in subs.items():
+                    for model, v in a["models"].items():
+                        out.append(f"- サブ {a.get('agent_type')}「{a.get('description')}」（{model}、{aid}）：{fmt_tok(v, True)}")
     return out
 
 
