@@ -5,11 +5,12 @@
 ```text
 core/
 ├── ENTRY.md                      # 依頼の判定。発言のたびに入る
-├── scripts/                      # hook から動かすスクリプト
+├── scripts/                      # hook から動かすスクリプトと、フロー図を作るスクリプト
 │   ├── parts.py                  # 工程表・工程・ノウハウのファイルの読み取り（2つのスクリプトが使う）
 │   ├── harness.py                # Claude Code と Copilot で違う、hook の入出力と会話の記録の形の吸収
 │   ├── give_entry.py             # 発言のたびに、依頼の判定（ENTRY.md）を渡す（hooks/entry.sh から）
 │   ├── give_knowledge.py         # 工程のファイルを開いた直後に、その工程のノウハウの中身を渡す。点検する工程には、その応答で前に開いた工程のノウハウの点検の項目を渡す
+│   ├── make_flow.py              # hook からではなく、ユーザーが図を見たいと言ったときに動かす：幹と枝の記録から、フロー図の HTML を作る
 │   ├── check_response.py         # 工程表の中の応答が、工程のとおりにできているか（工程表の印と応答の区切り・出口のつながり・工程の行った跡・工程とノウハウのファイルを読んだか）。止めるときは、前提の工程からやり直す工程を伝える。hook の無い環境では、エージェントが応答を終える前に --text で動かす
 │   ├── trial_log.py              # 試用の間だけ：3つの hook が動いた様子をログに残す（正式運用では消す。リポジトリの README の「試用のログ」）
 │   └── trial_report.py           # 試用の間だけ：ログを、発言ごとの表と数の集計にする
@@ -39,6 +40,7 @@ core/
 │   ├── review-goal.md            # 目的の見直しを尋ねる
 │   ├── new-project.md            # プロジェクトを作る（工程表の外）
 │   ├── revoke.md                 # 記録を取り消す（工程表の外）
+│   ├── track-conversation.md     # 幹と枝を記録する（工程表の外。依頼の判定の問い4 から）
 │   ├── multi-project.md          # 複数のプロジェクトを扱う（工程表の外）
 │   ├── write/                    # 「書く」の系統
 │   │   ├── FAMILY.md             # 系統の共通の部分
@@ -48,6 +50,8 @@ core/
 │   │   ├── plan.md               # 種類：計画（試行の 01_plan。書き手が行う）
 │   │   ├── report.md             # 種類：レポート（試行の 02_results）
 │   │   ├── retrospect.md         # 種類：会話の振り返り
+│   │   ├── branch-doc.md         # 種類：枝の最後の文書
+│   │   ├── report-parts.md       # 種類：報告資料（幹と枝の記録から書き足す）
 │   │   └── slide.md              # 種類：スライド（作るエージェントが行う）
 │   ├── check.md                  # 点検する
 │   ├── propose-fix.md            # 直し方を提案する
@@ -69,6 +73,8 @@ core/
 │   ├── doc-layout.md             # 文書の構成（主に論文解説。構成を決める工程が読む）
 │   ├── summary.md                # 全体像（書く／全体像）
 │   ├── retrospect.md             # 会話の振り返り（書く／会話の振り返り）
+│   ├── conversation.md           # 幹と枝の記録（幹と枝を記録する）
+│   ├── discussion-docs.md        # 枝の最後の文書と報告資料（書く／枝の最後の文書・報告資料）
 │   ├── paper-design.md           # 論文解説の設計書（設計書を作る）
 │   ├── paper-review.md           # 論文解説の確かめ方（確かめる／論文解説）
 │   ├── slide-writing.md          # スライドの文と図（書く／スライド）
@@ -84,7 +90,7 @@ core/
 │   ├── trial-plan.md             # 試行の計画と指示書（01_plan、instructions.md）
 │   ├── report.md                 # 解説レポート（02_results）
 │   └── project-setup.md          # プロジェクトの作り方とつなぎ方、非公開リポジトリ
-├── templates/                    # 試行のひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、decision.md）
+├── templates/                    # ひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、discuss：幹と枝の記録、decision.md）
 └── slide/                        # スライドの資料と道具（形の骨組みと例、図の種類ごとの規則、部品、check.py・shoot.py）。中身は slide/README.md
 ```
 
