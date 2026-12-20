@@ -18,7 +18,7 @@ from _gecko import Browser
 
 # 使ってよい class（../PARTS.md の部品）。KaTeX が作る要素の中は見ない
 ALLOWED = """slide active nophrase band foot pg body3 lay-lr even lay-tb panel quiet phead ptag h def sub pair wide stack
-svgfig fig-main fig-sub fig-flow chain rows lb eqrow eq card vs ar vflow keybox note sum3 k1 k2 sk key mark txt from-2 from-3 from-4 from-5 from-6 from-7 from-8 from-9""".split()
+svgfig fig-main fig-sub fig-flow chain rows lb eqrow eq card vs ar vflow keybox mine note sum3 k1 k2 sk key mark txt from-2 from-3 from-4 from-5 from-6 from-7 from-8 from-9""".split()
 
 CHECK_JS = r"""
 const k = arguments[0], ALLOWED = new Set(arguments[1]);

@@ -38,10 +38,11 @@ html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink)
 .body3.lay-tb { grid-template-rows: auto 1fr; }     /* 上と下に区画（2ページ目：例と違い、3ページ目：使われる場所とまとめ） */
 
 /* ---- 区画 ---- */
-.panel { background: #fbfbf9; border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px 16px;
+/* 区画は枠と地の色で囲まない。どの区画にも同じ囲みをかけると、何も強調しないため。切れ目は余白と区画の頭で示す */
+.panel { background: transparent; border: none; padding: 4px 4px 0;
   display: flex; flex-direction: column; gap: 12px; min-height: 0; min-width: 0; }
-/* 前提とまとめ：本題の外の区画。地の色を変えて分ける */
-.panel.quiet { background: #e8ebed; border-color: transparent; }
+/* 前提とまとめ：本題の外の区画。名札の色だけを変えて分ける */
+.panel.quiet { background: transparent; }
 /* 区画の頭：名札（前提・定義・例など）と、その区画で言うこと */
 .phead { display: flex; align-items: baseline; gap: 12px; }
 .ptag { flex: none; font-size: 16px; font-weight: 700; color: #fff; background: var(--base); border-radius: 4px; padding: 3px 10px; letter-spacing: .05em; position: relative; top: -3px; }
@@ -89,7 +90,11 @@ html, body { margin: 0; height: 100%; background: var(--page); color: var(--ink)
 .vflow .card h4 { margin: 0; font-size: 22px; }
 .vflow .ar { font-size: 20px; line-height: 1; }
 /* その区画の言い切る文と別のことを、1文で言う箱（1区画に1つまで） */
-.keybox { border-left: 6px solid var(--base); background: #e8ecef; padding: 10px 16px; font-size: 22px; line-height: 1.55; border-radius: 0 6px 6px 0; }
+/* 強調：そのページで持ち帰ってほしい文。ページの中でここだけ地の色を付ける */
+.keybox { border-left: 8px solid var(--base); background: #ffffff; box-shadow: 0 1px 6px rgba(43,48,56,.16); padding: 12px 18px; font-size: 23px; font-weight: 700; line-height: 1.55; border-radius: 0 8px 8px 0; }
+/* 書き手の場面に限った中身（書き手の環境、経緯）。本筋と見分けられるように、点線で区切り、名札を付ける */
+.mine { border-top: 2px dashed #a9b0b7; padding-top: 8px; display: flex; gap: 12px; align-items: baseline; font-size: 19px; line-height: 1.5; color: var(--ink); }
+.mine .lb { flex: none; font-size: 16px; font-weight: 700; color: #fff; background: #6b7682; border-radius: 4px; padding: 2px 8px; }
 /* 注：図の記号の意味、値の出どころ */
 .note { font-size: 18px; color: var(--sub); line-height: 1.5; }
 /* まとめを横に3つ並べる */
