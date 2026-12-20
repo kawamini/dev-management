@@ -305,9 +305,11 @@ def check_hook(data, flows, info=None):
     info.update(response=text, part=len(parts), mark=trial_log.mark(mark), joined=trial_log.mark(joined),
                 prev=trial_log.mark(prev), reads=reads, writes=writes, creates=creates, opened_core=sorted(done))
 
-    # 工程表に入った、または工程表の途中なのに、印が無い
+    # 工程表に入った、または工程表の途中なのに、印が無い。
+    # 工程表のファイルを開いても、同じ応答でそのファイルを書き換えていれば、工程表を直す作業で、工程表に入ったのではない
     if mark is None:
-        entered = any("/core/flows/" in p.replace("\\", "/") for p in reads)
+        edited = {w.replace("\\", "/") for w in writes + creates}
+        entered = any("/core/flows/" in p.replace("\\", "/") and p.replace("\\", "/") not in edited for p in reads)
         ongoing = prev is not None and prev[0] in flows and not prev[2]
         if entered or ongoing:
             return [("工程表の中の応答なのに、最後の行に工程表の印（［工程表：…｜工程：…］）が無い。工程表のファイルの「工程表の印」の形で付ける", set())]
@@ -378,7 +380,8 @@ def main():
                         last_message_given=bool(data.get("last_assistant_message")), **info)
         if problems and n < MAX_BLOCKS:
             reason = ("工程表の点検で、次の問題が見つかった。直してから応答を終える。直した後の印には、止められた後に行った工程の番号を書く"
-                      "（工程表のファイルの「工程表の印」）。"
+                      "（工程表のファイルの「工程表の印」）。直した後の応答は、ユーザーの発言への返答として書く"
+                      "（knowledge/doc-structure.md の「書かないもの」）。"
                       + ("止めるのはこれが最後なので、直した後は確かめない。" if n + 1 == MAX_BLOCKS else "")
                       + "\n" + "\n".join(f"- {p}" for p, _ in problems))
             print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
