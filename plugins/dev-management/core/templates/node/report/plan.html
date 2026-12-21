@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!--
+試行の入口となる計画の HTML のひな形（dev-management のノウハウ `core/knowledge/plan-page.md`）。
+trials/<ID>/report/plan.html にそのまま写し、書き換えない。画面に出す中身は、同じフォルダの plan-data.js に書く。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>計画</title>
+<style>
+:root {
+  --page: #cfd1d0; --bg: #f1f1ee; --ink: #2b3038; --sub: #626a74;
+  --base: #3e5468; --band: #e0e4e8; --card: #fafaf8; --line: #d3d7dc;
+  --c1: #d55e00; --c2: #0072b2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif; }
+.wrap { max-width: 1180px; margin: 24px auto; background: var(--bg); box-shadow: 0 2px 14px rgba(0,0,0,.18); }
+
+/* 1. 試行の見出し */
+.head { background: var(--band); border-bottom: 3px solid var(--base); padding: 18px 32px 16px; }
+.head .id { font-size: 13px; color: var(--sub); }
+.head h1 { margin: 2px 0 10px; font-size: 24px; color: var(--base); }
+.rows { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 15px; line-height: 1.6; }
+.rows .lb { font-weight: 700; color: var(--base); white-space: nowrap; }
+
+/* 2. 今の帯 */
+.now { margin: 16px 32px 0; padding: 12px 16px; border-left: 6px solid var(--c2); background: #e6eef5; font-size: 15px; line-height: 1.6; }
+.now.paused { border-left-color: var(--c1); background: #f8e9dd; }
+.now .tag { font-weight: 700; margin-right: 8px; }
+.now .topic { margin-top: 4px; }
+.now.abandoned { border-left-color: #8a8f96; background: #e9eaeb; }
+.now.finished { border-left-color: #3d6b3d; background: #dfe7df; }
+.badge { display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 10px; margin-left: 10px; vertical-align: middle; color: #fff; }
+.badge.abandoned { background: #8a8f96; }
+.badge.finished { background: #3d6b3d; }
+
+/* 3 と 4 を左右に */
+.main { display: grid; grid-template-columns: 7fr 3fr; gap: 24px; padding: 16px 32px 28px; }
+h2 { font-size: 16px; color: var(--base); margin: 4px 0 10px; }
+
+/* 3. ステップの一覧 */
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 6px; margin-bottom: 10px; }
+.step > summary { list-style: none; cursor: pointer; padding: 10px 14px; display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 12px; align-items: center; }
+.step > summary::-webkit-details-marker { display: none; }
+.no { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; background: var(--base); grid-row: span 2; }
+.name { font-weight: 700; font-size: 16px; }
+.state { font-size: 12px; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.goal1 { grid-column: 2 / 4; font-size: 13px; color: var(--sub); }
+.step.done { opacity: .78; }
+.step.done .state { background: #dfe7df; color: #3d6b3d; }
+.step.doing { border: 2px solid var(--c2); }
+.step.doing .no { background: var(--c2); }
+.step.doing .state { background: #e6eef5; color: var(--c2); }
+.step.doing.paused { border-color: var(--c1); }
+.step.doing.paused .no { background: var(--c1); }
+.step.doing.paused .state { background: #f8e9dd; color: var(--c1); }
+.step.doing.halted { border-color: #8a8f96; }
+.step.doing.halted .no { background: #8a8f96; }
+.step.doing.halted .state { background: #e9eaeb; color: #5f646a; }
+.step.todo .no { background: #a9b0b8; }
+.step.todo .name { color: var(--sub); }
+.step.todo .state { background: #ebedef; color: var(--sub); }
+.changed { font-size: 12px; color: var(--sub); margin-left: 6px; font-weight: 400; }
+.body { padding: 4px 14px 14px 60px; font-size: 14px; line-height: 1.65; border-top: 1px dashed var(--line); }
+.body .rows { font-size: 14px; margin-top: 8px; }
+.body ul { margin: 0; padding-left: 18px; }
+.links a { color: var(--c2); margin-right: 14px; }
+.links .none { color: #9aa0a6; margin-right: 14px; }
+.hist { margin-top: 10px; }
+.hist > summary { cursor: pointer; font-size: 13px; color: var(--sub); }
+.hist table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+.hist th, .hist td { text-align: left; border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: top; }
+.hist th { color: var(--base); }
+
+/* 4. メモ */
+.memo { list-style: none; margin: 0; padding: 0; }
+.memo li { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; line-height: 1.6; }
+.memo li .from { display: block; font-size: 12px; color: var(--sub); }
+.memo li.done { opacity: .6; }
+.memo li.done .txt { text-decoration: line-through; }
+.foot { font-size: 12px; color: var(--sub); padding: 0 32px 16px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="plan-data.js"></script>
+<script>
+const P = window.PLAN;
+document.title = `${P.trial} 計画`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stateLabel = s => ({done: "実施済み", doing: "実施中", todo: "未実施"}[s] || s);
+const paused = P.status === "paused";
+const abandoned = P.status === "abandoned";
+const finished = P.status === "valid" || P.status === "invalid";
+
+function stepCard(st) {
+  const isNow = st.status === "doing" && !abandoned && !finished;
+  const stop = isNow && paused;
+  const halted = abandoned && st.status === "doing";
+  const cls = ["step", st.status, stop ? "paused" : "", halted ? "halted" : ""].join(" ");
+  const label = stop ? "一時中断" : halted ? "中断" : stateLabel(st.status);
+  const hist = st.history || [];
+  const changed = hist.length ? `<span class="changed">計画を変えた</span>` : "";
+  const decided = (st.decided || []).length ? `<ul>${st.decided.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : "—";
+  const link = (href, text) => href ? `<a href="${esc(href)}">${text}</a>` : `<span class="none">${text}（まだ無い）</span>`;
+  const histBox = hist.length ? `
+    <details class="hist"><summary>変更履歴（${hist.length}件）</summary>
+      <table><tr><th>日付</th><th>変えたこと</th><th>理由</th></tr>
+      ${hist.map(h => `<tr><td>${esc(h.date)}</td><td>${esc(h.change)}</td><td>${esc(h.reason)}</td></tr>`).join("")}
+      </table></details>` : "";
+  return `
+  <details class="${cls}" ${isNow ? "open" : ""}>
+    <summary>
+      <div class="no">${st.no}</div>
+      <div class="name">${esc(st.name)}${changed}</div>
+      <div class="state">${label}</div>
+      <div class="goal1">ゴール：${st.goal ? esc(st.goal) : "（実施するときに決める）"}</div>
+    </summary>
+    <div class="body">
+      <div class="rows">
+        <div class="lb">判定</div><div>${st.judge ? esc(st.judge) : "—"}</div>
+        <div class="lb">決めたこと</div><div>${decided}</div>
+        <div class="lb">結果</div><div>${st.result ? esc(st.result) : "—"}</div>
+        <div class="lb">資料</div><div class="links">${link(st.md, "md")}${link(st.slide, "スライド")}</div>
+      </div>
+      ${histBox}
+    </div>
+  </details>`;
+}
+
+function nowBand() {
+  const find = n => P.steps.find(s => s.no === n);
+  if (abandoned) {
+    const a = P.abandoned || {};
+    const st = find(a.step);
+    return `<div class="now abandoned">
+      <div><span class="tag">中断</span>${esc(a.reason)}</div>
+      ${st ? `<div class="topic">ステップ${st.no}「${esc(st.name)}」で、目的に届かないと分かった</div>` : ""}
+    </div>`;
+  }
+  if (finished) {
+    return `<div class="now finished"><span class="tag">終了</span>最後のステップまで終え、試行を終えた</div>`;
+  }
+  const st = find(P.now && P.now.step);
+  if (!st) return "";
+  return `<div class="now ${paused ? "paused" : ""}">
+    <div><span class="tag">${paused ? "一時中断" : "今"}</span>ステップ${st.no}「${esc(st.name)}」：${esc(P.now.doing)}</div>
+    ${paused ? `<div class="topic">議論していること：${esc(P.now.topic)}</div>` : ""}
+  </div>`;
+}
+
+const badge = abandoned ? `<span class="badge abandoned">中断</span>` : finished ? `<span class="badge finished">終了</span>` : "";
+document.getElementById("app").innerHTML = `
+  <div class="head">
+    <div class="id">${esc(P.trial)}　更新：${esc(P.updated)}</div>
+    <h1>${esc(P.title)}${badge}</h1>
+    <div class="rows">
+      <div class="lb">目的</div><div>${esc(P.purpose)}</div>
+      <div class="lb">目標の状態</div><div>${esc(P.goalState)}</div>
+    </div>
+  </div>
+  ${nowBand()}
+  <div class="main">
+    <div>
+      <h2>ステップ（${P.steps.filter(s => s.status === "done").length} / ${P.steps.length} 済み）</h2>
+      ${P.steps.map(stepCard).join("")}
+    </div>
+    <div>
+      <h2>メモ</h2>
+      <ul class="memo">
+        ${(P.memos || []).map(m => `<li class="${m.done ? "done" : ""}"><span class="txt">${esc(m.text)}</span><span class="from">ステップ${m.from} で出た${m.done ? "・済み" : ""}</span></li>`).join("") || `<li>（まだ無い）</li>`}
+      </ul>
+    </div>
+  </div>
+  <div class="foot">この画面は見るだけのもの。中身は plan-data.js にあり、エージェントが書き換える。</div>`;
+</script>
+</body>
+</html>

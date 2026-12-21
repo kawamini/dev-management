@@ -28,7 +28,7 @@ Git に入れるのは、その試行で何をして何が分かったかが分�
 
 Git に入れないもの：
 
-- `trials/*/outputs/`（ログ、チェックポイント、途中のデータ、`instructions.md`）
+- `trials/*/outputs/`（ログ、チェックポイント、途中のデータ、指示書の `instructions/`）
 - `trials/*/report/media/`（動画など）
 - 学習済み重み（`*.ckpt`、`*.pt`、`*.safetensors`）
 - 複数のノードで共有する大きなデータセット（リポジトリの外に置き、ノードの方法節にパスを書く）

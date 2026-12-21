@@ -25,7 +25,7 @@ slide/
 
 ## スライドの置き場
 
-スライドは、試行の `report/` に置く（ノウハウ `knowledge/trial-report.md`）。質問への解説と決めたことの解説は `10_<内容>.html` 以降、全体の解説は `03_slides.html` である。スライドは、置いた `report/` の `common/`（この `common/` を写したもの）を読み込む。設計書は、同じ `report/` の `.design/` に、スライドと同じ名前の md で置く。
+スライドは、試行の `report/` に置く（ノウハウ `knowledge/trial-report.md`）。質問への解説は `10_<内容>.html` 以降、決めたことの解説（ステップのスライド）は `steps/<番号>_<内容>.html`、全体の解説は `03_slides.html` である。スライドは、置いた `report/` の `common/`（この `common/` を写したもの）を読み込む。設計書は、同じ `report/` の `.design/` に、スライドと同じ名前の md で置く。
 
 ## 見方と点検
 

@@ -19,8 +19,10 @@ core/
 │   ├── make-paper.md             # 解説を作る（論文の解説を新しく書く）
 │   ├── make-slide.md             # スライドを作る
 │   ├── retrospect.md             # 会話を振り返る
-│   ├── start-trial.md            # 試行を始める（目的と方法を合わせ、指示書を書くまで）
-│   └── run-trial.md              # 試行を実行する（実行し、記録し、レポートを書くまで）
+│   ├── start-trial.md            # 試行を始める（目的を決め、01_purpose に残すまで）
+│   ├── plan-trial.md             # 計画を立てる（ステップに分け、計画の HTML を作るまで）
+│   ├── run-step.md               # ステップを実施する（ゴールを決め、md とスライドにし、実行して閉じるまで。計画の見直しも）
+│   └── finish-trial.md           # 試行を終える（記録し、レポートと報告資料を作り、台帳を更新するまで）
 ├── steps/                        # 工程
 │   ├── confirm-intent.md         # 意図を確かめる
 │   ├── choose-answer.md          # 答え方を選ぶ
@@ -29,17 +31,26 @@ core/
 │   ├── slide-outline.md          # 筋を決める（スライドの全体の解説のとき）
 │   ├── slide-design.md           # 設計書を作る（スライド）
 │   ├── read-trials.md            # 前の試行を読む
-│   ├── agree-plan.md             # 目的と方法を合わせる
+│   ├── decide-purpose.md         # 目的を決める
 │   ├── make-node.md              # ノードを作る
-│   ├── write-instructions.md     # 指示書を書く
-│   ├── ask-implementer.md        # 担当を尋ねる
+│   ├── show-progress.md          # これまでを示す（セッションの始めに）
+│   ├── survey.md                 # 調べる（要るときだけ）
+│   ├── split-steps.md            # ステップに分ける
+│   ├── make-plan-page.md         # 計画の HTML を作る
+│   ├── step-goal.md              # ステップのゴールを決める
+│   ├── agree-step.md             # ステップの md を合わせる
+│   ├── write-instructions.md     # 指示書を書く（ステップごと）
+│   ├── ask-implementer.md        # 担当を尋ねる（ステップごと）
 │   ├── commit.md                 # コミットする（工程表の外でも使う）
 │   ├── execute.md                # 実行する
-│   ├── record-result.md          # 結果を記録する
+│   ├── close-step.md             # ステップを閉じる
+│   ├── revise-plan.md            # 計画を見直す（要るときだけ。一時中断・中断も）
+│   ├── record-result.md          # 結果を記録する（試行を終えるとき）
 │   ├── update-index.md           # 入口と台帳を更新する
 │   ├── review-goal.md            # 目的の見直しを尋ねる
 │   ├── new-project.md            # プロジェクトを作る（工程表の外）
 │   ├── revoke.md                 # 記録を取り消す（工程表の外）
+│   ├── migrate-trial.md          # 試行を新しい形に移す（工程表の外。古い形の途中の試行があると、依頼の判定の hook が知らせる）
 │   ├── track-conversation.md     # 幹と枝を記録する（工程表の外。依頼の判定の問い4 から）
 │   ├── multi-project.md          # 複数のプロジェクトを扱う（工程表の外）
 │   ├── write/                    # 「書く」の系統
@@ -47,7 +58,8 @@ core/
 │   │   ├── chat.md               # 種類：チャットの回答
 │   │   ├── paper.md              # 種類：論文解説
 │   │   ├── summary.md            # 種類：全体像（多ファイル解説の 99_summary）
-│   │   ├── plan.md               # 種類：計画（試行の 01_plan。書き手が行う）
+│   │   ├── purpose.md            # 種類：目的（試行の 01_purpose）
+│   │   ├── step.md               # 種類：ステップの md（試行の report/steps/）
 │   │   ├── report.md             # 種類：レポート（試行の 02_results）
 │   │   ├── retrospect.md         # 種類：会話の振り返り
 │   │   ├── branch-doc.md         # 種類：枝の最後の文書
@@ -60,8 +72,7 @@ core/
 │   └── verify/                   # 「確かめる」の系統（サブエージェントが作ったものを）
 │       ├── FAMILY.md             # 系統の共通の部分
 │       ├── slide.md              # 種類：スライド
-│       ├── paper.md              # 種類：論文解説
-│       └── plan.md               # 種類：計画（試行の 01_plan）
+│       └── paper.md              # 種類：論文解説
 ├── knowledge/                    # ノウハウ：工程が書くときに読む規則と、その点検の項目
 │   ├── terms.md                  # 語の規則
 │   ├── doc-structure.md          # 文書の組み立て
@@ -85,9 +96,10 @@ core/
 │   ├── git.md                    # Git（コミットの時機と対象、種別、外のリポジトリ）
 │   ├── trial-node.md             # 試行のノード（定義、本体、つながり、status）
 │   ├── trial-index.md            # 試行の台帳（trials/INDEX.md）
-│   ├── trial-files.md            # 試行のプログラムと出力（code/、outputs/、片付け）
-│   ├── trial-report.md           # 試行の report/（文書の種類、00_summary、図の置き方）
-│   ├── trial-plan.md             # 試行の計画と指示書（01_plan、instructions.md）
+│   ├── trial-files.md            # 試行のプログラムと出力（code/、outputs/、指示書、片付け）
+│   ├── trial-report.md           # 試行の report/（文書の種類、図の置き方）
+│   ├── trial-plan.md             # 試行の目的と計画（4つのフェーズ、ステップ、ゴールと判定、見直し）
+│   ├── plan-page.md              # 計画の HTML（試行の入口。データの項目、書く時機、画面の組み方）
 │   ├── report.md                 # 解説レポート（02_results）
 │   └── project-setup.md          # プロジェクトの作り方とつなぎ方、非公開リポジトリ
 ├── templates/                    # ひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、discuss：幹と枝の記録、decision.md）

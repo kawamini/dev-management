@@ -1,6 +1,6 @@
 ---
 id: T000
-status: running          # running / valid / invalid / abandoned
+status: running          # running / paused / valid / invalid / abandoned（dev-management のノウハウ core/knowledge/trial-node.md の「status と誤り」）
 code_commit:             # 実行前に git rev-parse --short HEAD の値を書く
 config:                  # 例：configs/lora_r32.yaml
 seed:
@@ -22,7 +22,7 @@ created: YYYY-MM-DD
 
 ## 方法
 
-<!-- 何をどう変え、どう測ったか。親ノードの設定・手順を使うならリンクする -->
+<!-- 試行を終えるときに書く。ステップごとに、何をどう変え、どう測ったかを1〜2行で書き、ステップの md（report/steps/）を指す。親ノードの設定・手順を使うならリンクする -->
 
 再現：`code/run.sh`
 

@@ -23,9 +23,11 @@
 作業を始めるときに、次の Skill やファイルを読む。
 
 - 試行を進めるプロジェクト（`trials/` があるプロジェクト）で、新しい探究（実験・検証・環境構築）を始める → 工程表 `flows/start-trial.md` に入る。工程表のファイルと、その最初の工程のファイルを開き、工程のファイルに書いてあるとおりに行う
-- 指示書のあるノードの実行を頼まれた、または会話の外で終わった実行の続きを頼まれた → 工程表 `flows/run-trial.md` に入る。工程表のファイルと、その始まる工程のファイルを開き、工程のファイルに書いてあるとおりに行う
-- コミットする → 工程 `steps/commit.md`。新しいプロジェクトを作る → 工程 `steps/new-project.md`。試行の記録を見直す・取り消す → 工程 `steps/revoke.md`。プロジェクトどうしをつなぐ・休止や終了をする → 工程 `steps/multi-project.md`
-- 解説スライドを作る（止まった質問の答え方がスライドに決まった、試行の実装前の準備が整った、ユーザーが試行の資料を「まとめて」と言った）→ 工程表 `flows/make-slide.md` に入る。工程表のファイルと、その始まる工程のファイルを開き、工程のファイルに書いてあるとおりに行う
+- 目的を決めたノード（`report/01_purpose.md` があり、`report/plan.html` がまだ無い）で、計画を立てると言われた → 工程表 `flows/plan-trial.md` に入る。工程表のファイルと、その最初の工程のファイルを開き、工程のファイルに書いてあるとおりに行う
+- 計画の HTML（`report/plan.html`）があるノードで、次のステップを実施すると言われた、または会話の外で終わったステップの実行の続きを頼まれた → 工程表 `flows/run-step.md` に入る。工程表のファイルと、その始まる工程のファイルを開き、工程のファイルに書いてあるとおりに行う
+- 最後のステップを閉じ、目標の状態に届いたノードで、試行を終えると言われた → 工程表 `flows/finish-trial.md` に入る。工程表のファイルと、その最初の工程のファイルを開き、工程のファイルに書いてあるとおりに行う
+- コミットする → 工程 `steps/commit.md`。新しいプロジェクトを作る → 工程 `steps/new-project.md`。試行の記録を見直す・取り消す → 工程 `steps/revoke.md`。古い形の試行（`report/01_plan.md`・`00_summary.md` を持ち、`report/plan.html` が無い）を新しい形に移す → 工程 `steps/migrate-trial.md`。プロジェクトどうしをつなぐ・休止や終了をする → 工程 `steps/multi-project.md`
+- 解説スライドを作る（止まった質問の答え方がスライドに決まった、ステップの md が固まった、ユーザーが試行の資料を「まとめて」と言った）→ 工程表 `flows/make-slide.md` に入る。工程表のファイルと、その始まる工程のファイルを開き、工程のファイルに書いてあるとおりに行う
 - 論文の解説を新しく作る → 工程表 `flows/make-paper.md` に入る。工程表のファイルと、その最初の工程のファイルを開き、工程のファイルに書いてあるとおりに行う
 - チャットで質問と回答を重ねた後に、その会話を振り返る文書を頼まれた → 工程表 `flows/retrospect.md` に入る。工程表のファイルと、その最初の工程のファイルを開き、工程のファイルに書いてあるとおりに行う
 - プロジェクト固有の作業（論文の閲読ガイドの決まりなど）→ そのプロジェクトの CLAUDE.md・AGENTS.md
@@ -38,8 +40,9 @@
 - 説明を含むチャットの回答 → `steps/write/chat.md`
 - 論文の解説を新しく書く → 工程表 `flows/make-paper.md`（本文は書き手が `steps/write/paper.md` で、全体像は `steps/write/summary.md` で書く）
 - 今ある論文の解説を直す → `steps/write/paper.md`
-- 試行の解説レポート → `steps/write/report.md`（新しく書くときは、工程表 `flows/run-trial.md` の中で書く）
-- 試行の前に決めたこと（`01_plan.md`）→ 工程表 `flows/start-trial.md`（書き手が `steps/write/plan.md` で書く）
+- 試行の解説レポート → `steps/write/report.md`（新しく書くときは、工程表 `flows/finish-trial.md` の中で書く）
+- 試行の目的（`01_purpose.md`）→ 工程表 `flows/start-trial.md`（`steps/write/purpose.md` で書く）
+- ステップの md（`report/steps/<番号>_<内容>.md`）→ 工程表 `flows/run-step.md`（`steps/write/step.md` で書く。今あるステップの md を直すときも `steps/write/step.md`）
 - スライド → 工程表 `flows/make-slide.md`（スライドの文と図は、作るエージェントが `steps/write/slide.md` で書く。主のエージェントが小さく直すときは、自分で `steps/write/slide.md` を読む）
 - 会話の振り返り（チャットで質問と回答を重ねた後に、その会話の中身を、話の筋の順に並べ直して説明する文書）→ 工程表 `flows/retrospect.md`（今ある振り返りを直すときは `steps/write/retrospect.md`）
 - 幹と枝の記録から作る、枝の最後の文書と報告資料 → 工程 `steps/track-conversation.md` の中で書く（`steps/write/branch-doc.md`・`steps/write/report-parts.md`）
