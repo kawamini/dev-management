@@ -114,7 +114,20 @@ def compose_knowledge(step):
                 "工程のファイルのほかに無い。工程のファイルに書いてあるとおりに行う。")
     if rest:
         head += "\n次のファイルは、入りきらないので中身を入れていない。開いて読む：" + "、".join(f"core/{q}" for q in rest)
+    head += release_text([step])
     return head, [f"===== core/{q} =====\n{body}" for q, body in parts], given, rest
+
+
+def release_text(steps):
+    """工程のファイルの表に「出すとき」（書いた文を応答に出す時機）があれば、それを渡す文。無ければ空。
+    道具を呼ぶ合間に書いた文も画面に残るので、書く工程で文を出し、点検の後にもう一度出すと、同じ文が2回表示される。
+    書く工程を開いたときと、点検する工程を開いたときの両方で渡し、出す時機を、文を書く直前と出す直前に思い出させる"""
+    out = []
+    for q in dict.fromkeys(steps):
+        when = cell(q, "出すとき")
+        if when:
+            out.append(f"\n\n書いた文を出すとき（core/{q} の表の「出すとき」）：{when}")
+    return "".join(out)
 
 
 def compose_checks(step, earlier):
@@ -133,13 +146,14 @@ def compose_checks(step, earlier):
     if not items:
         head = (f"工程のファイル core/{step} を開いた。この応答でこれまでに開いた工程のファイル（{done}）が読むノウハウに、"
                 "「点検の項目」の節は無い。書く工程の種類のファイルを開かずに書いたのなら、先にそれを開いて行う。")
-        return head, [], [], []
+        return head + release_text(steps), [], [], []
     parts, _, rest = _fit(items)
     head = (f"工程のファイル core/{step} を開いたので、この応答でこれまでに開いた工程のファイル（{done}）が読むノウハウの"
             "「点検の項目」の節を、次に入れる。工程のファイルの進め方のとおりに、これを順に通す。"
             "書く工程の種類に「点検の範囲」があれば、それに従って絞ってある。")
     if rest:
         head += "\n次のファイルの点検の項目は、入りきらないので入れていない。開いて「点検の項目」の節を読む：" + "、".join(f"core/{q}" for q in rest)
+    head += release_text(steps)
     return head, [f"===== core/{q} の「点検の項目」 =====\n{body}" for q, body in parts], [], rest
 
 
