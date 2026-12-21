@@ -226,10 +226,10 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 工程表・工程・ノウハウと hook の仕組みが思ったとおりに働くかを確かめるため、試用の間は、3つの hook が動いた様子を各 PC の手元にログとして残せる。何が原因で何が起きたか、どれくらいの割合で働いたかを後から分析し、仕組みを直す手がかりにするためである。
 
 - **始める・止める**：ログのフォルダ（既定は `~/.dev-management/trial-log/`。環境変数 `DEV_MANAGEMENT_TRIAL_LOG` で変えられる）に、空のファイル `on` を置いたときだけ記録する。始めるときは `mkdir -p ~/.dev-management/trial-log && touch ~/.dev-management/trial-log/on`、止めるときは `on` を消す。今の状態は `scripts/sync.sh --status` の「試用のログ」に出る
-- **残すもの**：1日1ファイル（`YYYY-MM-DD.jsonl`）に、hook が動くたびに1行を書き足す。発言の全文（依頼の判定の hook）、開いた工程と渡したノウハウの内訳（ノウハウを渡す hook）、応答の全文・工程表の印・見つけた問題・止めたか（応答を確かめる hook）、hook の中で起きたエラー。Claude Code では、発言と応答の行に、前の行からその行までに使ったトークン数も残す（メインエージェントのモデルごとの数と、サブエージェント1体ごとの数。キャッシュを使わなかった入力・キャッシュに書き込んだ入力・キャッシュから読んだ入力・出力の4種類に分ける。会話の記録の `message.usage` から数える）。項目の一覧は `core/scripts/trial_log.py` の冒頭にある
+- **残すもの**：1日1ファイル（`YYYY-MM-DD.jsonl`）に、hook が動くたびに1行を書き足す。発言の全文（依頼の判定の hook）、開いた工程と渡したノウハウの内訳（ノウハウを渡す hook）、応答の全文・工程表の印・見つけた問題・工程「渡す」を開いたか（応答を調べる hook。応答は止めない）、hook の中で起きたエラー。Claude Code では、発言と応答の行に、前の行からその行までに使ったトークン数も残す（メインエージェントのモデルごとの数と、サブエージェント1体ごとの数。キャッシュを使わなかった入力・キャッシュに書き込んだ入力・キャッシュから読んだ入力・出力の4種類に分ける。会話の記録の `message.usage` から数える）。項目の一覧は `core/scripts/trial_log.py` の冒頭にある
 - **Git に入れない**：発言と応答を全文で残すので、ログは各 PC の手元にだけ置く。分析した結果だけを、必要なら非公開リポジトリに残す
-- **分析する**：`python3 plugins/dev-management/core/scripts/trial_report.py [--since 2026-12-18] [--session <会話の番号の先頭>] [--full]` で、集計（止めた回数と理由ごとの内訳、止めた後に直った割合、ノウハウが入りきらなかった回数、hook のエラー、トークン数の合計・モデルごと・サブエージェントの種類ごと・工程表ごとの発言1回あたりの平均など）と、会話ごと・発言ごとの表（発言ごとのメインとサブエージェントのトークン数を含む）を出す。表の「判定」「原因」の列は空けてあり、振り分けや止め方が正しかったかを、エージェントが案を書き、ユーザーが確かめて埋める
-- **正式運用に移るとき**：`core/scripts/trial_log.py` と `trial_report.py` を消し、`give_entry.py`・`give_knowledge.py`・`check_response.py` の `trial_log` を使う行と、`scripts/sync.sh`・`sync.ps1` の「試用のログ」の4行を消す
+- **分析する**：`python3 plugins/dev-management/core/scripts/trial_report.py [--since 2026-12-18] [--session <会話の番号の先頭>] [--full]` で、集計（問題のあった応答の数と種類ごとの内訳、工程「渡す」を開かずに書いた長い応答の数、ノウハウが入りきらなかった回数、hook のエラー、トークン数の合計・モデルごと・サブエージェントの種類ごと・工程表ごとの発言1回あたりの平均など）と、会話ごと・発言ごとの表（発言ごとのメインとサブエージェントのトークン数を含む）を出す。表の「判定」「原因」の列は空けてあり、振り分けが正しかったかを、エージェントが案を書き、ユーザーが確かめて埋める
+- **正式運用に移るとき**：`core/scripts/trial_log.py`・`trial_report.py`・`check_response.py` と `hooks/check.sh`、`hooks/hooks.json` の Stop の hook を消し、`give_entry.py`・`give_knowledge.py` の `trial_log` を使う行と、`scripts/sync.sh`・`sync.ps1` の「試用のログ」の4行を消す
 
 ## 新しいプロジェクトを始める
 

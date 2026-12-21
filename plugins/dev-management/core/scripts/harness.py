@@ -1,5 +1,5 @@
 """エージェントの道具（Claude Code・GitHub Copilot）ごとに違う、hook の入出力と会話の記録の形を吸収する部分。
-give_knowledge.py・check_response.py・hooks/entry.sh が使う。どちらの道具でも、hooks/hooks.json は同じものを読む。
+give_entry.py・give_knowledge.py・deliver.py・check_response.py が使う。どちらの道具でも、hooks/hooks.json は同じものを読む。
 
 - hook がエージェントに文を渡すとき：Claude Code は hookSpecificOutput の中の additionalContext を、Copilot は一番上の
   additionalContext を読み、どちらも相手の形は読み飛ばす。そのため両方を1つの JSON に入れて出す

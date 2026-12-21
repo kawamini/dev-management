@@ -1,4 +1,4 @@
-"""工程表・工程・ノウハウのファイルを読み取る部分。check_response.py と give_knowledge.py が使う。"""
+"""工程表・工程・ノウハウのファイルを読み取る部分。give_knowledge.py・deliver.py・check_response.py が使う。"""
 import pathlib
 import re
 
@@ -15,13 +15,39 @@ class Flow:
     - needs：工程の番号 → 前提の工程（その工程が使うものを出す工程）の番号の集合。表の「前提の工程」の欄
     - responses：応答の区切りの表の「含む工程」。応答ごとの工程の番号の集合
     - others：表の「行う」の欄が主のエージェントでない工程（サブエージェントが行う工程）の番号の集合。主の工程表の印には書かない
+    - inner：工程の番号 → ファイルの欄に書かれた、中で使う工程表のファイル（core/ からのパス。「スライドを作る」を行う工程など）
     - starts：工程表を始めてよい工程の番号の集合。「**始まる工程**：」の行に書いた番号。行が無ければ、いちばん小さい番号の工程だけ
     """
 
     def __init__(self, name, file):
         self.name, self.file = name, file
         self.steps, self.files, self.names, self.exits, self.needs, self.responses = {}, {}, {}, {}, {}, []
-        self.starts, self.others = set(), set()
+        self.starts, self.others, self.inner = set(), set(), {}
+
+    def edges(self, n):
+        """工程n の出口を、(出口の名前, 次の工程の番号, 途中で行う工程表のファイルか None) に分ける。次の工程の無い出口は除く。
+        → の後ろが文のとき（「…、終わったら 5」）は、文の最後の番号を読む"""
+        out = []
+        for label, to, target in next_steps(self, n):
+            if to is None:
+                m = re.search(r"(\d+)\s*$", target)
+                to = int(m.group(1)) if m else None
+            if to is not None:
+                out.append((label, to, (_flow_files(target) or [None])[0]))
+        return out
+
+    def subflows(self):
+        """この工程表の中で使う、ほかの工程表のファイルの集合"""
+        return {p for ps in self.inner.values() for p in ps} | {sub for n in self.names for _, _, sub in self.edges(n) if sub}
+
+    def opened(self, n, files):
+        """工程n のファイル（種類で分かれる工程では、どれか1つ）が、files の中にあるか。サブエージェントが行う工程は、あるとみなす"""
+        need = self.files[n] or self.inner[n]
+        return n in self.others or not need or any(q in files for q in need)
+
+
+def _flow_files(text):
+    return re.findall(r"`(flows/[^`]+\.md)`", text)
 
 
 def _numbers(cell):
@@ -53,6 +79,7 @@ def load_flows():
                 paths = re.findall(r"`((?:steps|knowledge)/[^`]+\.md)`", cells[cols["ファイル"]])
                 flow.steps[n] = paths[0] if len(paths) == 1 else None
                 flow.files[n] = paths
+                flow.inner[n] = _flow_files(cells[cols["ファイル"]])
                 flow.names[n] = cells[cols["工程"]]
                 flow.exits[n] = cells[cols["出口 → 次"]]
                 flow.needs[n] = _numbers(cells[cols["前提の工程"]]) if "前提の工程" in cols else set()
@@ -78,15 +105,8 @@ def next_steps(flow, n):
 
 
 def successors(flow, n):
-    """工程n の出口から進める工程の番号の集合。→ の後ろが文のとき（「…、終わったら 5」）は、文の最後の番号を読む"""
-    out = set()
-    for _, to, target in next_steps(flow, n):
-        if to is None:
-            m = re.search(r"(\d+)\s*$", target)
-            to = int(m.group(1)) if m else None
-        if to is not None:
-            out.add(to)
-    return out
+    """工程n の出口から進める工程の番号の集合"""
+    return {to for _, to, _ in flow.edges(n)}
 
 
 def positions(step):

@@ -198,8 +198,12 @@ def summary(sessions):
                 c["blocked_responses"] += 1
                 if decisions and decisions[-1] == "pass":
                     c["fixed_after_block"] += 1
+            if checks and "delivered" in checks[-1]:
+                long = len(checks[-1].get("response") or "") >= 600
+                c["long"] += long
+                c["long_not_delivered"] += long and not checks[-1]["delivered"]
             for r in checks:
-                if r.get("decision") in ("block", "limit"):
+                if r.get("decision") in ("found", "block", "limit"):
                     for p in r.get("problems") or []:
                         if p["kind"] != "todo_summary":
                             kinds[p["kind"]] += 1
@@ -216,11 +220,12 @@ def summary(sessions):
                 errors[r.get("where")] += 1
     out = ["## 集計", ""]
     out.append(f"- 発言：{c['prompts']}（会話 {len(sessions)}）。応答を確かめた応答：{c['responses']}。そのうち工程表の印があったもの：{c['in_flow']}")
-    out.append(f"- 応答の確かめ：通した {c['decision_pass']}、止めた {c['decision_block']}、問題があったが上限で通した {c['decision_limit']}")
+    out.append(f"- 応答の確かめ：問題なし {c['decision_pass']}、問題あり {c['decision_found']}。版 1.6.0 までの、止めた {c['decision_block']}、問題があったが上限で通した {c['decision_limit']}")
+    out.append(f"- 600字以上の応答 {c['long']} のうち、工程「渡す」のファイルを開かずに書いたもの：{c['long_not_delivered']}（版 1.7.0 から）")
     if c["blocked_responses"]:
         out.append(f"- 止めた応答のうち、直して通ったもの：{c['fixed_after_block']} / {c['blocked_responses']}")
     if kinds:
-        out.append("- 止めた（上限で通したものを含む）問題の種類：" + "、".join(f"{k} {n}" for k, n in kinds.most_common()))
+        out.append("- 見つけた問題の種類：" + "、".join(f"{k} {n}" for k, n in kinds.most_common()))
     out.append(f"- 工程1 を、前の応答に続けてやり直した応答：{c['step1_redo']}")
     out.append(f"- ノウハウを渡した回数：{c['knowledge']}（サブエージェントの中 {c['knowledge_subagent']}）。入りきらないファイルがあった回：{c['knowledge_omitted']}。"
                f"次の工程の案内を付けた回：{c['knowledge_next']}。渡した文の最大の字数：{biggest}")

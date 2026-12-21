@@ -1,8 +1,10 @@
 """試用の間だけ、3つの hook が動いた様子をログに残す。仕組みが思ったとおりに働いたか、働かなかったなら何が原因かを、
 後から分析できるようにするため（分析は trial_report.py）。
 
-正式運用に移るときは、このファイルと trial_report.py を消し、次の呼び出しを消す。
-  - give_entry.py・give_knowledge.py・check_response.py の `trial_log` を使う行
+正式運用に移るときは、このファイルと trial_report.py、応答を調べてログに残すだけの check_response.py・hooks/check.sh を消し、
+次の呼び出しを消す。
+  - give_entry.py・give_knowledge.py の `trial_log` を使う行
+  - hooks/hooks.json の Stop の hook
   - scripts/sync.sh・sync.ps1 の --status の「試用のログ」の行
 
 記録するのは、ログのフォルダ（既定は ~/.dev-management/trial-log/。環境変数 DEV_MANAGEMENT_TRIAL_LOG で変えられる）に
@@ -14,9 +16,10 @@
 （time・event・tool・session・agent_id・agent_type・version・root・cwd・transcript）があり、event ごとに次を足す。
   - entry：ユーザーの発言（prompt）と、渡した依頼の判定の文の字数
   - knowledge：開いた core/ のファイル、渡したノウハウのファイルと字数、入りきらなかったファイル、点検の項目を渡したか、
-    次の工程の案内を渡したか（どの工程表の案内か）
+    次の工程の案内を渡したか（どの工程表の案内か）。「渡す」のファイルのときは、見つけた抜けと、抜けが無かったか（deliver）
   - check：応答の文、工程表の印（この応答と前の応答）、この応答で開いた・書き換えたファイル、見つけた問題（種類と文）、
-    判定（pass：問題なし／block：止めた／limit：問題があったが止める上限で通した）と、それまでに止めた回数
+    「渡す」のファイルを開いたか（delivered）、判定（pass：問題なし／found：問題があった。どちらも応答は止めない）。
+    版 1.6.0 までのログには、応答を止めた block と、問題があったが止める上限で通した limit がある
   - error：hook の中で起きたエラー（hook はエラーでもエージェントを止めないので、ここにしか残らない）
 
 entry と check の行（サブエージェントの中の行を除く。Claude Code だけ）には、さらにトークン数を足す。
@@ -52,10 +55,9 @@ KINDS = [
     ("wrong_start", "から始まっている"),
     ("skipped_steps", "を通って進むのに"),
     ("bad_transition", "で進めない"),
-    ("step_not_opened", "を、この応答の中で開いていない。前の応答で"),
-    ("knowledge_not_opened", "を、この応答の中で開いていない（工程のファイルの表"),
-    ("redo_missing", "その後にやり直していない"),
-    ("todo_summary", "行う工程："),
+    ("not_delivered", "回答を書く前に、工程「渡す」"),
+    ("knowledge_not_opened", "で読むファイル"),
+    ("step_not_opened", "を、この応答の中で開いていない"),
 ]
 
 
@@ -237,7 +239,7 @@ def problems(items):
 
 
 def mark(m):
-    """check_response.read_mark の結果を、ログに書く形にする"""
+    """deliver.read_mark の結果を、ログに書く形にする"""
     if not m:
         return None
     return {"flow": m[0], "steps": sorted(m[1]), "end": m[2]}
