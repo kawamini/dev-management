@@ -11,6 +11,8 @@
 #   手元と GitHub の両方に別のコミットがあるときは、書き換えずに知らせる
 # - ~/.agents/skills/ があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
 # - ~/.copilot/copilot-instructions.md に目印があるときだけ、目印の間を最新の device-instructions.md で作り直す
+# - dev-management をコミットする直前にテスト（scripts/test/run.py）が動くように、Git の設定 core.hooksPath を入れる。
+#   ほかの設定や、手で置いた Git の hook があれば、書き換えずに知らせる
 # - push はしない。認証の入力も求めない（求められる状況なら、知らせて終わる）
 #
 # 更新するときは、何も問題が無ければ何も出力しない。
@@ -94,6 +96,30 @@ relink() {
   done
 }
 
+# dev-management をコミットする直前に、テストが自動で動くようにする。
+# core.hooksPath を設定すると .git/hooks/ の hook は動かなくなるので、手で置いたものがあるときは設定しない
+TEST_HOOKS="scripts/git-hooks"
+test_hook_state() {
+  local now
+  now="$(git -C "$PUB" config core.hooksPath 2>/dev/null)"
+  if [ "$now" = "$TEST_HOOKS" ]; then echo on
+  elif [ -n "$now" ]; then echo "Git の設定 core.hooksPath が別のフォルダ（${now}）になっている"
+  elif [ -n "$(find "$(git -C "$PUB" rev-parse --absolute-git-dir)/hooks" -type f ! -name '*.sample' 2>/dev/null)" ]; then echo ".git/hooks/ に、手で置いた hook がある"
+  else echo off; fi
+}
+enable_tests() {
+  [ -e "$PUB/.git" ] && [ -f "$PUB/$TEST_HOOKS/pre-commit" ] || return
+  local state
+  state="$(test_hook_state)"
+  case "$state" in
+    on) ;;
+    off)
+      if git -C "$PUB" config --local core.hooksPath "$TEST_HOOKS" 2>/dev/null; then say "dev-management をコミットする直前に、テストが自動で動くようにしました"
+      else say "コミットの直前にテストを動かす設定（core.hooksPath）を書き込めませんでした"; fi ;;
+    *) say "コミットの直前にテストを動かす設定をしていません。${state}ためです" ;;
+  esac
+}
+
 refresh_copilot() {
   [ -f "$COPILOT_FILE" ] && grep -qF "$START" "$COPILOT_FILE" || return
   [ -f "$PRI/device-instructions.md" ] || return
@@ -167,6 +193,13 @@ status() {
   repo_status "$PUB"
   [ -f "$PUB/plugins/dev-management/.claude-plugin/plugin.json" ] &&
     echo "- 版: $(grep -o '"version": *"[^"]*"' "$PUB/plugins/dev-management/.claude-plugin/plugin.json" | sed 's/.*"\([^"]*\)"$/\1/')"
+  local state
+  state="$(test_hook_state)"
+  case "$state" in
+    on) echo "- コミットの直前のテスト: 動く" ;;
+    off) echo "- コミットの直前のテスト: 動かない（sync.sh を実行すると設定される）" ;;
+    *) echo "- コミットの直前のテスト: 動かない（${state}）" ;;
+  esac
   repo_status "$PRI"
   [ -e "$PRI/.read-only" ] && echo "- 読むだけの印（.read-only）: あり" || echo "- 読むだけの印（.read-only）: なし"
   echo "## Skill の置き場所（${SKILLS_LINK_DIR}）"
@@ -210,6 +243,7 @@ esac
 
 pull "$PUB"
 pull "$PRI"
+enable_tests
 relink
 refresh_copilot
 build_dict_index

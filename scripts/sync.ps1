@@ -10,6 +10,8 @@
 #   手元と GitHub の両方に別のコミットがあるときは、書き換えずに知らせる
 # - $HOME\.agents\skills があるときだけ、Skill へのジャンクションを張り直し、切れたものを消す
 # - $HOME\.copilot\copilot-instructions.md に目印があるときだけ、目印の間を最新の device-instructions.md で作り直す
+# - dev-management をコミットする直前にテスト（scripts/test/run.py）が動くように、Git の設定 core.hooksPath を入れる。
+#   ほかの設定や、手で置いた Git の hook があれば、書き換えずに知らせる
 # - push はしない。認証の入力も求めない（求められる状況なら、知らせて終わる）
 #
 # このファイルは BOM 付きの UTF-8 で保存する（Windows PowerShell 5.1 が日本語を正しく読むため）。
@@ -111,6 +113,32 @@ function Update-Links {
   }
 }
 
+# dev-management をコミットする直前に、テストが自動で動くようにする。
+# core.hooksPath を設定すると .git/hooks/ の hook は動かなくなるので、手で置いたものがあるときは設定しない
+$TestHooks = 'scripts/git-hooks'
+function Get-TestHookState {
+  $now = G -C $Pub config core.hooksPath
+  if ($now -eq $TestHooks) { return 'on' }
+  if ($now) { return "Git の設定 core.hooksPath が別のフォルダ（${now}）になっている" }
+  $dir = Join-Path (G -C $Pub rev-parse --absolute-git-dir) 'hooks'
+  $own = @(Get-ChildItem -File $dir -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.sample' })
+  if ($own.Count -gt 0) { return '.git/hooks/ に、手で置いた hook がある' }
+  return 'off'
+}
+
+function Enable-Tests {
+  if (-not (Test-Path (Join-Path $Pub '.git')) -or -not (Test-Path (Join-Path $Pub "$TestHooks/pre-commit"))) { return }
+  $state = Get-TestHookState
+  if ($state -eq 'on') { return }
+  if ($state -eq 'off') {
+    G -C $Pub config --local core.hooksPath $TestHooks | Out-Null
+    if ($LASTEXITCODE -eq 0) { Say 'dev-management をコミットする直前に、テストが自動で動くようにしました' }
+    else { Say 'コミットの直前にテストを動かす設定（core.hooksPath）を書き込めませんでした' }
+    return
+  }
+  Say "コミットの直前にテストを動かす設定をしていません。${state}ためです"
+}
+
 function Update-Copilot {
   if (-not (Test-Path $CopilotFile)) { return }
   $src = Join-Path $Pri 'device-instructions.md'
@@ -187,6 +215,10 @@ function Show-Status {
     $v = (Get-Content -Raw -Encoding UTF8 $pj | ConvertFrom-Json).version
     Write-Output "- 版: $v"
   }
+  $state = Get-TestHookState
+  if ($state -eq 'on') { Write-Output '- コミットの直前のテスト: 動く' }
+  elseif ($state -eq 'off') { Write-Output '- コミットの直前のテスト: 動かない（sync.ps1 を実行すると設定される）' }
+  else { Write-Output "- コミットの直前のテスト: 動かない（${state}）" }
   Show-RepoStatus $Pri
   if (Test-Path (Join-Path $Pri '.read-only')) { Write-Output '- 読むだけの印（.read-only）: あり' }
   else { Write-Output '- 読むだけの印（.read-only）: なし' }
@@ -223,6 +255,7 @@ if ($Index) { Update-DictIndex; exit 0 }
 
 Update-Repo $Pub
 Update-Repo $Pri
+Enable-Tests
 Update-Links
 Update-Copilot
 Update-DictIndex

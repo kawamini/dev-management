@@ -1,0 +1,10 @@
+#!/bin/sh
+# コミットの直前に、これからコミットする中身をテストする（scripts/test/run.py）。直す所があれば、コミットを止める。
+# 同期スクリプト（scripts/sync.sh・sync.ps1）が、この clone の Git の設定 core.hooksPath をこのフォルダにするので、自動で動く。
+# どうしても止めずにコミットするときは、git commit --no-verify を使う。
+root="$(git rev-parse --show-toplevel)" || exit 0
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "[dev-management test] python3 が無いので、テストをせずにコミットします"
+  exit 0
+fi
+exec python3 "$root/scripts/test/run.py" --staged

@@ -163,13 +163,14 @@ dev-management と dev-management-private は、自分の PC で編集して Git
 - `~/dev-management-private` の clone（教訓・辞書。どのエージェントもここを読む）
 - Copilot の個人設定に書き足した `device-instructions.md` の写し（③）
 
-同期スクリプトは、この3つをまとめて最新にする。Linux・macOS では `scripts/sync.sh`、Windows では `scripts/sync.ps1` を使う。dev-management の場所はスクリプト自身の置き場所から割り出すので、どこに clone してもよい。dev-management-private だけは `~/dev-management-private` に置く（Skill と `device-instructions.md` がこの場所を参照するため）。スクリプトがすることは次の5つである。
+同期スクリプトは、この3つをまとめて最新にする。Linux・macOS では `scripts/sync.sh`、Windows では `scripts/sync.ps1` を使う。dev-management の場所はスクリプト自身の置き場所から割り出すので、どこに clone してもよい。dev-management-private だけは `~/dev-management-private` に置く（Skill と `device-instructions.md` がこの場所を参照するため）。スクリプトがすることは次の6つである。
 
 1. 両方のリポジトリを fast-forward でだけ更新する。追跡中のファイルに未コミットの変更があるときと、手元と GitHub の両方に別のコミットがあるときは、何も書き換えずに知らせる
 2. `~/.agents/skills/` があるときだけ、Skill へのリンクを張り直し、切れたリンクを消す
 3. Copilot の個人設定に目印があるときだけ、目印の間を最新の `device-instructions.md` で作り直す
 4. 概念の辞書の索引 `dictionary/INDEX.md`（見出しと `不要` の印の表）を作り直す。エージェントは説明を書く前にこれを読む。Git には入れず、PC ごとに作る。辞書に項目を足した直後は、`--index`（Windows は `-Index`）を付けて実行すると、索引だけを作り直せる
-5. push はしない
+5. dev-management をコミットする直前にテストが動くように、この clone の Git の設定（`core.hooksPath`）を入れる（下の「テストする」）。別の設定や、手で置いた Git の hook があれば、書き換えずに知らせる
+6. push はしない
 
 何も問題が無いときは、何も出力しない。
 
@@ -209,6 +210,7 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 **今の状態を確かめる**：`sync.sh --status`（Windows は `sync.ps1 -Status`）を実行すると、何も変えずに、次のことを一覧で出す。
 
 - 両方のリポジトリの場所・版・GitHub との差
+- コミットの直前にテストが動く設定になっているか
 - 読むだけの印（`.read-only`）があるか
 - `~/.agents/skills/` の中身とリンク先
 - Copilot と Claude Code の個人設定に device-instructions が入っているか
@@ -244,6 +246,26 @@ python3 scripts/map/make_map.py     # scripts/map/map.html を作る（Git に�
 ```
 
 つながりは、hook と同じ読み取り（`core/scripts/parts.py`）でファイルから取る。`core/` のファイルを直したら、動かし直す。箱は、仕事（試行、スライド、論文解説など）ごとの枠に分けて並べる。どのファイルをどの仕事に入れるかは、`make_map.py` の `PLACE` に書いてあるので、工程表・工程・ひな形を足したら、ここにも足す。
+
+## テストする
+
+工程表・工程・ノウハウ・hook を変えたときに、ほかの所を壊していないかを調べる。エージェントを動かさないので、数秒で終わり、トークンも使わない。
+
+```bash
+python3 scripts/test/run.py     # 作業フォルダの中身を調べる
+```
+
+コミットの直前にも、これからコミットする中身に対して自動で動く。同期スクリプトが、そのための Git の設定を入れる。
+
+| 調べること | 見つかったら |
+|---|---|
+| 壊れていないか：指しているファイルと行き先の工程があるか、依頼の判定からどの工程表にも入れるか、工程「渡す」が抜けた工程に気づくか、hook が Claude Code と Copilot の読める形で文を出すか | コミットを止める |
+| hook が渡すノウハウが、1回の上限に収まるか | はみ出しがあれば、コミットを止める。直すまで認めるものは `scripts/test/known.txt` に書いてあり、表示だけする |
+| 前のコミットから変えたファイルを、どの工程と工程表が使うか | 一覧を出す。その影響でよいかは、人が見て決める |
+
+- 工程表の順番や、文書の文面は調べない。試運転中の工程表は何度も変わるためである。工程表を足したら、足したものも自動で対象になる
+- エージェントが正しい工程表を選ぶかは、このテストでは分からない
+- どうしても止めずにコミットするときは、`git commit --no-verify` を使う
 
 ## 変更するとき
 
