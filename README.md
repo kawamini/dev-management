@@ -243,7 +243,7 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 python3 scripts/map/make_map.py     # scripts/map/map.html を作る（Git には入れない）
 ```
 
-つながりは、hook と同じ読み取り（`core/scripts/parts.py`）でファイルから取るので、別に直す対応表は無い。`core/` のファイルを直したら、動かし直す。
+つながりは、hook と同じ読み取り（`core/scripts/parts.py`）でファイルから取る。`core/` のファイルを直したら、動かし直す。箱は、仕事（試行、スライド、論文解説など）ごとの枠に分けて並べる。どのファイルをどの仕事に入れるかは、`make_map.py` の `PLACE` に書いてあるので、工程表・工程・ひな形を足したら、ここにも足す。
 
 ## 変更するとき
 

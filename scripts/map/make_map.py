@@ -4,7 +4,12 @@
 使い方：python3 scripts/map/make_map.py [出力.html]
 出力を省くと、このスクリプトと同じフォルダの map.html に書く（Git には入れない）。core/ のファイルを直したら、動かし直す。
 
-つながりは、すべてファイルから読み取る。ここに対応表は持たないので、ファイルを足したり直したりしても、このスクリプトは直さなくてよい。
+つながりは、すべてファイルから読み取る。
+
+箱は、仕事（試行、スライド、論文解説など）ごとの枠に分けて並べる。core/ のフォルダはまだ仕事で分かれていないので、
+どのファイルがどの仕事のものかは、下の PLACE に書く（提案の段階の分け方で、ファイルは動かしていない）。工程表・工程・ひな形を足したら
+PLACE にも足す。足し忘れたものは「複数の仕事で使うもの」の枠に入り、「確かめた方がよい所」に出る。
+ノウハウは PLACE に書かず、使う工程から決める。1つの仕事の工程だけが使うものはその仕事に、2つ以上の仕事で使うものは common に置く。
 
 - 工程表・工程・ノウハウの表の読み取りは、hook と同じ core/scripts/parts.py を使う。画面に出るつながりは、hook が見るものと同じになる
 - 箱の並び順と一言の説明は、core/README.md のファイルの一覧から取る
@@ -33,10 +38,50 @@ PLUGIN = HERE.parent.parent / "plugins" / "dev-management"
 CORE = PLUGIN / "core"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(CORE / "scripts"))
-from parts import cell, load_flows, next_steps, positions, required  # noqa: E402
+from parts import cell, load_flows, next_steps, required  # noqa: E402
 
 OUTSIDE = ("hooks/", "agents/", "skills/")  # core/ の外で、箱にするフォルダ。それ以外の箱の id は core/ からのパス
 SKILL = "skills/research-explainer-style/SKILL.md"
+
+AREAS = [  # 仕事：フォルダの名前（案）と、枠の見出し。並びは画面の上からの順
+    ("answer", "止まった質問に答える"),
+    ("paper", "論文解説を作る"),
+    ("slide", "スライドを作る"),
+    ("trial", "試行を進める"),
+    ("conversation", "会話を記録し、振り返る"),
+    ("common", "複数の仕事で使うもの"),
+]
+PLACE = {  # 仕事 → その仕事に置くもの。「/」で終わるものは、そのフォルダの下の全部
+    "answer": """flows/answer-stuck-question.md steps/confirm-intent.md steps/choose-answer.md steps/propose-fix.md steps/record.md""",
+    "paper": """flows/make-paper.md steps/structure.md steps/paper-design.md steps/write/paper.md steps/write/summary.md
+        steps/verify/paper.md""",
+    # slide-upkeep.md は、どの工程の表も「使うノウハウ」に挙げていないので、使う工程からは決まらない
+    "slide": """flows/make-slide.md steps/slide-outline.md steps/slide-design.md steps/write/slide.md steps/verify/slide.md
+        knowledge/slide-upkeep.md slide/""",
+    "trial": """flows/start-trial.md flows/plan-trial.md flows/run-step.md flows/finish-trial.md
+        steps/read-trials.md steps/decide-purpose.md steps/make-node.md steps/show-progress.md steps/survey.md
+        steps/split-steps.md steps/make-plan-page.md steps/step-goal.md steps/agree-step.md steps/write-instructions.md
+        steps/ask-implementer.md steps/execute.md steps/close-step.md steps/revise-plan.md steps/record-result.md
+        steps/update-index.md steps/review-goal.md steps/write/purpose.md steps/write/step.md steps/write/report.md
+        steps/new-project.md steps/revoke.md steps/migrate-trial.md steps/multi-project.md
+        templates/node/ templates/project/ templates/private/ templates/workspace/""",
+    "conversation": """flows/retrospect.md steps/track-conversation.md steps/write/retrospect.md steps/write/branch-doc.md
+        steps/write/report-parts.md templates/discuss/""",
+    "common": """steps/check.md steps/deliver.md steps/commit.md steps/delegate.md steps/write/FAMILY.md steps/write/chat.md
+        steps/verify/FAMILY.md templates/decision.md""",
+}
+
+
+def area_of(node, edges):
+    """箱が入る仕事。PLACE に無いノウハウは、使う工程の仕事から決める。決まらなければ None"""
+    for area, text in PLACE.items():
+        if any(node == p or (p.endswith("/") and node.startswith(p)) for p in text.split()):
+            return area
+    if node.startswith("knowledge/"):
+        users = {area_of(s, edges) for (s, t), e in edges.all.items() if t == node and e["kind"] in ("use", "via")}
+        if users:
+            return users.pop() if len(users) == 1 else "common"
+    return None
 
 
 def path_of(node):
@@ -270,25 +315,22 @@ def build():
             if t and not edges.has(n, t):
                 edges.add(n, t, "mention" if t in known else "material")
 
-    in_flow = {s for s in steps if positions(s) or any(e["kind"] == "order" and t == s for (_, t), e in edges.all.items())}
-    family = [s for s in steps if s.count("/") > 1]
-    extra = sorted({t for _, t in edges.all if t not in known} | set(agents))
-    groups = [  # (列, 見出し, 箱)
-        (0, "入口", entry + hooks),
-        (0, "スクリプト", scripts),
-        (1, "工程表", sorted(flows, key=rank)),
-        (2, "工程（工程表の中）", [s for s in steps if s in in_flow and s not in family]),
-        (3, "工程（書く・確かめるの系統）", family),
-        (3, "工程（工程表の外）", [s for s in steps if s not in in_flow and s not in family]),
-        (4, "ノウハウ", knowledge),
-        (5, "資料・ひな形・担当", extra),
-    ]
+    extra = sorted({t for _, t in edges.all if t not in known} - set(agents))
+    left = [("入口", entry + hooks), ("スクリプト", scripts), ("担当", agents)]  # 仕事の枠の外に、縦に並べる
+    roles = [("工程表", sorted(flows, key=rank)), ("工程", steps), ("ノウハウ", knowledge), ("資料・ひな形", extra)]
+    areas = {n: area_of(n, edges) for _, members in roles for n in members}
+    groups = [{"area": None, "role": None, "name": name, "nodes": members} for name, members in left]
+    for a, _ in AREAS:
+        for r, (name, members) in enumerate(roles):
+            mine = [n for n in members if (areas[n] or "common") == a]
+            if mine:
+                groups.append({"area": a, "role": r, "name": f"{name} {len(mine)}", "nodes": mine})
     nodes = {}
-    for g, (_, _, members) in enumerate(groups):
-        for n in members:
+    for g, group in enumerate(groups):
+        for n in group["nodes"]:
             p = path_of(n)
             text = p.suffix in (".md", ".py", ".sh", ".js", ".css")
-            nodes[n] = {"id": n, "title": title_of(n), "group": g, "desc": describe(n, index), "path": str(p),
+            nodes[n] = {"id": n, "title": title_of(n), "group": g, "area": areas.get(n), "desc": describe(n, index), "path": str(p),
                         "body": read(n) if text else ""}
             if n.startswith("steps/"):
                 nodes[n]["table"] = table_rows(n)
@@ -297,10 +339,12 @@ def build():
     return {
         "version": json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"],
         "made": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "groups": [{"col": c, "name": name} for c, name, _ in groups],
+        "areas": [{"id": a, "name": name} for a, name in AREAS],
+        "groups": [{k: g[k] for k in ("area", "role", "name")} for g in groups],
         "nodes": list(nodes.values()),
         "edges": list(edges.all.values()),
-        "problems": find_problems(nodes, edges, refs, index),
+        "problems": find_problems(nodes, edges, refs, index)
+        + [{"node": n, "kind": "どの仕事のものか決まっていない", "text": ""} for n, a in areas.items() if a is None],
     }
 
 
