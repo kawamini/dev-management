@@ -91,21 +91,30 @@ def current_flow(flows, prev, opened, edited=()):
 
 def best_path(flow, last, opened):
     """開いた工程のファイルをいちばんよく説明する、工程の番号の並び。
-    選ぶ順は、説明できないファイルが少ない、開いていない工程が少ない、短い"""
-    inner = {q for p in flow.subflows() if p in opened for g in load_flows().values() if core_path(g.file) == p
-             for paths in g.files.values() for q in paths}
-    own = {q for paths in flow.files.values() for q in paths if q in opened}
+    選ぶ順は、説明できないファイルが少ない、開いていない工程が少ない、短い。
+    途中で使う工程表（スライドを作る）の工程のファイルは、その工程表を使う工程か出口を通る道だけが説明できる"""
+    inner = {p: {q for g in load_flows().values() if core_path(g.file) == p for paths in g.files.values() for q in paths}
+             for p in flow.subflows() if p in opened}
+    seen = {q for paths in [*flow.files.values(), *inner.values()] for q in paths if q in opened}
     edges = {n: [(t, sub) for _, t, sub in flow.edges(n)] for n in flow.names}
     starts = flow.starts if last is None else {last} | {t for t, _ in edges.get(last, [])}
     rows = flow.responses or [set(flow.names)]
     best = None
+
+    def used(path):
+        """道が使う、途中の工程表の工程のファイル"""
+        subs = {p for m in path for p in flow.inner[m]}
+        route = ([last] if last is not None and path[0] != last else []) + path  # 前の応答の最後の工程から、出口を通って始めた道も含める
+        for a, b in zip(route, route[1:]):
+            subs |= {sub for t, sub in edges.get(a, []) if t == b and sub}
+        return {q for p in subs for q in inner.get(p, ())}
 
     def walk(path, row, cost):
         nonlocal best
         n = path[-1]
         cost += not flow.opened(n, opened)
         told = {q for m in path for q in flow.files[m]}
-        score = (len(own - told - inner), cost, len(path), path)
+        score = (len(seen - told - used(path)), cost, len(path), path)
         if best is None or score < best:
             best = score
         for to, sub in edges[n]:
