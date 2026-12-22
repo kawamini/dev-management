@@ -235,6 +235,16 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 
 `plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、工程「プロジェクトを作る」（`core/steps/new-project.md`）で行う。
 
+## ファイルのつながりを見る
+
+工程表・工程・ノウハウがどうつながっているかを、ブラウザで見る。箱に触れると、つながっている箱だけが明るくなる。箱を押すと、工程の順番・工程の表・ファイルの中身が右に出る。
+
+```bash
+python3 scripts/map/make_map.py     # scripts/map/map.html を作る（Git には入れない）
+```
+
+つながりは、hook と同じ読み取り（`core/scripts/parts.py`）でファイルから取るので、別に直す対応表は無い。`core/` のファイルを直したら、動かし直す。
+
 ## 変更するとき
 
 - Skill やルールを変えたら、`plugins/dev-management/.claude-plugin/plugin.json` の `version` を上げる（どの版がどの環境に入っているかを追えるようにするため）

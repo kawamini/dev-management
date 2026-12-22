@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dev-management のつながり</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #121418; --field: #161a21; --box: #1b202a; --line: #343c4a; --text: #e9ebef; --sub: #97a0af;
+    --out: #8fb4ff; --in: #eeb067;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+         font: 14px/1.65 "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--out); outline-offset: 2px; }
+
+  header { padding: 14px 20px 12px; border-bottom: 1px solid var(--line); }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+  h1 { font-size: 18px; margin: 0; }
+  .made { color: var(--sub); font-size: 12px; }
+  .lead { margin: 4px 0 10px; color: var(--sub); font-size: 13px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; }
+  .tools input[type=search] { width: 230px; padding: 5px 10px; background: var(--box); border: 1px solid var(--line); border-radius: 6px; }
+  .tools label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .btn { padding: 4px 12px; background: var(--box); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .btn:hover { border-color: var(--sub); }
+  .key { display: inline-flex; align-items: center; gap: 6px; color: var(--sub); }
+  .key i { width: 22px; height: 2px; background: currentColor; }
+  .key.out i { background: var(--out); } .key.in i { background: var(--in); }
+
+  main { flex: 1; min-height: 0; display: flex; }
+  #scroll { flex: 1; min-width: 0; overflow: auto; background: var(--field); }
+  #map { position: relative; margin: 0 20px 30px; }
+  #map svg { position: absolute; inset: 0; pointer-events: none; }
+  .group { position: absolute; font-size: 12px; color: var(--sub); white-space: nowrap; transition: transform .25s, opacity .2s; left: 0; top: 0; z-index: 1; }
+  .box { position: absolute; left: 0; top: 0; padding: 4px 10px; text-align: left; background: var(--box); border: 1px solid var(--line);
+         border-radius: 5px; cursor: pointer; transition: transform .25s, opacity .15s, border-color .15s; }
+  .box b, .box span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .box b { font-size: 12.5px; line-height: 18px; font-weight: 600; }
+  .box span { font-size: 11px; line-height: 15px; color: var(--sub); }
+  .box em { position: absolute; right: 6px; top: -13px; max-width: 95%; padding: 0 6px; border-radius: 4px; font: 600 11px/17px inherit;
+            font-family: inherit; font-size: 11px; line-height: 17px; font-style: normal; color: #10131a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .box em:empty { display: none; }
+  .box.out { border-color: var(--out); } .box.out em { background: var(--out); }
+  .box.in { border-color: var(--in); } .box.in em { background: var(--in); }
+  .box.self { border: 2px solid var(--text); padding: 3px 9px; background: #262d3b; }
+  .dim .box:not(.on) { background: var(--field); border-color: #232935; }
+  .dim .box:not(.on) b, .dim .box:not(.on) span { opacity: .28; }
+  .dim .group { opacity: .5; }
+  .gone { opacity: 0 !important; pointer-events: none; visibility: hidden; }
+  path { fill: none; stroke: #6b7689; stroke-width: 1; opacity: .3; }
+  path.mention { stroke-dasharray: 4 4; }
+  path.via, path.hide { display: none; }
+  .dim path { opacity: .05; }
+  .only path:not(.out):not(.in) { display: none; }
+  .dim path.out { display: inline; stroke: var(--out); stroke-width: 1.8; opacity: .95; }
+  .dim path.in { display: inline; stroke: var(--in); stroke-width: 1.8; opacity: .95; }
+
+  aside { width: 360px; flex: none; overflow: auto; border-left: 1px solid var(--line); padding: 16px 18px 40px; }
+  aside[hidden] { display: none; }
+  aside h2 { font-size: 17px; line-height: 1.5; margin: 0; }
+  aside h3 { font-size: 13px; margin: 22px 0 6px; }
+  aside p { margin: 6px 0; }
+  .bar { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .file { color: var(--sub); font-size: 12px; overflow-wrap: anywhere; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  a.btn { text-decoration: none; color: inherit; }
+  .btn[aria-pressed=true] { border-color: var(--out); color: var(--out); }
+  .go { padding: 0; border: 0; background: none; color: var(--out); cursor: pointer; text-align: left; }
+  .go:hover { text-decoration: underline; }
+  aside ul { list-style: none; margin: 0; padding: 0; }
+  aside li { padding: 3px 0; font-size: 13px; }
+  .note { color: var(--sub); font-size: 12px; }
+  .steps > li { padding: 8px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 24px 1fr; }
+  .num { color: var(--sub); }
+  dl { margin: 0; font-size: 13px; } dt { color: var(--sub); font-size: 12px; margin-top: 8px; } dd { margin: 0; overflow-wrap: anywhere; }
+  details { margin-top: 22px; } summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.75 "Hiragino Sans", "Noto Sans JP", sans-serif;
+        background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  @media (max-width: 900px) { main { flex-direction: column; } aside { width: auto; height: 45%; border-left: 0; border-top: 1px solid var(--line); } }
+  @media (prefers-reduced-motion: reduce) { .box, .group { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>dev-management のつながり</h1><span class="made" id="made"></span></div>
+  <p class="lead">箱1つがファイル1つで、線は、あるファイルが別のファイルを指していることを表す。箱に触れると、つながっている箱だけが明るくなる。押すと固定され、中身が右に出る。</p>
+  <div class="tools">
+    <input type="search" id="q" placeholder="名前で探す" aria-label="名前で探す">
+    <span class="key out"><i></i>この箱が指す先</span>
+    <span class="key in"><i></i>この箱を指している元</span>
+    <label><input type="checkbox" id="deep">つながりを端までたどる</label>
+    <label><input type="checkbox" id="mention">本文で名前を挙げているだけの線も出す（点線）</label>
+    <button class="btn" id="problems"></button>
+  </div>
+</header>
+<main>
+  <div id="scroll"><div id="map"><svg id="svg"></svg></div></div>
+  <aside id="panel" hidden></aside>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const BW = 176, BH = 42, GY = 16, GX = 44, HEAD = 34;
+const $ = id => document.getElementById(id);
+const map = $("map"), svg = $("svg"), panel = $("panel");
+const nodes = new Map(DATA.nodes.map(n => [n.id, n]));
+const S = { pin: null, hover: null, only: false, problems: false };
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  e.append(...kids.filter(k => k !== null && k !== undefined));
+  return e;
+}
+const shortName = id => id.replace(/^(flows|steps|knowledge|scripts|hooks)\//, "");
+
+/* ---- 箱と線を作る ---- */
+const groupEls = DATA.groups.map(g => map.appendChild(el("div", { class: "group" }, g.name)));
+for (const n of nodes.values()) {
+  n.tag = el("em");
+  n.el = map.appendChild(el("button", {
+    class: "box", title: n.desc || n.title, style: `width:${BW}px;height:${BH}px`,
+    onmouseenter: () => hover(n.id), onmouseleave: () => hover(null),
+    onfocus: () => hover(n.id), onblur: () => hover(null),
+    onclick: ev => { ev.stopPropagation(); pin(S.pin === n.id ? null : n.id); },
+  }, el("b", {}, n.title), el("span", {}, n.id.endsWith("/" + n.title) ? n.desc || n.id : shortName(n.id)), n.tag));
+}
+for (const e of DATA.edges) {
+  e.el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.append(e.el);
+}
+
+/* ---- つながりをたどる ---- */
+const usable = e => e.kind !== "mention" || $("mention").checked;
+/* 端までたどるとき、使う（系統の共通の部分を通すノウハウ）は、系統の箱を通ってたどれるので数えない */
+function trace(id) {
+  const out = new Set(), inn = new Set(), es = new Map();
+  for (const [dir, set, from, to] of [["out", out, "s", "t"], ["in", inn, "t", "s"]]) {
+    const seen = new Set([id]);
+    let front = [id];
+    while (front.length) {
+      const next = [];
+      for (const e of DATA.edges) {
+        if (!usable(e) || !front.includes(e[from])) continue;
+        if ($("deep").checked && e.kind === "via") continue;
+        if (!es.has(e)) es.set(e, dir);
+        if (!seen.has(e[to])) { seen.add(e[to]); set.add(e[to]); next.push(e[to]); }
+      }
+      front = $("deep").checked ? next : [];
+    }
+  }
+  return { out, inn, es };
+}
+
+/* ---- 並べる ---- */
+function layout(show) {
+  const pos = new Map(), bottom = {}, cols = [];
+  DATA.groups.forEach((g, i) => {
+    const mine = [...nodes.values()].filter(n => n.group === i && (!show || show.has(n.id)));
+    groupEls[i].classList.toggle("gone", !mine.length);
+    if (!mine.length) return;
+    if (!cols.includes(g.col)) cols.push(g.col);
+    const x = cols.indexOf(g.col) * (BW + GX);
+    let y = bottom[g.col] ? bottom[g.col] + 14 : 0;
+    groupEls[i].style.transform = `translate(${x}px,${y + 9}px)`;
+    y += HEAD + 6;
+    for (const n of mine) { pos.set(n.id, [x, y]); y += BH + GY; }
+    bottom[g.col] = y;
+  });
+  const w = cols.length * (BW + GX) - GX, h = Math.max(...Object.values(bottom));
+  map.style.width = w + "px"; map.style.height = h + "px";
+  svg.setAttribute("width", w + 40); svg.setAttribute("height", h);
+  svg.style.overflow = "visible";
+  for (const n of nodes.values()) {
+    const p = pos.get(n.id);
+    n.el.classList.toggle("gone", !p);
+    if (p) n.el.style.transform = `translate(${p[0]}px,${p[1]}px)`;
+  }
+  for (const e of DATA.edges) {
+    const a = pos.get(e.s), b = pos.get(e.t);
+    e.placed = !!(a && b);
+    if (!e.placed) continue;
+    const y1 = a[1] + BH / 2, y2 = b[1] + BH / 2;
+    let x1, x2, c1, c2;
+    if (a[0] === b[0]) { x1 = x2 = a[0] + BW; c1 = c2 = x1 + Math.min(46, 18 + Math.abs(y2 - y1) / 12); }
+    else if (a[0] < b[0]) { x1 = a[0] + BW; x2 = b[0]; const d = Math.max(GX * .6, (x2 - x1) / 2); c1 = x1 + d; c2 = x2 - d; }
+    else { x1 = a[0]; x2 = b[0] + BW; const d = Math.max(GX * .6, (x1 - x2) / 2); c1 = x1 - d; c2 = x2 + d; }
+    e.el.setAttribute("d", `M${x1},${y1} C${c1},${y1} ${c2},${y2} ${x2},${y2}`);
+  }
+}
+
+/* ---- 描き直す ---- */
+function draw() {
+  const word = $("q").value.trim().toLowerCase();
+  const id = S.pin || (word ? null : S.hover);
+  const t = id ? trace(id) : null;
+  const found = !id && word ? new Set([...nodes.values()].filter(n => (n.title + n.id).toLowerCase().includes(word)).map(n => n.id)) : null;
+  map.classList.toggle("dim", !!(t || found));
+  const only = S.only && S.pin;
+  map.classList.toggle("only", !!only);
+  layout(only ? new Set([id, ...t.out, ...t.inn]) : null);
+  for (const n of nodes.values()) {
+    const self = n.id === id, out = !!t && !self && t.out.has(n.id), inn = !!t && !self && !out && t.inn.has(n.id);
+    n.el.className = "box" + (self ? " self on" : out ? " out on" : inn ? " in on" : found && found.has(n.id) ? " on" : "")
+      + (n.el.classList.contains("gone") ? " gone" : "");
+    n.tag.textContent = !t || self ? "" : labels(id, n.id);
+  }
+  for (const e of DATA.edges) {
+    const dir = t && t.es.get(e);
+    e.el.setAttribute("class", [e.kind, dir || "", e.placed && usable(e) ? "" : "hide"].join(" ").trim());
+    if (dir && e.placed) svg.append(e.el);
+  }
+}
+const edgeOf = (s, t) => DATA.edges.find(e => e.s === s && e.t === t && usable(e));
+function labels(a, b) {
+  const e = edgeOf(a, b) || edgeOf(b, a);
+  if (!e) return "";
+  return joinLabels(e.labels);
+}
+/* 「工程4」「工程7」は「工程4・7」にまとめる */
+function joinLabels(ls) {
+  const nums = ls.filter(l => /^工程\d+$/.test(l)).map(l => l.slice(2));
+  const rest = ls.filter(l => !/^工程\d+$/.test(l));
+  return [...(nums.length ? ["工程" + nums.join("・")] : []), ...rest].join("、");
+}
+
+function hover(id) { S.hover = id; if (!S.pin) draw(); }
+function pin(id, reveal) {
+  S.pin = id; S.problems = false;
+  if (!id) { S.only = false; S.hover = null; }
+  draw(); drawPanel();
+  history.replaceState(null, "", id ? "#" + encodeURIComponent(id) : location.pathname + location.search);
+  if (id && reveal) nodes.get(id).el.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+}
+
+/* ---- 右の欄 ---- */
+const go = (id, text) => el("button", { class: "go", onclick: () => pin(id, true) }, text || nodes.get(id).title);
+function linkList(title, rows) {
+  if (!rows.length) return [];
+  return [el("h3", {}, title), el("ul", {}, ...rows.map(([id, note]) =>
+    el("li", {}, go(id), note ? el("span", { class: "note" }, "　" + note) : null)))];
+}
+const KIND = { route: "", order: "", sub: "", use: "", family: "系統の共通の部分", via: "", material: "", run: "", mention: "本文で名前を挙げている" };
+const noteOf = e => joinLabels(e.labels) || KIND[e.kind];
+
+function flowSection(n) {
+  const f = n.flow;
+  const nameOf = k => { const s = f.steps.find(s => s.n === k); return s ? `${k} ${s.name}` : String(k); };
+  return [
+    el("h3", {}, "工程の順番"),
+    el("p", { class: "note" }, `工程${f.starts.join("か")} から始める。どの応答も、最後に工程「渡す」を行う。`),
+    el("ul", { class: "steps" }, ...f.steps.map(s => el("li", {},
+      el("span", { class: "num" }, String(s.n)),
+      el("div", {},
+        s.files.length === 1 ? go(s.files[0], s.name) : el("div", {}, s.name),
+        ...(s.files.length > 1 ? s.files.map(x => el("div", {}, go(x))) : []),
+        s.other ? el("div", { class: "note" }, "サブエージェントが行う") : null,
+        ...s.exits.map(x => el("div", { class: "note" }, `${x.label} → ${x.to ? nameOf(x.to) : x.text}`)),
+        s.needs.length ? el("div", { class: "note" }, `前提の工程：${s.needs.join("・")}`) : null)))),
+    el("h3", {}, "応答の区切り"),
+    el("ul", {}, ...f.responses.map(r => el("li", {}, `${r.nth}の応答：工程${r.steps}`, el("div", { class: "note" }, r.end)))),
+  ];
+}
+/* この工程が、どの工程表の何番で、前と後に何があるか */
+function placeSection(n) {
+  const rows = [];
+  for (const f of nodes.values()) for (const s of f.flow ? f.flow.steps : []) {
+    if (!s.files.includes(n.id)) continue;
+    const before = f.flow.steps.filter(p => p.leads.includes(s.n) && p.n !== s.n).map(p => `${p.n} ${p.name}`);
+    rows.push(el("li", {}, go(f.id), `　工程${s.n}`,
+      before.length ? el("div", { class: "note" }, "前：" + before.join("、")) : null,
+      ...s.exits.map(x => {
+        const to = f.flow.steps.find(p => p.n === x.to);
+        return el("div", { class: "note" }, `${x.label} → ${to ? to.n + " " + to.name : x.text}`);
+      })));
+  }
+  return rows.length ? [el("h3", {}, "工程表の中での位置"), el("ul", {}, ...rows)] : [];
+}
+function drawPanel() {
+  panel.replaceChildren();
+  panel.hidden = !S.pin && !S.problems;
+  const close = el("button", { class: "btn", onclick: () => pin(null) }, "閉じる");
+  if (S.problems) {
+    const kinds = [...new Set(DATA.problems.map(p => p.kind))];
+    panel.append(el("div", { class: "bar" }, el("h2", {}, "確かめた方がよい所"), close),
+      el("p", { class: "note" }, "ファイルどうしの書き方の食い違いを、機械で拾ったもの。直すべきかは、中身を見て決める。"));
+    for (const k of kinds) panel.append(el("h3", {}, k), el("ul", {}, ...DATA.problems.filter(p => p.kind === k)
+      .map(p => el("li", {}, go(p.node), p.text ? el("div", { class: "note" }, p.text) : null))));
+    if (!kinds.length) panel.append(el("p", {}, "見つからなかった。"));
+    return;
+  }
+  if (!S.pin) return;
+  const n = nodes.get(S.pin);
+  const out = DATA.edges.filter(e => e.s === n.id), inn = DATA.edges.filter(e => e.t === n.id);
+  const strong = e => e.kind !== "mention", weak = e => e.kind === "mention";
+  const to = e => [e.t, noteOf(e)], from = e => [e.s, noteOf(e)];
+  panel.append(...[
+    el("div", { class: "bar" }, el("h2", {}, n.title), close),
+    el("div", { class: "file" }, n.id),
+    n.desc ? el("p", {}, n.desc) : null,
+    el("div", { class: "acts" },
+      el("button", { class: "btn", "aria-pressed": S.only, onclick: () => { S.only = !S.only; draw(); drawPanel(); $("scroll").scrollTo(0, 0); } }, "関係する箱だけを並べる"),
+      el("a", { class: "btn", href: "vscode://file" + encodeURI(n.path) }, "VSCode で開く")),
+    ...DATA.problems.filter(p => p.node === n.id).map(p => el("p", { class: "note" }, `確かめた方がよい所：${p.kind}${p.text ? "（" + p.text + "）" : ""}`)),
+    ...(n.flow ? flowSection(n) : []),
+    ...placeSection(n),
+    ...(n.table && n.table.length ? [el("h3", {}, "工程の表"), el("dl", {}, ...n.table.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v.replaceAll("`", ""))]))] : []),
+    ...linkList("この箱が指す先", out.filter(e => strong(e) && !(n.flow && e.kind === "order")).map(to)),
+    ...linkList("この箱を指している元", inn.filter(e => strong(e) && !(n.table && e.kind === "order" && e.labels.some(l => /^工程\d/.test(l)))).map(from)),
+    ...linkList("本文で名前を挙げている先", out.filter(weak).map(e => [e.t])),
+    ...linkList("本文で名前を挙げている元", inn.filter(weak).map(e => [e.s])),
+    n.body ? el("details", {}, el("summary", {}, "ファイルの中身"), el("pre", {}, n.body)) : null,
+  ].filter(Boolean));
+  panel.scrollTop = 0;
+}
+
+/* ---- 操作 ---- */
+$("made").textContent = `版 ${DATA.version}　${DATA.made} に作成`;
+$("problems").textContent = `確かめた方がよい所 ${DATA.problems.length} 件`;
+$("problems").onclick = () => { pin(null); S.problems = true; drawPanel(); };
+$("deep").onchange = $("mention").onchange = draw;
+$("q").oninput = () => { if (S.pin) pin(null); else draw(); };
+$("scroll").onclick = () => { if (S.pin) pin(null); };
+addEventListener("keydown", e => { if (e.key === "Escape") { $("q").value = ""; pin(null); } });
+const first = decodeURIComponent(location.hash.slice(1));
+if (nodes.has(first)) pin(first, true); else draw();
+</script>
+</body>
+</html>

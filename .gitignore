@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# つながりの図。scripts/map/make_map.py で作り直せる
+scripts/map/map.html
