@@ -4,7 +4,6 @@
 
 # hook が渡しきれず、エージェントが自分で開いて読んでいるもの
 steps/new-project.md|knowledge/trial-plan.md
-steps/write/paper.md|knowledge/figures.md
 
 # どの工程の表も「使うノウハウ」に挙げていないもの
 unused|knowledge/slide-upkeep.md

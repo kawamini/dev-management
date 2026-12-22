@@ -317,7 +317,7 @@ function drawPanel() {
   if (S.problems) {
     const kinds = [...new Set(DATA.problems.map(p => p.kind))];
     panel.append(el("div", { class: "bar" }, el("h2", {}, "確かめた方がよい所"), close),
-      el("p", { class: "note" }, "ファイルどうしの書き方の食い違いを、機械で拾ったもの。直すべきかは、中身を見て決める。"));
+      el("p", { class: "note" }, "ファイルどうしの書き方の食い違いと、hook がノウハウの中身を渡しきれない工程を、機械で拾ったもの。直すべきかは、中身を見て決める。"));
     for (const k of kinds) panel.append(el("h3", {}, k), el("ul", {}, ...DATA.problems.filter(p => p.kind === k)
       .map(p => el("li", {}, go(p.node), p.text ? el("div", { class: "note" }, p.text) : null))));
     if (!kinds.length) panel.append(el("p", {}, "見つからなかった。"));

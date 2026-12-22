@@ -38,6 +38,7 @@ PLUGIN = HERE.parent.parent / "plugins" / "dev-management"
 CORE = PLUGIN / "core"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(CORE / "scripts"))
+from give_knowledge import compose_knowledge  # noqa: E402
 from parts import cell, load_flows, next_steps, required  # noqa: E402
 
 OUTSIDE = ("hooks/", "agents/", "skills/")  # core/ の外で、箱にするフォルダ。それ以外の箱の id は core/ からのパス
@@ -223,18 +224,6 @@ class Edges:
         return (s, t) in self.all
 
 
-def used_by_line(node):
-    """ノウハウの「使う工程」の行に書かれた工程の名前。「書く／A・B」は「書く／A」「書く／B」に分ける"""
-    m = re.search(r"^\*\*使う工程\*\*：(.+)$", read(node), re.M)
-    if not m:
-        return None
-    names = []
-    for item in re.sub(r"（[^）]*）", "", m.group(1)).split("。")[0].split("、"):
-        family, _, kinds = item.strip().partition("／")
-        names += [f"{family}／{k}" for k in kinds.split("・")] if kinds else [family]
-    return set(names)
-
-
 def find_problems(nodes, edges, refs, index):
     """つながりの上で、確かめた方がよい所"""
     out = []
@@ -251,20 +240,10 @@ def find_problems(nodes, edges, refs, index):
         if n not in index:
             out.append({"node": n, "kind": "core/README.md の一覧に無い", "text": ""})
 
-    plain = {n: re.sub(r"（[^）]*）", "", title_of(n)) for n in main if n.startswith("steps/")}
-    for k in (n for n in main if n.startswith("knowledge/")):
-        said = used_by_line(k)
-        if said is None:
-            continue
-        said -= {"点検する"}  # 点検する工程は、前に開いた工程からノウハウを集めるので、表では指していない
-        linked = {plain[s] for (s, t) in edges.all if t == k and s in plain}
-        used = {plain[s] for (s, t), e in edges.all.items() if t == k and s in plain and e["kind"] == "use"}
-        extra = sorted(x for x in said if x not in linked and not any(a.startswith(x + "／") for a in linked))
-        missing = sorted(x for x in used if x not in said and x.split("／")[0] not in said)
-        if extra:
-            out.append({"node": k, "kind": "「使う工程」の行にあるのに、その工程のファイルが指していない", "text": "、".join(extra)})
-        if missing:
-            out.append({"node": k, "kind": "工程の表が指しているのに、「使う工程」の行に無い", "text": "、".join(missing)})
+    for s in (n for n in main if n.startswith("steps/")):
+        rest = compose_knowledge(s)[3]
+        if rest:
+            out.append({"node": s, "kind": "hook が1回に渡せる量を超え、中身が渡らないノウハウがある", "text": "、".join(rest)})
     return out
 
 
