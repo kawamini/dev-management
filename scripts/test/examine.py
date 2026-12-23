@@ -244,7 +244,7 @@ def check_entry(conf, home, env):
               ("Copilot", "PreCompact", None, {"transcript_path": f"{home}/.copilot/session-state/test/events.jsonl", "trigger": "auto"}, ""),
               ("Copilot", said, None, {"session_id": "other"}, cue), ("Copilot", said, None, {}, full), ("Copilot", said, None, {}, cue),
               ("Copilot", said, None, {"session_id": None}, full), ("Copilot", said, None, {"session_id": None}, full)]
-    env = {**env, "TMPDIR": home, "TEMP": home, "TMP": home}  # 控えを、手元の一時フォルダに残さない
+    env = {**env, "TMPDIR": home, "TEMP": home, "TMP": home, "CLAUDE_PLUGIN_DATA": os.path.join(home, "data")}  # 控えと議事録の状態を、手元に残さない
     names = {full: "全文", cue: "合図", "": "何も入らない"}
     for n, (tool, event, source, extra, want) in enumerate(cases, 1):
         data = {"hook_event_name": event, "session_id": "test", "cwd": home, **extra, **({"source": source} if source else {"prompt": "テスト"})}
@@ -270,6 +270,8 @@ def check_entry(conf, home, env):
                 except (ValueError, KeyError, TypeError):
                     broken.append(f"依頼の判定の hook の出力を、{where}で、エージェントが読める JSON として読めない")
         text = "".join(got)
+        if want and text.startswith(want + "\n\n") and text[len(want) + 2:].startswith(("# 議事録を残すかを尋ねる", "議事録を残すかについて")):
+            text = want  # 後に、議事録を残すかどうかの文（core/scripts/gijiroku.py）が付く。その中身は test_gijiroku.py が調べる
         if text != want:
             broken.append(f"依頼の判定の hook が、{where}で違う文を入れる：{names[want]}のはずが、{names.get(text, f'{len(text):,}字の別の文')}")
     if len(full) > HOOK_LIMIT:

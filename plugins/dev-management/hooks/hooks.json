@@ -1,5 +1,5 @@
 {
-  "description": "dev-management の依頼の判定（core/ENTRY.md）をエージェントの入力に入れる。Claude Code では、会話の最初と要約の直後に全文を入れ、ユーザーが発言するたびには、全文に従うよう促す短い合図（core/ENTRY_CUE.md）を入れる。Copilot では、会話の最初の発言と、要約の後の最初の発言に全文を入れ、ほかの発言には合図を入れる（要約の直前の PreCompact で、全文を渡した控えを消す）。どの Skill が読み込まれるかに関係なく、毎回同じ判断の手順を通すため。開いたプロジェクトに古い形の途中の試行があれば、そのことも知らせる（core/scripts/give_entry.py）。エージェントが工程のファイルを開いた直後に、その工程で使うノウハウの中身を渡す（core/scripts/give_knowledge.py）。そのファイルが工程「渡す」のときは、回答を書く前に、行うはずの工程に抜けが無いかを調べて伝える（core/scripts/deliver.py）。応答を終えるときは、応答を止めず、工程のとおりにできたかを試用のログに残す（core/scripts/check_response.py）。Claude Code と GitHub Copilot（CLI と VS Code）が、このファイルをそのまま読む（道具ごとの入出力の違いは core/scripts/harness.py）",
+  "description": "dev-management の依頼の判定（core/ENTRY.md）をエージェントの入力に入れる。Claude Code では、会話の最初と要約の直後に全文を入れ、ユーザーが発言するたびには、全文に従うよう促す短い合図（core/ENTRY_CUE.md）を入れる。Copilot では、会話の最初の発言と、要約の後の最初の発言に全文を入れ、ほかの発言には合図を入れる（要約の直前の PreCompact で、全文を渡した控えを消す）。どの Skill が読み込まれるかに関係なく、毎回同じ判断の手順を通すため。開いたプロジェクトに古い形の途中の試行があれば、そのことも知らせる（core/scripts/give_entry.py）。エージェントが工程のファイルを開いた直後に、その工程で使うノウハウの中身を渡す（core/scripts/give_knowledge.py）。そのファイルが工程「渡す」のときは、回答を書く前に、行うはずの工程に抜けが無いかを調べて伝える（core/scripts/deliver.py）。エージェントが議事録のファイルを書いた直後に、その場所を覚える（core/scripts/gijiroku.py）。応答を終えるときは、応答を止めず、工程のとおりにできたかを試用のログに残す（core/scripts/check_response.py）。Claude Code と GitHub Copilot（CLI と VS Code）が、このファイルをそのまま読む（道具ごとの入出力の違いは core/scripts/harness.py）",
   "hooks": {
     "SessionStart": [
       {
@@ -42,6 +42,16 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/knowledge.sh\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/gijiroku.sh\"",
             "timeout": 10
           }
         ]

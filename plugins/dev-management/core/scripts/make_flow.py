@@ -1,10 +1,10 @@
-"""幹と枝の記録（記録.md）から、フロー図の HTML を作る。
+"""議事録（議事録<番号>.md）から、フロー図の HTML を作る。
 
 使い方：
-  python3 make_flow.py <記録.md> <出力.html> <図の番号> <所属する md の名前>
-  例：（discuss_wip/ で）python3 make_flow.py 会話の幹と枝の管理/記録.md 会話の幹と枝の管理/figures/報告資料_fig1_flow.html 図1 報告資料.md
+  python3 make_flow.py <議事録> <出力.html> <図の番号> <所属する md の名前>
+  例：（discuss_wip/ で）python3 make_flow.py 会話の幹と枝の管理/議事録1.md 会話の幹と枝の管理/figures/報告資料_fig1_flow.html 図1 報告資料.md
 
-記録の書式は、記録のひな形（core/templates/discuss/記録.md）の冒頭のコメントにある。
+議事録の書式は、議事録のひな形（core/templates/discuss/議事録.md）の冒頭のコメントにある。
 """
 import html
 import re
@@ -453,7 +453,7 @@ page = f'''<!doctype html>
 <body>
 <div class="fig">
  <div class="hd">
-  <div class="src">{FIGNO} ／ {html.escape(MDNAME)}（幹と枝の記録から作った図。幹：{html.escape(rec["title"])}）</div>
+  <div class="src">{FIGNO} ／ {html.escape(MDNAME)}（議事録から作った図。話題：{html.escape(rec["title"])}）</div>
   <h1>{html.escape(claim)}</h1>
   <p class="lead">上から下へ、会話の順に並べた。左端の番号は、この幹でのあなたの発言の順である。<span class="k">左の黒い枠と太い線が幹</span>で、枠の1行目の太字が、そのとき幹で話していた論点、灰色の帯の ✓ の行が、そこで決まったことである。<span class="kb">右の青い枠と線が枝</span>で、枠の左上の A1 などは、枝の中の順番である。枝の枠は、どれも、あなたの発言と、それへの私の答えの組である。枝から幹への矢印は、その枝で出た結論が、矢印の先の幹のノードで決まったことを表す。薄い青で塗った枠は、枝の最後のやり取りである。<span class="kg">灰色の点線</span>は、幹が止まっている区間を表す。</p>
  </div>

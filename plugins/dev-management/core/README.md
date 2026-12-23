@@ -10,9 +10,10 @@ core/
 │   ├── parts.py                  # 工程表・工程・ノウハウのファイルの読み取り（下の3つのスクリプトが使う）
 │   ├── harness.py                # Claude Code と Copilot で違う、hook の入出力と会話の記録の形の吸収
 │   ├── give_entry.py             # 会話の最初・要約の直後・発言のたびに、依頼の判定の全文か合図を渡す（hooks/entry.sh から）
+│   ├── gijiroku.py               # 議事録を残すかどうかを会話ごとに覚え、オンとオフを切り替える（give_entry.py が使う。hooks/gijiroku.sh が、書いた議事録の場所を覚えるのに使う。エージェントもコマンドとして動かす）
 │   ├── give_knowledge.py         # 工程のファイルを開いた直後に、その工程のノウハウの中身を渡す。点検する工程には、その応答で前に開いた工程のノウハウの点検の項目を渡す
 │   ├── deliver.py                # 工程「渡す」のファイルを開いた直後に、この応答で行うはずの工程に抜けが無いかを調べる（give_knowledge.py が使う）。抜けがあれば、行う工程と、前提の工程から決まるやり直す工程を伝え、無ければ、工程表の印と、回答に入れる見出しを渡す
-│   ├── make_flow.py              # hook からではなく、ユーザーが図を見たいと言ったときに動かす：幹と枝の記録から、フロー図の HTML を作る
+│   ├── make_flow.py              # hook からではなく、ユーザーが図を見たいと言ったときに動かす：議事録から、フロー図の HTML を作る
 │   ├── draw_trials.py            # hook からではなく、エージェントが動かす：試行の台帳の表から、試行のグラフの図を作る
 │   ├── check_response.py         # 工程表の中の応答が、工程のとおりにできているか（工程表の印と応答の区切り・出口のつながり・工程の行った跡・工程とノウハウのファイルを読んだか、「渡す」を開いたか）を調べ、試用のログに残す。応答は止めない（正式運用では消す）
 │   ├── trial_log.py              # 試用の間だけ：3つの hook が動いた様子をログに残す（正式運用では消す。リポジトリの README の「試用のログ」）
@@ -56,7 +57,7 @@ core/
 │   ├── describe-project.md       # プロジェクトの説明を書く（AGENTS.md）
 │   ├── revoke.md                 # 記録を取り消す（工程表の外）
 │   ├── migrate-trial.md          # 試行を新しい形に移す（工程表の外。古い形の途中の試行があると、依頼の判定の hook が知らせる）
-│   ├── track-conversation.md     # 幹と枝を記録する（工程表の外。依頼の判定の問い4 から）
+│   ├── track-conversation.md     # 議事録を書く（工程表の外。議事録がオンのとき、依頼の判定の問い4 から）
 │   ├── multi-project.md          # 複数のプロジェクトを扱う（工程表の外）
 │   ├── write/                    # 「書く」の系統
 │   │   ├── FAMILY.md             # 系統の共通の部分
@@ -68,7 +69,7 @@ core/
 │   │   ├── report.md             # 種類：レポート（試行の 02_results）
 │   │   ├── retrospect.md         # 種類：会話の振り返り
 │   │   ├── branch-doc.md         # 種類：枝の最後の文書
-│   │   ├── report-parts.md       # 種類：報告資料（幹と枝の記録から書き足す）
+│   │   ├── report-parts.md       # 種類：報告資料（議事録から書き足す）
 │   │   └── slide.md              # 種類：スライド（作るエージェントが行う）
 │   ├── check.md                  # 点検する
 │   ├── propose-fix.md            # 直し方を提案する
@@ -90,7 +91,7 @@ core/
 │   ├── doc-layout.md             # 文書の構成（主に論文解説。構成を決める工程が読む）
 │   ├── summary.md                # 全体像（書く／全体像）
 │   ├── retrospect.md             # 会話の振り返り（書く／会話の振り返り）
-│   ├── conversation.md           # 幹と枝の記録（幹と枝を記録する）
+│   ├── conversation.md           # 議事録（議事録を書く）
 │   ├── discussion-docs.md        # 枝の最後の文書と報告資料（書く／枝の最後の文書・報告資料）
 │   ├── paper-design.md           # 論文解説の設計書（設計書を作る）
 │   ├── paper-review.md           # 論文解説の確かめ方（確かめる／論文解説）
@@ -110,7 +111,7 @@ core/
 │   ├── plan-page.md              # 計画の HTML（試行の入口。データの項目、書く時機、画面の組み方）
 │   ├── report.md                 # 解説レポート（02_results）
 │   └── project-setup.md          # プロジェクトの作り方とつなぎ方、非公開リポジトリ
-├── templates/                    # ひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、discuss：幹と枝の記録、decision.md）
+├── templates/                    # ひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、discuss：議事録、decision.md）
 └── slide/                        # スライドの資料と道具（形の骨組みと例、図の種類ごとの規則、部品、check.py・shoot.py）。中身は slide/README.md
 ```
 

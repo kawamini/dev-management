@@ -15,6 +15,9 @@ ENTRY.md と ENTRY_CUE.md の中の {{ROOT}} は、プラグインのフォル�
 発言のたびに入れる文の前に、そのことを知らせる段落を足す。試行のフォルダの有無は PC ごとに違うので、どの PC でも、
 開いたプロジェクトのファイルを見て決める。移し終えると report/plan.html ができるので、知らせは出なくなる。
 
+発言のたびに入れる文の後には、議事録を残すかどうかの文を足す（gijiroku.py）。会話の最初の発言では、残すかを尋ねる文、オンとオフが切り替わった発言では、
+その知らせ、オンの間の発言では「議事録：オン」の合図である。オフの間は何も足さない。要約の後に入れる全文には、議事録の場所と切り替えのコマンドを足す。
+
 使い方：give_entry.py <プラグインのフォルダ> [SessionStart か PreCompact]。2つ目を省くと、発言のたびの hook として動く。標準入力は hook の入力の JSON（試用のログに発言を残すのに使う。読めなくても依頼の判定は出す）
 """
 import json
@@ -23,6 +26,7 @@ import pathlib
 import re
 import sys
 
+import gijiroku
 import trial_log
 from harness import context_output, given_note, is_claude_code
 
@@ -99,6 +103,15 @@ def forget(data):
     trial_log.write("compact", data, trigger=data.get("trigger"))
 
 
+def safely(work, data, empty):
+    """議事録の処理を行う。そこで何が起きても、依頼の判定は出し、ユーザーの発言は止めない"""
+    try:
+        return work(data)
+    except Exception:
+        trial_log.error("gijiroku", data)
+        return empty
+
+
 def main():
     root = pathlib.Path(sys.argv[1]) if len(sys.argv) >= 2 else pathlib.Path(__file__).resolve().parents[2]
     event = sys.argv[2] if len(sys.argv) >= 3 else "UserPromptSubmit"
@@ -112,12 +125,16 @@ def main():
     data = data if isinstance(data, dict) else {}
     claude = is_claude_code(data)
     if event == "PreCompact":  # 文は出さない。Claude Code では、ここで出した文が要約の指示になってしまう
+        safely(gijiroku.on_compact, data, None)
         if not claude:
             forget(data)
         return 0
     if event == "SessionStart":
         if claude:
             text = entry.read_text(encoding="utf-8").replace("{{ROOT}}", str(root))
+            more = safely(gijiroku.after_compact, data, "") if data.get("source") == "compact" else ""
+            if more:
+                text += "\n\n" + more
             print(context_output(event, text))
             trial_log.write("start", data, source=data.get("source"), entry_chars=len(text))
         return 0
@@ -129,8 +146,11 @@ def main():
         ids = []  # 確かめられなくても、依頼の判定は出す
     if ids:
         text = old_notice(root, ids) + text
+    note, state = safely(lambda d: gijiroku.on_prompt(d, full=not short), data, ("", None))
+    if note:
+        text += "\n\n" + note
     print(context_output(event, text))
-    trial_log.write("entry", data, prompt=data.get("prompt"), entry_chars=len(text))
+    trial_log.write("entry", data, prompt=data.get("prompt"), entry_chars=len(text), gijiroku=state)
     return 0
 
 

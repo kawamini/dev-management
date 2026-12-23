@@ -160,7 +160,7 @@ def compose_checks(step, earlier):
     return head, [f"===== core/{q} =====\n{body}" for q, body in parts], [], rest
 
 
-DELIVER_NEXT = (f"チャットの回答は、この応答で行う工程と、ほかの作業（文書の書き換え、コミット、幹と枝の記録）をすべて終え、"
+DELIVER_NEXT = (f"チャットの回答は、この応答で行う工程と、ほかの作業（文書の書き換え、コミット、議事録への書き足し）をすべて終え、"
                 f"工程「渡す」（core/{DELIVER}）のファイルを開いてから、1回だけ書く。それまでは、回答の文を画面に出さない。")
 
 
