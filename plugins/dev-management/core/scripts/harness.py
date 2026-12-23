@@ -7,7 +7,8 @@ give_entry.py・give_knowledge.py・deliver.py・check_response.py が使う。�
 - 会話の記録の場所：Claude Code はどの hook にも transcript_path を渡す。Copilot は Stop の hook にだけ渡し、
   道具の後の hook には session_id だけを渡す。記録は ~/.copilot/session-state/<session_id>/events.jsonl にある
 - 会話が要約された直後の hook：Claude Code は SessionStart（source が compact）を動かす。Copilot にあるのは要約の直前の知らせ
-  （PreCompact）だけで、文を渡せない。そのため、依頼の判定の全文を会話に1回だけ入れる形は、Claude Code でだけ使う（is_claude_code）
+  （PreCompact）だけで、文を渡せない。そのため Copilot では、全文を渡したことを会話ごとの控え（given_note）に残し、要約の直前に
+  控えを消して、次の発言で全文を入れ直す
 - 会話の記録：Claude Code は各行が発言か道具の結果（type が user・assistant）、Copilot は各行が出来事
   （type が user.message・assistant.message・tool.execution_complete・hook.end など）。どちらも events() で
   同じ並びに直す
@@ -36,6 +37,17 @@ def is_claude_code(data):
     path = str(data.get("transcript_path") or "").replace("\\", "/")
     base = (os.environ.get("CLAUDE_CONFIG_DIR") or "").replace("\\", "/").rstrip("/")
     return "/.claude/projects/" in path or bool(base) and path.startswith(base + "/projects/")
+
+
+def given_note(data):
+    """依頼の判定の全文を、この会話に渡したことを示す控えのファイル。一時フォルダに置く（消えても、次の発言で全文が入るだけで済む）。
+    会話の番号が分からなければ None。サブエージェントの会話は、親とは別に数える"""
+    sid = data.get("session_id")
+    if not sid:
+        return None
+    import tempfile
+    name = re.sub(r"[^\w-]", "_", "-".join(["entry", str(sid), *([str(data["agent_id"])] if data.get("agent_id") else [])]))
+    return pathlib.Path(tempfile.gettempdir()) / "dev-management-hooks" / f"{name}.txt"
 
 
 def opened_file(data):

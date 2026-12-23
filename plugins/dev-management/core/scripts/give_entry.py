@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""依頼の判定の文（core/ENTRY.md）を、エージェントの入力に入れる。SessionStart と UserPromptSubmit の hook（hooks/entry.sh）から使う。
+"""依頼の判定の文（core/ENTRY.md）を、エージェントの入力に入れる。SessionStart・UserPromptSubmit・PreCompact の hook（hooks/entry.sh）から使う。
 
 発言のたびに全文を入れると、同じ文が会話にたまり続けるので、道具と時機によって、入れる文を変える（理由は decisions/D08）。
 - Claude Code：会話の最初と、会話が要約された直後（SessionStart）に、全文を入れる。発言のたび（UserPromptSubmit）には、
   全文に従うよう促す合図（core/ENTRY_CUE.md）だけを入れる
-- Copilot と、見分けられない道具：発言のたびに全文を入れる。会話の始まりには何も入れない。Copilot には、要約の直後に文を入れる
-  hook が無く、全文が要約で消えると戻せないため
+- Copilot と、見分けられない道具：会話の最初の発言と、会話が要約された後の最初の発言に、全文を入れる。ほかの発言には、合図だけを入れる。
+  Copilot には、要約の直後に文を入れる hook が無い。そこで、全文を渡したら会話ごとの控えを作り、要約の直前（PreCompact）に控えを消す。
+  控えが無い発言には、全文を入れる。控えを作れないときや、会話の番号が分からないときは、発言のたびに全文が入る
 
 ENTRY.md と ENTRY_CUE.md の中の {{ROOT}} は、プラグインのフォルダの絶対パスに置き換える（エージェントは環境変数を読めないので、
 工程のファイルを開けるように実際のパスを渡す）。Claude Code と Copilot のどちらにも届く JSON（harness.context_output）で出す。
@@ -14,7 +15,7 @@ ENTRY.md と ENTRY_CUE.md の中の {{ROOT}} は、プラグインのフォル�
 発言のたびに入れる文の前に、そのことを知らせる段落を足す。試行のフォルダの有無は PC ごとに違うので、どの PC でも、
 開いたプロジェクトのファイルを見て決める。移し終えると report/plan.html ができるので、知らせは出なくなる。
 
-使い方：give_entry.py <プラグインのフォルダ> [SessionStart]。2つ目を省くと、発言のたびの hook として動く。標準入力は hook の入力の JSON（試用のログに発言を残すのに使う。読めなくても依頼の判定は出す）
+使い方：give_entry.py <プラグインのフォルダ> [SessionStart か PreCompact]。2つ目を省くと、発言のたびの hook として動く。標準入力は hook の入力の JSON（試用のログに発言を残すのに使う。読めなくても依頼の判定は出す）
 """
 import json
 import os
@@ -23,7 +24,7 @@ import re
 import sys
 
 import trial_log
-from harness import context_output, is_claude_code
+from harness import context_output, given_note, is_claude_code
 
 
 RUNNING = {"running", "paused"}  # 途中の試行の status（core/knowledge/trial-node.md の「status と誤り」）
@@ -75,6 +76,29 @@ def old_notice(root, ids):
             f"移すときは、工程 `{root}/core/steps/migrate-trial.md` を開いて行う。\n\n")
 
 
+def already_given(data):
+    """Copilot で、全文をこの会話に渡してあるか。まだなら、これから渡すので控えを作る"""
+    try:
+        note = given_note(data)
+        if note is None:
+            return False
+        if note.is_file():
+            return True
+        note.parent.mkdir(parents=True, exist_ok=True)
+        note.write_text("", encoding="utf-8")
+    except OSError:
+        pass  # 控えを作れなければ、次の発言でも全文を渡す
+    return False
+
+
+def forget(data):
+    """Copilot で会話が要約される直前に、控えを消す。次の発言で全文が入り直す"""
+    note = given_note(data)
+    if note:
+        note.unlink(missing_ok=True)
+    trial_log.write("compact", data, trigger=data.get("trigger"))
+
+
 def main():
     root = pathlib.Path(sys.argv[1]) if len(sys.argv) >= 2 else pathlib.Path(__file__).resolve().parents[2]
     event = sys.argv[2] if len(sys.argv) >= 3 else "UserPromptSubmit"
@@ -86,14 +110,19 @@ def main():
     except Exception:
         data = {}
     data = data if isinstance(data, dict) else {}
-    once = is_claude_code(data) and cue.is_file()  # 全文を、会話の最初と要約の直後にだけ入れるか
+    claude = is_claude_code(data)
+    if event == "PreCompact":  # 文は出さない。Claude Code では、ここで出した文が要約の指示になってしまう
+        if not claude:
+            forget(data)
+        return 0
     if event == "SessionStart":
-        if once:
+        if claude:
             text = entry.read_text(encoding="utf-8").replace("{{ROOT}}", str(root))
             print(context_output(event, text))
             trial_log.write("start", data, source=data.get("source"), entry_chars=len(text))
         return 0
-    text = (cue if once else entry).read_text(encoding="utf-8").replace("{{ROOT}}", str(root))
+    short = cue.is_file() and (claude or already_given(data))
+    text = (cue if short else entry).read_text(encoding="utf-8").replace("{{ROOT}}", str(root))
     try:
         ids = old_trials(data.get("cwd") or os.getcwd())
     except Exception:

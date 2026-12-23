@@ -42,8 +42,8 @@ def turns_of(rows):
     """会話ごとに、発言で区切った turn の並び。turn は {"entry": 行 or None, "knowledge": [...], "check": [...], "error": [...]}"""
     sessions = collections.OrderedDict()
     for r in rows:
-        if r["event"] == "start":
-            continue  # 会話の最初か要約の直後に全文を渡した記録。発言ではない
+        if r["event"] in ("start", "compact"):
+            continue  # 会話の始まりか要約のときの記録。発言ではない
         ts = sessions.setdefault(r.get("session") or "?", [])
         if r["event"] == "entry" and ts and r.get("tokens"):
             # 発言の行のトークン数は、前の応答の後から発言までの分（バックグラウンドのサブエージェントなど）。前の発言に入れる

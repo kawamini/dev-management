@@ -228,8 +228,8 @@ def check_hooks():
 
 def check_entry(conf, home, env):
     """依頼の判定の全文と合図が、道具と時機ごとに正しく入るか。hooks.json に書かれた命令を、そのとおりに動かす。
-    Claude Code で全文が入らない時機があると、要約の後の会話が合図だけになり、判定が抜ける。Copilot は、要約の後に全文を入れ直せないので、
-    発言のたびに全文が要る（会話の始まりにも入ると、二重になる）"""
+    Claude Code で全文が入らない時機があると、要約の後の会話が合図だけになり、判定が抜ける。Copilot では、
+    最初の発言と、要約の後の最初の発言に全文が入り、ほかの発言には合図が入る。cases は上から順に動かし、控えが次の発言に効くことも見る"""
     full, cue = (read(CORE / f).replace("{{ROOT}}", str(PLUGIN)) for f in ("ENTRY.md", "ENTRY_CUE.md"))
     title = full.splitlines()[0].lstrip("# ")
     if not cue.startswith(title + "：") or f"「{title}」" not in cue or str(CORE / "ENTRY.md") not in cue:
@@ -237,12 +237,18 @@ def check_entry(conf, home, env):
     claude = {"transcript_path": f"{home}/.claude/projects/p/test.jsonl"}
     cases = [("Claude Code", "SessionStart", s, claude, full) for s in ("startup", "clear", "compact")]
     cases += [("Claude Code", "SessionStart", s, claude, "") for s in ("resume", "fork")]  # 前の会話の記録に、全文が残っている
-    cases += [("Claude Code", "UserPromptSubmit", None, claude, cue), ("Copilot", "UserPromptSubmit", None, {}, full)]
+    cases += [("Claude Code", "UserPromptSubmit", None, claude, cue), ("Claude Code", "PreCompact", None, claude, "")]
     cases += [("Copilot", "SessionStart", s, {}, "") for s in ("startup", "resume", "new")]
+    said = "UserPromptSubmit"
+    cases += [("Copilot", said, None, {}, full), ("Copilot", said, None, {}, cue), ("Copilot", said, None, {"session_id": "other"}, full),
+              ("Copilot", "PreCompact", None, {"transcript_path": f"{home}/.copilot/session-state/test/events.jsonl", "trigger": "auto"}, ""),
+              ("Copilot", said, None, {"session_id": "other"}, cue), ("Copilot", said, None, {}, full), ("Copilot", said, None, {}, cue),
+              ("Copilot", said, None, {"session_id": None}, full), ("Copilot", said, None, {"session_id": None}, full)]
+    env = {**env, "TMPDIR": home, "TEMP": home, "TMP": home}  # 控えを、手元の一時フォルダに残さない
     names = {full: "全文", cue: "合図", "": "何も入らない"}
-    for tool, event, source, extra, want in cases:
+    for n, (tool, event, source, extra, want) in enumerate(cases, 1):
         data = {"hook_event_name": event, "session_id": "test", "cwd": home, **extra, **({"source": source} if source else {"prompt": "テスト"})}
-        where = f"{tool} の {event}" + (f"（{source}）" if source else "")
+        where = f"{tool} の {event}" + (f"（{source}）" if source else "") + f"（{n}番目の確かめ）"
         got = []
         for group in conf["hooks"].get(event, []):
             # Copilot は SessionStart の matcher を見ないので、いつも動くものとして調べる
