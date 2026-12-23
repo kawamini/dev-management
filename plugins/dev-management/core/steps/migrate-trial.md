@@ -8,7 +8,7 @@
 |---|---|
 | 受け取るもの | 古い形の試行のノード（`trials/<ID>/`）。ノード本体、`report/01_plan.md`、`report/00_summary.md`、`outputs/` |
 | 出すもの | `report/01_purpose.md`、`report/steps/` のステップの md、`report/plan.html` と `report/plan-data.js`、直した `trials/INDEX.md`。ユーザーへ：移した試行と、ステップの分け方 |
-| 使うノウハウ | `knowledge/trial-plan.md`、`knowledge/plan-page.md`、`knowledge/trial-index.md`、`knowledge/git.md` |
+| 使うノウハウ | `knowledge/trial-plan.md`、`knowledge/plan-page.md`、`knowledge/trial-index.md`、`knowledge/trial-git.md` |
 | 終わる条件 | 移すと決めた試行が、すべて新しい形になり、コミットした |
 | 出口 | `移した` |
 
@@ -22,8 +22,8 @@
    2. ステップの md を作る：01_plan の「決めたこと」を、ひな形 `templates/node/report/steps/00_step.md` を写したステップの md に分ける。1つのステップにまとめるか、いくつかに分け直すかは、分け方の案を示してユーザーと決める（`knowledge/trial-plan.md` の「ステップに分ける」）。実行を終えたステップは、00_summary と `outputs/` から「結果」の節を書く
    3. 計画の HTML を作る：ひな形の `plan.html` と `plan-data.js` を `report/` に写し、ステップとその状態を書く（`knowledge/plan-page.md`）
    4. 状態と結論を移す：00_summary の状態と結論を `plan-data.js` に写す。00_summary と 01_plan は、消すか `report/old/` に移すかを、ユーザーに尋ねて決める
-   5. 台帳を直す：`trials/INDEX.md` のレビュー待ちのリンク先を、00_summary から plan.html に替える（`knowledge/trial-index.md`）
-3. 移したものを、試行ごとに `exp` 種別でコミットする（`knowledge/git.md`）。push はユーザーが指示したときだけ行う
+   5. 台帳を直す：`trials/INDEX.md` のレビュー待ちのリンク先を、00_summary から plan.html に替える。「試行の一覧」の表が無い古い形なら、ひな形の形に直す（`knowledge/trial-index.md`）
+3. 移したものを、試行ごとに `exp` 種別でコミットする（`knowledge/trial-git.md`）。push はユーザーが指示したときだけ行う
 4. 移した試行と、それぞれのステップの分け方をユーザーに伝える。途中の試行は、続きを工程表「ステップを実施する」で進められる
 
 ## 出口

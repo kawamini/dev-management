@@ -1,13 +1,18 @@
-# ノードの成果物（ログ、チェックポイント、動画など）は追跡しない
-trials/*/outputs/
-
-# report/ に選んで置いた動画など（代表の画像は img/ に置き、Git に入れる）
-trials/*/report/media/
+# ===== どのプロジェクトでも入れないもの（dev-management の core/knowledge/git.md） =====
 
 # 学習済み重み
 *.ckpt
 *.pt
+*.pth
 *.safetensors
+
+# 動画
+*.mp4
+*.mov
+*.avi
+
+# ログ
+*.log
 
 # Python
 __pycache__/
@@ -15,3 +20,16 @@ __pycache__/
 
 # 議論の途中のもの（幹と枝の記録、枝の最後の文書、報告資料）。終わったら外へ出す
 discuss_wip/
+
+# ===== 試行を進めるプロジェクトで入れないもの（core/knowledge/trial-git.md） =====
+
+# ノードの成果物（ログ、チェックポイント、動画など）
+trials/*/outputs/
+
+# report/ に選んで置いた動画など（代表の画像は img/ に置き、Git に入れる）
+trials/*/report/media/
+
+# ===== このプロジェクトだけの決まり（AGENTS.md の「コミットの決まり」） =====
+
+# サンプルを残すときは、次の行の先頭の # を外し、プロジェクトの直下の samples/ に置く
+# !/samples/**

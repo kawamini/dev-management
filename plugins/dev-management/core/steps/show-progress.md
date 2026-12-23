@@ -6,7 +6,7 @@
 |---|---|
 | 受け取るもの | 試行のフォルダ。`report/01_purpose.md`。計画の HTML のデータ `report/plan-data.js`（あれば）。前のステップの md（あれば） |
 | 出すもの | ユーザーへ：これまでのまとめ。次の工程へ：今回のセッションで行うこと（計画を立てる、またはどのステップを実施するか） |
-| 使うノウハウ | `knowledge/plan-page.md`、`knowledge/trial-plan.md` |
+| 使うノウハウ | `knowledge/plan-page.md` |
 | 終わる条件 | これまでのまとめを示した |
 | 出口 | `示した` |
 

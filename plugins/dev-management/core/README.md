@@ -13,6 +13,7 @@ core/
 │   ├── give_knowledge.py         # 工程のファイルを開いた直後に、その工程のノウハウの中身を渡す。点検する工程には、その応答で前に開いた工程のノウハウの点検の項目を渡す
 │   ├── deliver.py                # 工程「渡す」のファイルを開いた直後に、この応答で行うはずの工程に抜けが無いかを調べる（give_knowledge.py が使う）。抜けがあれば、行う工程と、前提の工程から決まるやり直す工程を伝え、無ければ、工程表の印と、回答に入れる見出しを渡す
 │   ├── make_flow.py              # hook からではなく、ユーザーが図を見たいと言ったときに動かす：幹と枝の記録から、フロー図の HTML を作る
+│   ├── draw_trials.py            # hook からではなく、エージェントが動かす：試行の台帳の表から、試行のグラフの図を作る
 │   ├── check_response.py         # 工程表の中の応答が、工程のとおりにできているか（工程表の印と応答の区切り・出口のつながり・工程の行った跡・工程とノウハウのファイルを読んだか、「渡す」を開いたか）を調べ、試用のログに残す。応答は止めない（正式運用では消す）
 │   ├── trial_log.py              # 試用の間だけ：3つの hook が動いた様子をログに残す（正式運用では消す。リポジトリの README の「試用のログ」）
 │   └── trial_report.py           # 試用の間だけ：ログを、発言ごとの表と数の集計にする
@@ -21,6 +22,7 @@ core/
 │   ├── make-paper.md             # 解説を作る（論文の解説を新しく書く）
 │   ├── make-slide.md             # スライドを作る
 │   ├── retrospect.md             # 会話を振り返る
+│   ├── new-project.md            # プロジェクトを作る（ひな形を置き、目的を AGENTS.md に書くまで）
 │   ├── start-trial.md            # 試行を始める（目的を決め、01_purpose に残すまで）
 │   ├── plan-trial.md             # 計画を立てる（ステップに分け、計画の HTML を作るまで）
 │   ├── run-step.md               # ステップを実施する（ゴールを決め、md とスライドにし、実行して閉じるまで。計画の見直しも）
@@ -32,8 +34,7 @@ core/
 │   ├── paper-design.md           # 設計書を作る（論文解説）
 │   ├── slide-outline.md          # 目次を決める（スライド。質問への解説では行わない）
 │   ├── slide-design.md           # 設計書を作る（スライド）
-│   ├── read-trials.md            # 前の試行を読む
-│   ├── decide-purpose.md         # 目的を決める
+│   ├── decide-purpose.md         # 目的を決める（プロジェクトと試行で使う）
 │   ├── make-node.md              # ノードを作る
 │   ├── show-progress.md          # これまでを示す（セッションの始めに）
 │   ├── survey.md                 # 調べる（要るときだけ）
@@ -43,14 +44,16 @@ core/
 │   ├── agree-step.md             # ステップの md を合わせる
 │   ├── write-instructions.md     # 指示書を書く（ステップごと）
 │   ├── ask-implementer.md        # 担当を尋ねる（ステップごと）
-│   ├── commit.md                 # コミットする（工程表の外でも使う）
+│   ├── commit.md                 # コミットする（どのプロジェクトでも。工程表の外でも使う）
+│   ├── commit-trial.md           # 試行をコミットする（試行を進めるプロジェクトで。工程表の外でも使う）
 │   ├── execute.md                # 実行する
 │   ├── close-step.md             # ステップを閉じる
 │   ├── revise-plan.md            # 計画を見直す（要るときだけ。一時中断・中断も）
 │   ├── record-result.md          # 結果を記録する（試行を終えるとき）
 │   ├── update-index.md           # 入口と台帳を更新する
 │   ├── review-goal.md            # 目的の見直しを尋ねる
-│   ├── new-project.md            # プロジェクトを作る（工程表の外）
+│   ├── place-template.md         # ひな形を置く（プロジェクトを作るとき）
+│   ├── describe-project.md       # プロジェクトの説明を書く（AGENTS.md）
 │   ├── revoke.md                 # 記録を取り消す（工程表の外）
 │   ├── migrate-trial.md          # 試行を新しい形に移す（工程表の外。古い形の途中の試行があると、依頼の判定の hook が知らせる）
 │   ├── track-conversation.md     # 幹と枝を記録する（工程表の外。依頼の判定の問い4 から）
@@ -96,9 +99,11 @@ core/
 │   ├── slide-request.md          # スライドの設計と依頼（目次を決める、設計書を作る）
 │   ├── slide-review.md           # スライドの確かめ方（確かめる／スライド）
 │   ├── slide-upkeep.md           # スライドの規則と形の足し方（残す）
-│   ├── git.md                    # Git（コミットの時機と対象、種別、外のリポジトリ）
+│   ├── git.md                    # Git（どのプロジェクトでも。入れないもの、例外の残し方、種別）
+│   ├── trial-git.md              # 試行の Git（実験の前のコミット、outputs/、外のリポジトリ）
+│   ├── purpose.md                # 目的の決め方（プロジェクトと試行）
 │   ├── trial-node.md             # 試行のノード（定義、本体、つながり、status）
-│   ├── trial-index.md            # 試行の台帳（trials/INDEX.md）
+│   ├── trial-index.md            # 試行の台帳（trials/INDEX.md。全部の試行の表と、グラフの図）
 │   ├── trial-files.md            # 試行のプログラムと出力（code/、outputs/、指示書、片付け）
 │   ├── trial-report.md           # 試行の report/（文書の種類、図の置き方）
 │   ├── trial-plan.md             # 試行の目的と計画（4つのフェーズ、ステップ、ゴールと判定、見直し）

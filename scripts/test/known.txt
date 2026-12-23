@@ -2,8 +2,5 @@
 # ここに無いはみ出しが出ると、run.py はコミットを止める。直したら、その行を消す（消し忘れは run.py が知らせる）。
 # 行の形：<工程のファイル>|<入りきらないノウハウ>　または　unused|<どの工程も使わないノウハウ>
 
-# hook が渡しきれず、エージェントが自分で開いて読んでいるもの
-steps/new-project.md|knowledge/trial-plan.md
-
 # どの工程の表も「使うノウハウ」に挙げていないもの
 unused|knowledge/slide-upkeep.md

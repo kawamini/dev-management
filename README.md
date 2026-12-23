@@ -235,7 +235,7 @@ powershell -ExecutionPolicy Bypass -File <置き場所>\scripts\sync.ps1     # W
 
 ## 新しいプロジェクトを始める
 
-`plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、工程「プロジェクトを作る」（`core/steps/new-project.md`）で行う。
+`plugins/dev-management/core/templates/project/` の中身をプロジェクトのルートにコピーし、`AGENTS.md` の冒頭を埋める。エージェントに頼むときは、工程表「プロジェクトを作る」（`core/flows/new-project.md`）で行う。
 
 ## ファイルのつながりを見る
 

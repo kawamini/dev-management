@@ -48,6 +48,7 @@ AREAS = [  # 仕事：フォルダの名前（案）と、枠の見出し。並�
     ("answer", "止まった質問に答える"),
     ("paper", "論文解説を作る"),
     ("slide", "スライドを作る"),
+    ("project", "プロジェクトを作る"),
     ("trial", "試行を進める"),
     ("conversation", "会話を記録し、振り返る"),
     ("common", "複数の仕事で使うもの"),
@@ -59,16 +60,17 @@ PLACE = {  # 仕事 → その仕事に置くもの。「/」で終わるもの�
     # slide-upkeep.md は、どの工程の表も「使うノウハウ」に挙げていないので、使う工程からは決まらない
     "slide": """flows/make-slide.md steps/slide-outline.md steps/slide-design.md steps/write/slide.md steps/verify/slide.md
         knowledge/slide-upkeep.md slide/""",
+    "project": """flows/new-project.md steps/place-template.md steps/describe-project.md steps/multi-project.md
+        templates/project/ templates/private/ templates/workspace/""",
     "trial": """flows/start-trial.md flows/plan-trial.md flows/run-step.md flows/finish-trial.md
-        steps/read-trials.md steps/decide-purpose.md steps/make-node.md steps/show-progress.md steps/survey.md
+        steps/make-node.md steps/show-progress.md steps/survey.md
         steps/split-steps.md steps/make-plan-page.md steps/step-goal.md steps/agree-step.md steps/write-instructions.md
         steps/ask-implementer.md steps/execute.md steps/close-step.md steps/revise-plan.md steps/record-result.md
         steps/update-index.md steps/review-goal.md steps/write/purpose.md steps/write/step.md steps/write/report.md
-        steps/new-project.md steps/revoke.md steps/migrate-trial.md steps/multi-project.md
-        templates/node/ templates/project/ templates/private/ templates/workspace/""",
+        steps/commit-trial.md steps/revoke.md steps/migrate-trial.md templates/node/""",
     "conversation": """flows/retrospect.md steps/track-conversation.md steps/write/retrospect.md steps/write/branch-doc.md
         steps/write/report-parts.md templates/discuss/""",
-    "common": """steps/check.md steps/deliver.md steps/commit.md steps/delegate.md steps/write/FAMILY.md steps/write/chat.md
+    "common": """steps/decide-purpose.md steps/check.md steps/deliver.md steps/commit.md steps/delegate.md steps/write/FAMILY.md steps/write/chat.md
         steps/verify/FAMILY.md templates/decision.md""",
 }
 
