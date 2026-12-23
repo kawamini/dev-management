@@ -6,11 +6,14 @@ give_entry.py・give_knowledge.py・deliver.py・check_response.py が使う。�
 - 開いたファイル：Claude Code は tool_input.file_path、Copilot は tool_input.path に入る
 - 会話の記録の場所：Claude Code はどの hook にも transcript_path を渡す。Copilot は Stop の hook にだけ渡し、
   道具の後の hook には session_id だけを渡す。記録は ~/.copilot/session-state/<session_id>/events.jsonl にある
+- 会話が要約された直後の hook：Claude Code は SessionStart（source が compact）を動かす。Copilot にあるのは要約の直前の知らせ
+  （PreCompact）だけで、文を渡せない。そのため、依頼の判定の全文を会話に1回だけ入れる形は、Claude Code でだけ使う（is_claude_code）
 - 会話の記録：Claude Code は各行が発言か道具の結果（type が user・assistant）、Copilot は各行が出来事
   （type が user.message・assistant.message・tool.execution_complete・hook.end など）。どちらも events() で
   同じ並びに直す
 """
 import json
+import os
 import pathlib
 import re
 import time
@@ -25,6 +28,14 @@ def context_output(event, text):
     """hook がエージェントに text を渡すときに、標準出力に出す JSON"""
     return json.dumps({"additionalContext": text,
                        "hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}, ensure_ascii=False)
+
+
+def is_claude_code(data):
+    """hook の入力が Claude Code のものか。会話の記録が、Claude Code の設定のフォルダの projects/ にあるかで見る
+    （Copilot は、発言のときと会話の始まりの hook に、会話の記録のパスを渡さない）。見分けられなければ False"""
+    path = str(data.get("transcript_path") or "").replace("\\", "/")
+    base = (os.environ.get("CLAUDE_CONFIG_DIR") or "").replace("\\", "/").rstrip("/")
+    return "/.claude/projects/" in path or bool(base) and path.startswith(base + "/projects/")
 
 
 def opened_file(data):

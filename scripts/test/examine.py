@@ -196,7 +196,7 @@ def check_hooks():
         if not (PLUGIN / name).is_file():
             broken.append(f"hooks.json が指す {name} が無い")
     sample = next((s for s in steps if s != deliver.DELIVER and gk.compose_knowledge(s)[2]), None)
-    calls = [("entry.sh", "依頼の判定", {"prompt": "テスト"}, True), ("check.sh", "応答の確かめ", {"last_assistant_message": "テスト"}, False)]
+    calls = [("check.sh", "応答の確かめ", {"last_assistant_message": "テスト"}, False)]
     if sample:
         path = (CORE / sample).as_posix()
         calls += [("knowledge.sh", "ノウハウを渡す（Claude Code）", {"tool_name": "Read", "tool_input": {"file_path": path}}, True),
@@ -223,8 +223,51 @@ def check_hooks():
                 continue
             if not text.strip() or not same or "{{ROOT}}" in text:
                 broken.append(f"hook「{name}」（{file}）の文が空か、置き換え残しがある")
-            if file == "entry.sh" and len(text) > HOOK_LIMIT:
-                broken.append(f"依頼の判定の文が {len(text):,}字で、Claude Code の上限 {HOOK_LIMIT:,}字を超える")
+        check_entry(conf, home, env)
+
+
+def check_entry(conf, home, env):
+    """依頼の判定の全文と合図が、道具と時機ごとに正しく入るか。hooks.json に書かれた命令を、そのとおりに動かす。
+    Claude Code で全文が入らない時機があると、要約の後の会話が合図だけになり、判定が抜ける。Copilot は、要約の後に全文を入れ直せないので、
+    発言のたびに全文が要る（会話の始まりにも入ると、二重になる）"""
+    full, cue = (read(CORE / f).replace("{{ROOT}}", str(PLUGIN)) for f in ("ENTRY.md", "ENTRY_CUE.md"))
+    title = full.splitlines()[0].lstrip("# ")
+    if not cue.startswith(title + "：") or f"「{title}」" not in cue or str(CORE / "ENTRY.md") not in cue:
+        broken.append(f"合図（ENTRY_CUE.md）が、依頼の判定の見出し「{title}」と、全文のファイルの場所を指していない")
+    claude = {"transcript_path": f"{home}/.claude/projects/p/test.jsonl"}
+    cases = [("Claude Code", "SessionStart", s, claude, full) for s in ("startup", "clear", "compact")]
+    cases += [("Claude Code", "SessionStart", s, claude, "") for s in ("resume", "fork")]  # 前の会話の記録に、全文が残っている
+    cases += [("Claude Code", "UserPromptSubmit", None, claude, cue), ("Copilot", "UserPromptSubmit", None, {}, full)]
+    cases += [("Copilot", "SessionStart", s, {}, "") for s in ("startup", "resume", "new")]
+    names = {full: "全文", cue: "合図", "": "何も入らない"}
+    for tool, event, source, extra, want in cases:
+        data = {"hook_event_name": event, "session_id": "test", "cwd": home, **extra, **({"source": source} if source else {"prompt": "テスト"})}
+        where = f"{tool} の {event}" + (f"（{source}）" if source else "")
+        got = []
+        for group in conf["hooks"].get(event, []):
+            # Copilot は SessionStart の matcher を見ないので、いつも動くものとして調べる
+            if tool == "Claude Code" and source and not re.fullmatch(group.get("matcher") or ".*", source):
+                continue
+            for hook in group["hooks"]:
+                r = subprocess.run(["sh", "-c", hook["command"]], input=json.dumps(data), capture_output=True, text=True,
+                                   encoding="utf-8", env=env, cwd=home, timeout=60)
+                if r.returncode:
+                    broken.append(f"依頼の判定の hook が、{where}で失敗した：{r.stderr.strip()[-300:]}")
+                if not r.stdout.strip():
+                    continue
+                try:
+                    out = json.loads(r.stdout)
+                    inner = out["hookSpecificOutput"]
+                    if inner["additionalContext"] != out["additionalContext"] or inner["hookEventName"] != event:
+                        raise ValueError
+                    got.append(out["additionalContext"])
+                except (ValueError, KeyError, TypeError):
+                    broken.append(f"依頼の判定の hook の出力を、{where}で、エージェントが読める JSON として読めない")
+        text = "".join(got)
+        if text != want:
+            broken.append(f"依頼の判定の hook が、{where}で違う文を入れる：{names[want]}のはずが、{names.get(text, f'{len(text):,}字の別の文')}")
+    if len(full) > HOOK_LIMIT:
+        broken.append(f"依頼の判定の文が {len(full):,}字で、Claude Code の上限 {HOOK_LIMIT:,}字を超える")
 
 
 def dependencies():

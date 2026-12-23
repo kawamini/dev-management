@@ -8,9 +8,9 @@
 
 ## 管理ルール
 
-このプロジェクトは、dev-management のプラグインの `core/` の工程表・工程・ノウハウに従う。試行は、工程表「試行を始める」（`core/flows/start-trial.md`）、「計画を立てる」（`core/flows/plan-trial.md`）、「ステップを実施する」（`core/flows/run-step.md`）、「試行を終える」（`core/flows/finish-trial.md`）で進め、それぞれを別のセッションで行う。どの工程表や工程に入るかは、プラグインの hook が発言のたびに入れる依頼の判定の文（見出し「dev-management の依頼の判定」）が決める。
+このプロジェクトは、dev-management のプラグインの `core/` の工程表・工程・ノウハウに従う。試行は、工程表「試行を始める」（`core/flows/start-trial.md`）、「計画を立てる」（`core/flows/plan-trial.md`）、「ステップを実施する」（`core/flows/run-step.md`）、「試行を終える」（`core/flows/finish-trial.md`）で進め、それぞれを別のセッションで行う。どの工程表や工程に入るかは、プラグインの hook が入れる依頼の判定の文（見出し「dev-management の依頼の判定」）が決める。
 
-発言に依頼の判定の文が入っていなければ、dev-management の `research-explainer-style` の Skill を読み、それが指す依頼の判定の文に従う。Skill も使えない環境では、次の URL のファイルを取得して読み、そのとおりに進める。依頼の判定の文や工程のファイルに書かれたパス（`flows/start-trial.md` など）は、この URL の `core/` からのパスとして取得する。あわせて、この環境にプラグインが導入されていないことを、ユーザーに1回伝える。
+依頼の判定の文も、それに従うよう促す合図（「dev-management の依頼の判定：」で始まる文）も入っていなければ、dev-management の `research-explainer-style` の Skill を読み、それが指す依頼の判定の文に従う。Skill も使えない環境では、次の URL のファイルを取得して読み、そのとおりに進める。依頼の判定の文や工程のファイルに書かれたパス（`flows/start-trial.md` など）は、この URL の `core/` からのパスとして取得する。あわせて、この環境にプラグインが導入されていないことを、ユーザーに1回伝える。
 
 https://raw.githubusercontent.com/kawamini/dev-management/main/plugins/dev-management/core/ENTRY.md
 

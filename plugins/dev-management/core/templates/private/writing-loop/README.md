@@ -79,8 +79,8 @@ writing-loop/
 
 | 置き場所 | 書いてあること | 読み込まれるとき |
 |---|---|---|
-| `../device-instructions.md`（個人設定から読み込む） | 依頼の判定の文が入っていない環境（hook が動かない環境）で、research-explainer-style の Skill から依頼の判定の文を開くこと。サブエージェントは除く | 毎回（どのプロジェクトの会話でも） |
-| 公開側のプラグインの `core/`（依頼の判定 `ENTRY.md`、ノウハウ `knowledge/refdata.md`、工程表 `flows/answer-stuck-question.md` と工程） | 辞書・教訓・事例集の場所と引き方、止まった質問に答える手順、残す手順 | 発言のたび（依頼の判定の hook）、工程のファイルを開いたとき |
+| `../device-instructions.md`（個人設定から読み込む） | 依頼の判定の文もその合図も入っていない環境（hook が動かない環境）で、research-explainer-style の Skill から依頼の判定の文を開くこと。サブエージェントは除く | 毎回（どのプロジェクトの会話でも） |
+| 公開側のプラグインの `core/`（依頼の判定 `ENTRY.md`、ノウハウ `knowledge/refdata.md`、工程表 `flows/answer-stuck-question.md` と工程） | 辞書・教訓・事例集の場所と引き方、止まった質問に答える手順、残す手順 | 会話の最初と要約の直後（依頼の判定の hook。発言のたびには合図だけが入る。Copilot では発言のたびに全文）、工程のファイルを開いたとき |
 | 公開側のプラグインのノウハウ `core/knowledge/project-setup.md` の「非公開リポジトリ」 | このリポジトリに `writing-loop/` と `dictionary/` があること | プロジェクトを作る工程・複数のプロジェクトを扱う工程を開いたとき |
 
 ## 7. 置き場とコミット

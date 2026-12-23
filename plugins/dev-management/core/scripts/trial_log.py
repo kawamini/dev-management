@@ -14,7 +14,9 @@
 
 1日1ファイル（YYYY-MM-DD.jsonl）に、hook が動くたびに1行の JSON を書き足す。どの行にも共通の項目
 （time・event・tool・session・agent_id・agent_type・version・root・cwd・transcript）があり、event ごとに次を足す。
-  - entry：ユーザーの発言（prompt）と、渡した依頼の判定の文の字数
+  - start：会話の最初か要約の直後に、依頼の判定の全文を渡したこと。始まり方（source。startup・clear・compact）と、全文の字数。
+    Claude Code だけ
+  - entry：ユーザーの発言（prompt）と、渡した文（Claude Code では合図、Copilot では依頼の判定の全文）の字数
   - knowledge：開いた core/ のファイル、渡したノウハウのファイルと字数、入りきらなかったファイル、点検の項目を渡したか、
     次の工程の案内を渡したか（どの工程表の案内か）。「渡す」のファイルのときは、見つけた抜けと、抜けが無かったか（deliver）
   - check：応答の文、工程表の印（この応答と前の応答）、この応答で開いた・書き換えたファイル、見つけた問題（種類と文）、

@@ -24,7 +24,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 PLUGIN = "plugins/dev-management"
-WATCHED = ("core/ENTRY.md", "core/flows/", "core/steps/", "core/knowledge/", "core/scripts/", "hooks/")  # 影響の一覧に出すもの
+WATCHED = ("core/ENTRY.md", "core/ENTRY_CUE.md", "core/flows/", "core/steps/", "core/knowledge/", "core/scripts/", "hooks/")  # 影響の一覧に出すもの
 
 
 def git(*args, **env):
@@ -69,7 +69,7 @@ def impact(changed, gone, now):
     lines, total = [], len(now["flows"])
     for path in changed:
         q = path.removeprefix("core/")
-        if path.startswith(("hooks/", "core/scripts/")) or q == "ENTRY.md":
+        if path.startswith(("hooks/", "core/scripts/")) or q in ("ENTRY.md", "ENTRY_CUE.md"):
             lines.append(f"{path}：全部の工程表")
             continue
         d = now["deps"].get(q)

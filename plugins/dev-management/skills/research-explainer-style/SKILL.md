@@ -1,6 +1,6 @@
 ---
 name: research-explainer-style
-description: "説明を含むもの（論文や技術の解説、技術の質問へのチャットの回答、レポート・スライド・文書）を書くとき、読み手が出力を読んで止まった質問・指摘に答えるとき、および試行（実験・検証・環境構築）を始める・実行する・記録するとき、コミットするとき、新しいプロジェクトを作るときに、依頼の判定（core/ENTRY.md）を開かせる Skill。書き方の規則、答え方と試行の手順は、このプラグインの core/ に工程表・工程・ノウハウのファイルとして置いてあり、この Skill はそこへの道だけを示す。dev-management の hook が発言のたびに依頼の判定を入れている環境では、読まなくてよい。発動しない場合＝訳語1つ・数値1つで済む単発の事実確認、雑談、ファイル操作のみの依頼。Also triggers on English requests: explain this paper, how does X work, walk me through, why is this unclear."
+description: "説明を含むもの（論文や技術の解説、技術の質問へのチャットの回答、レポート・スライド・文書）を書くとき、読み手が出力を読んで止まった質問・指摘に答えるとき、および試行（実験・検証・環境構築）を始める・実行する・記録するとき、コミットするとき、新しいプロジェクトを作るときに、依頼の判定（core/ENTRY.md）を開かせる Skill。書き方の規則、答え方と試行の手順は、このプラグインの core/ に工程表・工程・ノウハウのファイルとして置いてあり、この Skill はそこへの道だけを示す。dev-management の hook が依頼の判定の全文か、それに従うよう促す合図を入れている環境では、読まなくてよい。発動しない場合＝訳語1つ・数値1つで済む単発の事実確認、雑談、ファイル操作のみの依頼。Also triggers on English requests: explain this paper, how does X work, walk me through, why is this unclear."
 ---
 
 # 依頼の判定を開かせる（hook が動かない環境のため）

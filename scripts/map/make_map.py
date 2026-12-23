@@ -256,7 +256,7 @@ def build():
     knowledge = sorted(listing("knowledge", "*.md"), key=rank)
     scripts = sorted(listing("scripts", "*.py"), key=rank)
     hooks = [p.relative_to(PLUGIN).as_posix() for p in sorted((PLUGIN / "hooks").glob("*.sh"))]
-    entry = ["ENTRY.md"] + ([SKILL] if path_of(SKILL).is_file() else [])
+    entry = ["ENTRY.md"] + (["ENTRY_CUE.md"] if path_of("ENTRY_CUE.md").is_file() else []) + ([SKILL] if path_of(SKILL).is_file() else [])
     agents = [p.relative_to(PLUGIN).as_posix() for p in sorted((PLUGIN / "agents").glob("*.md"))]
     texts = entry + sorted(flows, key=rank) + steps + knowledge + agents
     refs = {n: references(n) for n in texts}
