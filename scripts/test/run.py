@@ -5,7 +5,7 @@
   python3 scripts/test/run.py            今の作業フォルダの中身を調べる
   python3 scripts/test/run.py --staged   これからコミットする中身だけを調べる（コミットの直前に scripts/git-hooks/pre-commit が使う）
 
-調べることは3つある（中身は examine.py。議事録のオンとオフの切り替えだけは test_gijiroku.py）
+調べることは3つある（中身は examine.py。議事録のオンとオフの切り替えは test_gijiroku.py、スライドを1ファイルにする道具は test_slide.py）
 1. 壊れていないか：あれば、終了コード 1 で終わる（コミットが止まる）
 2. 渡す量が上限に収まるか：known.txt に無いはみ出しがあれば、終了コード 1 で終わる。known.txt にあるものは表示だけする
    （前のコミットを調べて比べる形にしないのは、スクリプトの構成を変えたコミットでは、前の版を調べられないことがあるため）
@@ -52,12 +52,16 @@ def examine(plugin):
     return json.loads(r.stdout)
 
 
-def switching(plugin, folder):
-    """議事録のオンとオフの切り替えのテスト。通らなければ、その内容を返す。これからコミットする中身にテストがあれば、それを使う"""
-    test = folder / "test_gijiroku.py"
-    r = subprocess.run([sys.executable, "-B", str(test if test.is_file() else HERE / test.name)], capture_output=True, text=True, encoding="utf-8",
-                       env={**os.environ, "PYTHONIOENCODING": "utf-8", "DEV_MANAGEMENT_PLUGIN": str(plugin)})
-    return ["議事録のオンとオフの切り替え：" + r.stderr.strip()[-1500:]] if r.returncode else []
+def unit_tests(plugin, folder):
+    """部分ごとのテスト。通らなければ、その内容を返す。これからコミットする中身にテストがあれば、それを使う"""
+    broken = []
+    for name, title in (("test_gijiroku.py", "議事録のオンとオフの切り替え"), ("test_slide.py", "スライドを1ファイルにする道具")):
+        test = folder / name
+        r = subprocess.run([sys.executable, "-B", str(test if test.is_file() else HERE / name)], capture_output=True, text=True, encoding="utf-8",
+                           env={**os.environ, "PYTHONIOENCODING": "utf-8", "DEV_MANAGEMENT_PLUGIN": str(plugin)})
+        if r.returncode:
+            broken.append(f"{title}：" + r.stderr.strip()[-1500:])
+    return broken
 
 
 def contents(plugin):
@@ -113,7 +117,7 @@ def main():
         except Exception as e:
             print(f"\n× 調べている途中で失敗した。core/scripts/ か scripts/test/ の誤りである\n{e}")
             return 1
-        now["broken"] += switching(plugin, tmp / "now" / "scripts" / "test" if staged else HERE)
+        now["broken"] += unit_tests(plugin, tmp / "now" / "scripts" / "test" if staged else HERE)
         before, after = contents(export(tmp / "old", "HEAD")), contents(plugin)
         ok = known(tmp / "now" / "scripts" / "test" if staged else HERE)
 

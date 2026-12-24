@@ -28,7 +28,7 @@
 </html>
 ```
 
-下の HTML の `../common/` は、スライドの置き場の1つ下に `common/` がある形で書いてある。置き場から `common/` へのパスに直して使う（試行の `report/` に置くなら `common/`、形のフォルダ `forms/<形>/` に置くなら `../../common/`）。
+上の HTML は、編集用の HTML（`.src/` の中に置くもの）の形である。`../common/` は、`.src/` と `common/` が並んでいる形で書いてあるので、`.src/` から `common/` へのパスに直して使う（`report/.src/` に置くなら `../common/`、`report/steps/.src/` に置くなら `../../common/`）。`<link>` と `<script>` の行は、`common/` へのパスのほかは変えない。`tools/single.py` が、この行を目印にして、中身を埋め込むためである。
 
 ## 2. ページ
 

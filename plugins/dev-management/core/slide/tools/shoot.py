@@ -8,10 +8,13 @@
 
 数式の描画と、語のかたまりの境目で折り返す処理が終わるのを待ってから撮る。
 そのため、ブラウザで開いたときと同じ位置で改行される。
+編集用の HTML（.src/ の中）か、編集用がある1ファイルの HTML を渡すと、始めに1ファイルの方を作り直して（single.py）、そちらを撮る。
+画像の置き場は、1ファイルの HTML を渡したときと同じである。
 """
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _gecko import Browser
+from single import Fail, prepare
 
 
 def shots_dir(html, name):
@@ -22,6 +25,11 @@ def shots_dir(html, name):
 
 
 def main(paths):
+    try:
+        paths = [prepare(p) for p in paths]
+    except Fail as e:
+        print(f"1ファイルの HTML を作り直せないので、撮らない：{e}", file=sys.stderr)
+        return 1
     b = Browser()
     try:
         for p in paths:
@@ -42,4 +50,4 @@ def main(paths):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

@@ -8,6 +8,7 @@
   [注意] 見て、直すかを決めるもの
 の2つに分けて出す。誤りが1つでもあれば、終了コードを 1 にする。
 ページ数は知らせるだけで、誤りにしない（質問への解説は3ページ以内が目安。超えた訳は確かめる役が読む）。
+編集用の HTML（.src/ の中）か、編集用がある1ファイルの HTML を渡すと、始めに1ファイルの方を作り直して（single.py）、そちらを点検する。
 
 機械で分かるのは見た目の誤りだけである。説明の中身が正しいか、分かりやすいかは、
 主のエージェントが、工程「確かめる／スライド」（core/steps/verify/slide.md）で画像と文を読んで判断する。
@@ -15,6 +16,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _gecko import Browser
+from single import Fail, prepare
 
 # 使ってよい class（../PARTS.md の部品）。KaTeX が作る要素の中は見ない
 ALLOWED = """slide active nophrase band foot pg body3 lay-lr even lay-tb panel quiet phead ptag h def sub pair wide stack
@@ -161,6 +163,11 @@ RULE = {
 def main(argv):
     if argv[:1] == ["--pages"]:  # 前の版の引数。いまは使わない
         argv = argv[2:]
+    try:
+        argv = [prepare(p) for p in argv]
+    except Fail as e:
+        print(f"1ファイルの HTML を作り直せないので、点検しない：{e}", file=sys.stderr)
+        return 1
     b = Browser()
     bad = 0
     try:

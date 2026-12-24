@@ -11,6 +11,7 @@ core/
 │   ├── harness.py                # Claude Code と Copilot で違う、hook の入出力と会話の記録の形の吸収
 │   ├── give_entry.py             # 会話の最初・要約の直後・発言のたびに、依頼の判定の全文か合図を渡す（hooks/entry.sh から）
 │   ├── gijiroku.py               # 議事録を残すかどうかを会話ごとに覚え、オンとオフを切り替える（give_entry.py が使う。hooks/gijiroku.sh が、書いた議事録の場所を覚えるのに使う。エージェントもコマンドとして動かす）
+│   ├── slide.py                  # スライドの編集用の HTML（.src/ の中）が書かれた直後に、渡す1ファイルの HTML を作り直す（hooks/slide.sh から。作る中身は slide/tools/single.py）
 │   ├── give_knowledge.py         # 工程のファイルを開いた直後に、その工程のノウハウの中身を渡す。点検する工程には、その応答で前に開いた工程のノウハウの点検の項目を渡す
 │   ├── deliver.py                # 工程「渡す」のファイルを開いた直後に、この応答で行うはずの工程に抜けが無いかを調べる（give_knowledge.py が使う）。抜けがあれば、行う工程と、前提の工程から決まるやり直す工程を伝え、無ければ、工程表の印と、回答に入れる見出しを渡す
 │   ├── make_flow.py              # hook からではなく、ユーザーが図を見たいと言ったときに動かす：議事録から、フロー図の HTML を作る
@@ -112,7 +113,7 @@ core/
 │   ├── report.md                 # 解説レポート（02_results）
 │   └── project-setup.md          # プロジェクトの作り方とつなぎ方、非公開リポジトリ
 ├── templates/                    # ひな形（project：プロジェクト、node：ノード、private：非公開リポジトリ、workspace：PROJECTS.md、discuss：議事録、decision.md）
-└── slide/                        # スライドの資料と道具（形の骨組みと例、図の種類ごとの規則、部品、check.py・shoot.py）。中身は slide/README.md
+└── slide/                        # スライドの資料と道具（形の骨組みと例、図の種類ごとの規則、部品、single.py・check.py・shoot.py）。中身は slide/README.md
 ```
 
 ## 書き方の決まり
